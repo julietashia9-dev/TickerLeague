@@ -51,6 +51,7 @@ Divisions 4, 3 and 2 run on Stellar's test network with live main-network prices
 | [Market](docs/market.md) | [`CD4VI36OX2K5N3EP3T6XHFC2EZ5ETY2TK2DEIV2DOWQFK72H67NQTN6P`](https://stellar.expert/explorer/testnet/contract/CD4VI36OX2K5N3EP3T6XHFC2EZ5ETY2TK2DEIV2DOWQFK72H67NQTN6P) |
 | [Replay](docs/replay.md) | [`CDFPLKDTZZGPP7YBJKUK42ODURQTC3ZI2MR7CBLACJ35VOFK6PRJMMXZ`](https://stellar.expert/explorer/testnet/contract/CDFPLKDTZZGPP7YBJKUK42ODURQTC3ZI2MR7CBLACJ35VOFK6PRJMMXZ) |
 | [Door](docs/door.md) | [`CBM2YPGX347HORDWSHCGCUSENLRR4ABBM4TK74OX7TSAH6RL3FPG5Q3B`](https://stellar.expert/explorer/testnet/contract/CBM2YPGX347HORDWSHCGCUSENLRR4ABBM4TK74OX7TSAH6RL3FPG5Q3B) |
+| [Mini-leagues](docs/minis.md) | [`CB3QOVQU6FE4BN2JTBAEVZO2EXVWHSZFLYTDCASPATSD53DNIDDFARBU`](https://stellar.expert/explorer/testnet/contract/CB3QOVQU6FE4BN2JTBAEVZO2EXVWHSZFLYTDCASPATSD53DNIDDFARBU) |
 
 Some of their transactions: [opening prices](https://stellar.expert/explorer/testnet/tx/02e80e17dd1fd1994fd1f8cd20201d44ebd33023caab4ecc2e87a30628df3da9), [Yuki's first squad](https://stellar.expert/explorer/testnet/tx/c56846c1371ca351c2957ed2059fccba4fab00756e968c4a733985b56c50d6af), [Lena's first squad](https://stellar.expert/explorer/testnet/tx/e3ed747b499e9ca52cdaaf6eb322479862445ed9f7f2a8dae6cf908722fc2c36), [Kofi's first squad](https://stellar.expert/explorer/testnet/tx/64263432ce2f1be44304922916e397fbad023ef44a3e4dd266102157d4f156e5).
 
@@ -104,6 +105,7 @@ They're in `contracts/tests/src`. The contracts haven't had an outside audit.
 scripts/test-contracts.sh                       # unit, combined, random and saved-main-network tests
 cd web && npm test                              # the app's maths against the contract's stored results
 cd web && npm run screens                       # every screen, five widths, light and dark, by keyboard
+cd web && node tests/newcomer.mjs out           # a new player's whole journey in a real browser, passkeys included
 cd worker && npm run prove                      # checks every live contract. Holds no keys, spends nothing
 cd worker && node scripts/season.ts 11          # two whole seasons with seven-minute gameweeks
 ```

@@ -14,6 +14,7 @@ WHO = {
     "league": "A player joins and answers offers for themselves. Every scoring, ranking and drawing step can be run by anyone. A pass from the other network needs the pass service's signature.",
     "replay": "Each player runs their own replay.",
     "door": "Each player opens their own door.",
+    "minis": "Anyone can make a mini-league and join one by its code, and leave it. Only its owner can rename it, remove a member, change when scoring starts or give it a new code. The admin could copy in the leagues made before this contract, once, and that is now sealed.",
 }
 for name, who in WHO.items():
     src = (ROOT / "contracts" / name / "src" / "lib.rs").read_text()
