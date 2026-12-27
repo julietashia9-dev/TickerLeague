@@ -1,0 +1,12 @@
+.tools/
+node_modules/
+target/
+.next/
+.wrangler/
+.vercel/
+.env*
+.dev.vars*
+!.env.example
+*.log
+.DS_Store
+worker-configuration.d.ts

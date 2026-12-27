@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "league-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "vars": { "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org" },
+  // Placeholder times (UTC) until the PRD sets the weekly deadline: reveal, then scoring.
+  "triggers": { "crons": ["0 12 * * MON", "0 13 * * MON"] }
+}
