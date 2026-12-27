@@ -3,7 +3,24 @@
   "name": "league-worker",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "vars": { "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org" },
-  // Placeholder times (UTC) until the PRD sets the weekly deadline: reveal, then scoring.
-  "triggers": { "crons": ["0 12 * * MON", "0 13 * * MON"] }
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "APP_ORIGIN": "http://localhost:3000",
+    "ACCOUNT_HASH": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+    "CIRCLE_URL": "https://iris-api.circle.com",
+    "CIRCLE_TRANSMITTER": "",
+    "VAPID_PUBLIC": "",
+    "VAPID_CONTACT": "https://tickerleague.example"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "league", "database_id": "local" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "CLOCK", "class_name": "Clock" },
+      { "name": "RELAY", "class_name": "RelayDesk" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock", "RelayDesk"] }],
+  // The jobs run on a timer inside the Clock object. These restart it if it ever stops:
+  // at each weekly deadline, Sunday 18:00 UTC, and every ten minutes.
+  "triggers": { "crons": ["0 18 * * SUN", "*/10 * * * *"] }
 }
