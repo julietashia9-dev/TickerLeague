@@ -140,6 +140,11 @@ export class RelayDesk extends DurableObject<Bindings> {
 
 const clockOf = (env: Bindings) => env.CLOCK.get(env.CLOCK.idFromName("clock"));
 
+/** A mini-league by the code that opens it now. */
+interface Mini { code: string; name: string; owner: string; members: string[]; starts: number }
+const miniOf = (league: League, code: string) =>
+  new Chain(league.rpc, league.passphrase).read<Mini | null>(league.contracts.minis, "mini", v.sym(code.toUpperCase().slice(0, 6)));
+
 async function route(req: Request, env: Bindings): Promise<unknown> {
   const url = new URL(req.url);
   const [, name, ...rest] = url.pathname.split("/");
@@ -206,14 +211,12 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
     case "club":
       return api.club(db, +rest[0]);
     case "mini": {
-      const chain = new Chain(league.rpc, league.passphrase);
-      const m = await chain.read<{ name: string; owner: string; members: string[] } | null>(league.contracts.league, "mini", v.sym(rest[0].toUpperCase().slice(0, 6)));
-      return m && { code: rest[0].toUpperCase(), name: m.name, owner: m.owner, rows: await api.members(db, m.members) };
+      const m = await miniOf(league, rest[0] ?? "");
+      return m && { code: m.code, name: m.name, owner: m.owner, starts: m.starts, rows: await api.miniTable(db, m.members, m.starts) };
     }
     case "versus": {
       // Head-to-head and cup for a mini-league, this season, from the scores already in.
-      const chain = new Chain(league.rpc, league.passphrase);
-      const m = await chain.read<{ name: string; members: string[] } | null>(league.contracts.league, "mini", v.sym((rest[0] ?? "").toUpperCase().slice(0, 6)));
+      const m = await miniOf(league, rest[0] ?? "");
       if (!m) return null;
       const { season } = weekOf(league.clock, currentGameweek(league.clock, now));
       const marks = m.members.map(() => "?").join(",");
@@ -227,13 +230,13 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
         scores.get(r.gameweek)!.set(r.player, r.points);
       }
       const first = firstOf(league.clock, season);
-      const weeks = Array.from({ length: weeksIn(league.clock, season) }, (_, i) => first + i);
+      const weeks = Array.from({ length: weeksIn(league.clock, season) }, (_, i) => first + i).filter((g) => g >= m.starts);
       return { season, gameweeks: weeks, members: await api.members(db, m.members), h2h: headToHead(m.members, weeks, scores), cup: cup(m.members, weeks, scores) };
     }
     case "minis": {
       const chain = new Chain(league.rpc, league.passphrase);
-      const codes = await chain.read<string[]>(league.contracts.league, "minis", v.addr(rest[0]));
-      return Promise.all(codes.map(async (code) => ({ code, ...(await chain.read<{ name: string }>(league.contracts.league, "mini", v.sym(code))) })));
+      const codes = await chain.read<string[]>(league.contracts.minis, "minis", v.addr(rest[0]));
+      return Promise.all(codes.map(async (code) => ({ code, name: (await miniOf(league, code))?.name ?? "" })));
     }
     case "gameweek":
       return api.gameweek(db, +rest[0]);

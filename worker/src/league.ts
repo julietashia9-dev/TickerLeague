@@ -8,7 +8,7 @@ export interface League {
   passphrase: string;
   rpc: string[];
   explorer: string;
-  contracts: Record<"registry" | "league" | "squads" | "prices" | "kickoff" | "market" | "replay" | "door", string>;
+  contracts: Record<"registry" | "league" | "squads" | "prices" | "kickoff" | "market" | "replay" | "door" | "minis", string>;
   tokens: string[];
   clock: Clock;
   house: string[];
