@@ -46,7 +46,7 @@ export function AssetFacts({ id }: { id: number }) {
         {a.last.length ? (
           <ul className="grid grid-cols-3 gap-1.5 text-center">
             {a.last.map((g) => (
-              <li key={g.gameweek} className="rounded-2xl border border-line px-2 py-2">
+              <li key={g.gameweek} className="rounded-2xl border border-line bg-card px-2 py-2">
                 <span className="block text-xs text-quiet">{c.gw} {g.gameweek}</span>
                 <span className={`num text-lg font-bold ${g.points === null ? "text-quiet" : tone(g.points / 100)}`}>{g.points === null ? "–" : signed(g.points)}</span>
               </li>

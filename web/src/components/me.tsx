@@ -173,7 +173,7 @@ export function Me() {
         ) : <p className="text-quiet">{c.noBadges}</p>}
       </Part>
 
-      <Part title={c.history} action={<Link href="/history" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gain">{copy.gwHistory.open}<Icon name="go" size={14} /></Link>}>
+      <Part title={c.history} action={<Link href="/history" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold">{copy.gwHistory.open}<Icon name="go" size={14} className="text-gain" /></Link>}>
         <History entries={p.entries} />
       </Part>
 

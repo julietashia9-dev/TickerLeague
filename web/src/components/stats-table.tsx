@@ -102,7 +102,7 @@ export function StatsTable() {
                       <button type="button" aria-pressed={watch.watching(r.a.id)} aria-label={`${c.watchOne} ${r.a.code}`} onClick={() => watch.toggle(r.a.id)} className={`grid size-11 shrink-0 place-items-center ${watch.watching(r.a.id) ? "text-gold" : "text-quiet/50"}`}>
                         <Icon name="star" size={18} />
                       </button>
-                      <Link href={`/asset/${r.a.code.toLowerCase()}`} className="flex items-center gap-2">
+                      <Link href={`/asset/${r.a.code.toLowerCase()}`} className="flex min-h-11 items-center gap-2">
                         <Logo id={r.a.id} size={28} />
                         <span>
                           <span className="num flex items-center gap-1.5 text-[1.0625rem] font-bold leading-tight">
