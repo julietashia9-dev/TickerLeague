@@ -1,13 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
 import { Keypair, scValToNative } from "@stellar/stellar-sdk";
 import mainnet from "../../web/src/config/mainnet.json" with { type: "json" };
-import { currentGameweek, deadline } from "../../web/src/game/clock.ts";
+import { currentGameweek, deadline, firstOf, weekOf, weeksIn } from "../../web/src/game/clock.ts";
 import { sendAlerts } from "./alerts.ts";
 import * as api from "./api.ts";
 import { care } from "./care.ts";
 import { Chain, v } from "./chain.ts";
 import { DOMAINS, finishArrivals } from "./crosschain.ts";
 import { Engine, type Job } from "./engine.ts";
+import { cup, headToHead } from "./h2h.ts";
 import { Indexer, json } from "./indexer.ts";
 import { Fleet, leagueOf, type League, type Secrets } from "./league.ts";
 import { Passes } from "./passes.ts";
@@ -208,6 +209,26 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
       const chain = new Chain(league.rpc, league.passphrase);
       const m = await chain.read<{ name: string; owner: string; members: string[] } | null>(league.contracts.league, "mini", v.sym(rest[0].toUpperCase().slice(0, 6)));
       return m && { code: rest[0].toUpperCase(), name: m.name, owner: m.owner, rows: await api.members(db, m.members) };
+    }
+    case "versus": {
+      // Head-to-head and cup for a mini-league, this season, from the scores already in.
+      const chain = new Chain(league.rpc, league.passphrase);
+      const m = await chain.read<{ name: string; members: string[] } | null>(league.contracts.league, "mini", v.sym((rest[0] ?? "").toUpperCase().slice(0, 6)));
+      if (!m) return null;
+      const { season } = weekOf(league.clock, currentGameweek(league.clock, now));
+      const marks = m.members.map(() => "?").join(",");
+      const got = m.members.length
+        ? (await db.prepare(`SELECT player, gameweek, points FROM scores WHERE player IN (${marks})`).bind(...m.members).all<{ player: string; gameweek: number; points: number }>()).results
+        : [];
+      const scores = new Map<number, Map<string, number>>();
+      for (const r of got) {
+        if (weekOf(league.clock, r.gameweek).season !== season) continue;
+        if (!scores.has(r.gameweek)) scores.set(r.gameweek, new Map());
+        scores.get(r.gameweek)!.set(r.player, r.points);
+      }
+      const first = firstOf(league.clock, season);
+      const weeks = Array.from({ length: weeksIn(league.clock, season) }, (_, i) => first + i);
+      return { season, gameweeks: weeks, members: await api.members(db, m.members), h2h: headToHead(m.members, weeks, scores), cup: cup(m.members, weeks, scores) };
     }
     case "minis": {
       const chain = new Chain(league.rpc, league.passphrase);
