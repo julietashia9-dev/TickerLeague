@@ -95,7 +95,9 @@ if (table && table.scored > 0) {
         if (!p || g < r.from) return;
         const fresh = p.gameweek === g;
         const chip = fresh ? p.squad.chip : 0;
-        const got = score(lineUp(p.squad, open.ok), chip, open.prices.map(Number), close.prices.map(Number), fresh ? p.extra : 0);
+        // Prices are stored with 14 decimals; the rules take plain dollars.
+        const dollars = (x: Set) => x.prices.map((n) => Number(n) / 1e14);
+        const got = score(lineUp(p.squad, open.ok), chip, dollars(open), dollars(close), fresh ? p.extra : 0);
         totals.set(r.player, totals.get(r.player)! + Math.round(got.points * 10));
       });
     }
