@@ -115,6 +115,16 @@ await step("make a mini-league", async () => {
   await page.locator("main").getByRole("button", { name: `${name} and friends` }).waitFor({ timeout: 40_000 });
   await page.screenshot({ path: `${out}/mini.png` });
 });
+await step("rename the mini-league and give it a new code", async () => {
+  const sheet = page.getByRole("dialog");
+  const before = (await sheet.locator(".num.text-4xl").textContent())?.trim();
+  await sheet.getByRole("textbox").fill(`${name} office`);
+  await sheet.getByRole("button", { name: "Rename" }).click();
+  await page.locator("main").getByRole("button", { name: `${name} office` }).waitFor({ timeout: 40_000 });
+  await sheet.getByRole("button", { name: "New code" }).click();
+  await sheet.locator(".num.text-4xl").filter({ hasNotText: before }).waitFor({ timeout: 40_000 });
+  await page.screenshot({ path: `${out}/mini-owner.png` });
+});
 await step("follow a manager", async () => {
   await page.goto(`${base}/following`);
   await page.locator("main").getByRole("link", { name: /Compass/ }).click();
