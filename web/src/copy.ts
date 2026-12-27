@@ -1,0 +1,155 @@
+/** Every word the app says. The final wording is edited here and nowhere else. */
+export const DEMO_LINE = "This is a demo league, same assets, same live prices, not real money.";
+export const REAL = "Real money";
+
+export const DIVISIONS = ["Premier Division", "Championship", "Division 2", "Division 3", "Division 4"];
+export const SHORT = ["Premier", "Championship", "Div 2", "Div 3", "Div 4"];
+
+export const copy = {
+  tabs: { matchday: "Matchday", squad: "Squad", table: "Table", following: "Following", me: "Me" },
+  more: { leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
+  welcome: {
+    kicker: "Fantasy football, played with money’s big names",
+    title: ["Pick five.", "Pick a captain.", "Climb the league."],
+    lead: "Your players are real assets on Stellar: dollars in goal, Treasuries at the back, Bitcoin up front. When they rise, you score.",
+    start: "Start playing", divisions: "See the divisions", watch: "Watch a season", movers: "Since the last deadline",
+    climb: "Five divisions, one way in", climbLead: "Everyone starts in Division 4. Every seat above it is won from somebody.",
+  },
+  signIn: {
+    title: "Let’s get you a dressing room", lead: "No password and no email. Your phone’s fingerprint or face is the key.",
+    create: "Create a passkey", again: "Use my passkey", varial: "Connect Varial",
+    varialLead: "Already have a Stellar wallet? Play from that address.",
+    network: "Varial is on a different setting", networkLead: "Open Varial, tap the menu at the top and choose the one marked here. Then try again.",
+  },
+  name: {
+    title: "What should the table call you?", field: "Manager name", hint: "3 to 16 letters or numbers", taken: "Somebody has that name.",
+    club: "Your football club", clubHint: "You’ll join its league too", none: "No club", go: "Continue", working: "Opening your vault",
+  },
+  squad: {
+    title: "Your squad", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
+    locked: "Sealed. Nobody can read it until the deadline.", bought: "Locked. Your five are being bought now.",
+    free: "Free transfers", extra: "extra, 4 points each", split: "Share of your money", captain: "Captain", vice: "Vice-captain",
+    swap: "Swap", chips: "Chips", chipNone: "No chip", total: "of 100%", shared: "Money placed", order: "Swap order", firstFree: "Free this time",
+    kept: "If you change nothing, last gameweek’s squad plays again.", unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
+    profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
+  },
+  chips: {
+    1: "Your two bench assets score as well, each as if it held 20%.",
+    2: "Change the whole five for one gameweek. The old five comes back after it.",
+    3: "Your captain counts three times instead of twice.",
+    4: "Every transfer this gameweek is free, and the new five stays.",
+  } as Record<number, string>,
+  matchday: {
+    title: "Matchday", live: "Live points", last: "Last gameweek", next: "Next deadline", place: "Place", open: "Open squad", share: "Share",
+    money: "Your squad’s money", empty: "You haven’t picked a squad yet.", emptyGo: "Pick your squad", preseason: "Pre-season",
+    waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Sealed and waiting for the deadline", livePrice: "Live price",
+    counts: "Your points start from the next deadline. Until then this is a warm-up.",
+  },
+  result: { early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
+  table: {
+    title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "House", switch: "Switch league", league: "League",
+    empty: "Your league is drawn when the season starts.", emptyGo: "See the divisions", liveNote: "Live, before this gameweek is settled",
+  },
+  divisions: { title: "The five divisions", lead: "Three go up from every league. Six come down.", seats: "seats", open: "Open to everyone", filled: "taken", you: "You’re here", moves: "Up and down", noMoves: "Nobody has moved yet. The first season ends on 31 January.", soon: "Opens after the first season" },
+  offer: {
+    title: "A Championship seat is yours", finished: (place: string) => `You finished ${place}. The seat is yours if you want it.`, stay: "Stay in Division 2", go: "Play with real money", past: "These are past results. You can lose money.",
+    changes: "What changes", c1: "Your squad is bought with your own money.", c2: "You keep 10% of your followers’ new profit. In Division 2 it’s 5%, in the Premier Division 20%.",
+    slider: "What a season could have done to", best: "Best tenth", middle: "Middle", worst: "Worst tenth", behind: "If followers put this behind you and the squad gains 2.5%, your cut is", replay: "Replay",
+  },
+  seasonEnd: { title: "Season over", none: "No season has finished yet. The first one ends on 31 January.", see: "See how it ended", later: "You’re playing on in Division 2.", up: "You’re going up", down: "You’re going down", stay: "You’re staying", go: "Continue", share: "Share" },
+  goReal: {
+    title: "Play with real money", country: "Where do you live?", choose: "Choose your country", age: "I’m 18 or over.", risk: "I understand I can lose money.",
+    limits: "First-season limits", l1: "$500 in one account", l2: "$10 is the smallest amount", l3: "You can sell and withdraw at any time", open: "Open my real account",
+    closed: "Real money isn’t open where you are. Divisions 4, 3 and 2 are.", mismatch: "Your connection and your country don’t match, so real money stays closed.",
+    noUsdy: "USDY isn’t offered where you live. Its share goes into USTRY.", soon: "The real-money divisions open after the first season. Your place is kept.",
+  },
+  addMoney: {
+    title: "Add money", cash: "Cash in your vault", test: "Get $1,000 to play with", testLead: "Once a day, free. It goes straight into your vault.",
+    wallet: "From a Stellar wallet", address: "To your vault’s address", chain: "From another chain", goesTo: "What’s it for?", toCash: "Just my cash", mySquad: "My squad", plainLead: "Some wallets don’t know this kind of address yet. If yours says it’s wrong, use this one. The money lands in your cash.", arrivedFor: "arrived for", putThere: "Put it there", copy: "Copy address", copied: "Copied",
+    chainLead: "Send USDC through Circle’s transfer service, then paste the transaction here and we’ll finish it.", tx: "Transaction", check: "Finish my transfer",
+    soon: "Opens with the real-money divisions", claimed: "$1,000 is in your vault.", waiting: "On its way", arrived: "Arrived", failed: "We couldn’t find it",
+  },
+  me: {
+    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Put behind my squad", withdraw: "Withdraw", take: "Take the assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad",
+    history: "History", badges: "Badges", noBadges: "No badges yet. Finish a season to earn your first.", trades: "Trades", to: "To address", amount: "Amount", vault: "Your vault",
+    onlyYou: "Only you can take anything out of it.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
+  },
+  badges: {
+    season: (n: number) => `Played season ${n}`, first: (d: string, n: number) => `${d} champion, season ${n}`,
+    podium: (d: string, n: number) => `${d} top three, season ${n}`, gain: (n: number) => `Up 3% or more, season ${n}`,
+  },
+  manager: {
+    title: "Manager", missing: "We couldn’t find that manager.", done: "You’re following. Your money joins the squad in a moment.", cutLead: "It’s only taken from profit above your best so far.",
+    real: "Real record", noReal: "No real-money record yet", demo: "Division record", worst: "Worst drop", seasons: "Seasons", own: "Own money", noOwn: "None of their own real money is in this squad",
+    follow: "Follow this squad", last: "Last squads", amount: "How much?", mode: "Each week", ask: "Ask me each week", auto: "Copy automatically", floor: "Sell if it falls by", none: "Never",
+    approve: "Follow", followers: "Followers", cut: "Their cut of new profit", closed: "Not taking followers right now", full: "This squad is full until the manager adds more of their own",
+  },
+  following: { title: "Following", empty: "You’re not following anyone yet.", emptyGo: "See this week’s managers", managers: "This week’s managers", copy: "Copy this week", top: "Top up", leave: "Leave", waiting: "New squad to copy", value: "Worth now", putIn: "Put in", leaving: "Being sold", cutPaid: "Cut paid" },
+  followers: { title: "My followers", behind: "Money behind you", earned: "Earned", room: "Room left", accept: "Accept followers", empty: "Nobody follows you yet. Managers can be followed from Division 2 up.", noLimit: "No limit in this division" },
+  leagues: { title: "Mini-leagues", create: "Create a mini-league", name: "League name", join: "Join with a code", code: "Six-letter code", leave: "Leave", club: "Your club’s league", noClub: "Pick a club in Settings to join its league.", empty: "You’re not in a mini-league yet. Create one and share its code.", go: "Create", joinGo: "Join", members: "managers", mine: "Your mini-leagues", codeIs: "Code", missing: "We couldn’t find a league with that code." },
+  asset: { position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
+  replay: {
+    title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in", lead: "Five real seasons on real past prices. Start in Division 4 and see how far your squad climbs.",
+    assumed: "Weekly closing prices for XLM, Bitcoin, the euro and the peso from Binance. Steady yearly returns are assumed: 3.7% for US Treasuries, 7% for Mexican bills.",
+    next: "Play next gameweek", all: "Play out the season", season: "Next season", again: "Start again", mine: "Replay with my squad", watch: "Watch a house squad climb", done: "That’s the top. Champion of the replay.",
+    top: "That’s all five divisions, on real past prices.", you: "You", short: ["Prem", "Champ", "Div 2", "Div 3", "Div 4"],
+    cant: "A replay can’t change your real division or your record.",
+  },
+  mark: { replay: "Replay" },
+  rules: {
+    title: "Rules",
+    parts: [
+      ["squad", "Your squad", ["Five starters and two on the bench, picked from eight real assets.", "Exactly one keeper starts: a dollar. The other four can be any mix of defenders, midfielders and forwards.", "Put 10%, 20%, 30% or 40% of your money on each starter. It has to add up to 100%.", "Name a captain, whose points count twice, and a vice-captain who steps in if the captain can’t play."]],
+      ["scoring", "Points", ["Each starter scores 1 point for every 1% its price moves, up or down, when 20% of your money is on it. At 10% that’s half, at 30% one and a half times, at 40% double.", "Your captain’s points are doubled.", "Clean sheet: your keeper ends within half a cent of $1. That’s 4 points.", "Solid defence: you start a defender and none of them falls. That’s 4 points.", "Red card: your squad’s money drops more than 5% in a gameweek. That’s minus 10.", "Example: XLM rises 3% with 30% of your money on it. That’s 3 × 1.5 = 4.5 points, or 9 if it’s your captain."]],
+      ["transfers", "Transfers", ["A new asset in your starting five is one transfer. Changing shares, captain or bench is free.", "You get one free transfer each gameweek, and unused ones carry over to the end of the season.", "Each extra transfer costs 4 points. Your first squad of a season is free."]],
+      ["chips", "Chips", ["Bench Boost: your two bench assets score too, each as if it held 20%.", "Free Hit: change everything for one gameweek, then get your old five back.", "Triple Captain, from Division 3: your captain counts three times.", "Wildcard, from Division 3: every transfer is free and the new five stays.", "Each can be played once a season, one per gameweek."]],
+      ["deadline", "The deadline", ["Every gameweek locks on Sunday at 18:00 UTC. Your screen shows it in your own time.", "Until then your squad is sealed. Nobody can read it, and that includes us.", "At the deadline every squad opens together, every vault trades to match, and last gameweek is scored.", "If you don’t lock a new squad, your last one plays again."]],
+      ["divisions", "Going up and down", ["A season is four gameweeks, then a week off.", "The top three of every league go up. The bottom six come down, except in Division 4.", "You need to have played three of the four gameweeks to go up.", "Level on points? The better money return wins, then fewer transfers, then who joined first.", "After the first season, the best 15% are offered a Championship seat, the next 25% go to Division 2 and the next 30% to Division 3."]],
+      ["money", "Money", ["Your squad is really bought, and it sits in a vault only you can take money out of.", "Divisions 4, 3 and 2 start every season level, with $1,000 to play with.", "The Championship and Premier Division use your own real money. You can lose money, but never more than you put in."]],
+      ["followers", "Followers", ["Anyone can put money behind a manager’s squad. It stays in their own vault, never the manager’s.", "The manager earns a cut of new profit only: 5% in Division 2, 10% in the Championship, 20% in the Premier Division.", "Example: $100 behind a squad ends the season at $103.52. In the Championship the manager gets $0.35.", "Followers can leave whenever they like, and choose a floor that sells for them."]],
+    ] as [string, string, string[]][],
+  },
+  proof: { title: "Proof", players: "Managers", vaults: "Vaults", trades: "Trades", gameweek: "Gameweek", one: "One price source was down", vaultCode: "Vault code", feeds: "Where prices come from", router: "Where real-money squads will trade", lead: "Everything the game does is a public transaction. Here’s where to check.", contracts: "Contracts", latest: "Latest trades", scored: "Scored gameweeks", passes: "Passes", passNote: "The two halves of the game can’t read each other, so our pass service signs each move between them. It’s the one step you have to trust us on, so every pass is listed with the result behind it.", noPasses: "No passes yet.", replayed: "What’s replayed", replayNote: "Only the season replay uses past prices. Every other number comes from live prices.", upper: "The Championship and Premier Division contracts aren’t up yet." , copied: "How prices arrive", copiedNote: "Our service copies the eight live prices every five minutes and at each deadline, with the ledger they came from. Two sources have to agree before anything trades.", house: "House squads fill empty seats. Their squads are fixed, public and always tagged." },
+  settings: { title: "Settings", club: "Club", alerts: "Alerts", backup: "Backup sign-in", backupLead: "If you lose this passkey, you lose this account.", addBackup: "Add a backup", backupDone: "Backup added. Either passkey opens your account.", theme: "Light or dark", light: "Light", dark: "Dark", auto: "Match my device", vault: "Vault version", update: "Update my vault", old: "There’s a newer vault. Update yours, or your squad can’t trade.", latest: "You’re on the latest", out: "Sign out", noAlerts: "This browser can’t show alerts.", alertsOn: "Turn on alerts", save: "Save" },
+  alerts: { deadline: "One hour before a deadline", result: "Gameweek results", move: "Going up or down", offer: "Championship offers", approve: "New squads to copy", floor: "A pot was sold" } as Record<string, string>,
+  states: { offline: "You’re offline. This is from", reset: "We’re putting the league back. Your division, points and badges are safe.", paused: "Trading is paused. You can still withdraw.", wrong: "That didn’t load. Try again.", retry: "Try again", close: "Close", cancel: "Cancel", save: "Save", signFirst: "Sign in first", busy: "Busy right now. Your squad is saved on this phone" },
+};
+
+/** What each contract error means to the person who hit it. */
+export const ERRORS: Record<number, string> = {
+  1: "This gameweek has locked. Your squad counts for the next one.",
+  2: "That isn’t a legal squad",
+  3: "This costs 4 points for each extra transfer.",
+  4: "You’ve played this chip this season.",
+  5: "Prices are catching up. Try again in a few minutes.",
+  6: "Two price sources disagree on this asset, so trading it is paused.",
+  7: "Part of this will be bought at the next window.",
+  8: "The smallest amount is $10.",
+  9: "This would go past the limit for the first season.",
+  10: "This squad is full until the manager adds more of their own.",
+  11: "Only the owner can withdraw.",
+  12: "This promotion has already been used.",
+  13: "Real money isn’t open where you are. Divisions 4, 3 and 2 are.",
+  14: "Trading is paused. You can still withdraw.",
+  20: "We couldn’t find that.",
+  21: "That’s already done.",
+  22: "It’s too early for that. Try again a little later.",
+  23: "Somebody has that name.",
+  24: "Use 3 to 16 letters or numbers.",
+  27: "That trade would have cost too much, so nothing moved.",
+  28: "You can’t follow yourself.",
+  29: "Approve this week’s squad first.",
+  30: "That league is full.",
+  32: "Something in that request wasn’t right. Check the amount and try again.",
+};
+
+export function explain(e: unknown): string {
+  const code = (e as { code?: number | string | null })?.code;
+  if (typeof code === "number" && ERRORS[code]) return ERRORS[code];
+  const text = e instanceof Error ? e.message : "";
+  if (/not allowed|abort|cancel|denied|rejected/i.test(text)) return "Nothing was approved, so nothing changed.";
+  if (/busy/i.test(text)) return copy.states.busy;
+  if (/balance is not sufficient|insufficient/i.test(text)) return "There isn’t enough cash for that.";
+  if (/failed to fetch|network|service/i.test(text)) return "We couldn’t reach the league. Check your connection and try again.";
+  return /^[A-Z].{8,120}\.$/.test(text) ? text : "That didn’t go through. Nothing was changed.";
+}
