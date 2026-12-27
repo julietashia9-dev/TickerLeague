@@ -123,7 +123,6 @@ export function StatsTable() {
           </table>
         </div>
       )}
-      <p className="mt-3 text-sm text-quiet">{c.note}</p>
     </>
   );
 }

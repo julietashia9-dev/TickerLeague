@@ -3,7 +3,7 @@
 import { copy } from "@/copy";
 import { league, useApp } from "@/lib/app";
 import { deadline, weekOf } from "@/game/clock";
-import { day, zone } from "@/lib/words";
+import { day } from "@/lib/words";
 import { Title, Wait } from "./ui";
 
 const c = copy.calendar;
@@ -18,7 +18,6 @@ export function Calendar() {
   return (
     <>
       <Title>{c.title}</Title>
-      <p className="-mt-2 mb-5 text-sm text-quiet">{c.lead(zone() ?? "")}</p>
       <ol className="card divide-y divide-line">
         {weeks.map((w, i) => {
           const ends = w.playing && weekOf(clock, w.g + 1).playing === false;
@@ -36,7 +35,6 @@ export function Calendar() {
           );
         })}
       </ol>
-      <p className="mt-4 text-sm text-quiet">{c.note}</p>
     </>
   );
 }

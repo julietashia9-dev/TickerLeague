@@ -31,11 +31,10 @@ export function Overall() {
       <div role="radiogroup" aria-label={c.title} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {(Object.keys(c.kinds) as Kind[]).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${kind === k ? "bg-ink text-chalk" : "bg-line text-quiet"}`}>
-            {c.kinds[k][0]}
+            {c.kinds[k]}
           </button>
         ))}
       </div>
-      <p className="mb-4 text-sm text-quiet">{c.kinds[kind][1]}</p>
       {kind === "gameweek" && s && (
         <div className="mb-4 flex items-center justify-between">
           <button type="button" aria-label={copy.status.earlier} disabled={g === 0} onClick={() => setBack(back + 1)} className="grid size-11 place-items-center rounded-full bg-card shadow-lift disabled:opacity-40">

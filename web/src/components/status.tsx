@@ -76,7 +76,6 @@ export function Status() {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-quiet">{c.note}</p>
 
       {star !== null && done && (
         <Part title={c.star}>
@@ -116,7 +115,6 @@ export function Status() {
           <div className="overflow-hidden rounded-[30px] shadow-lift">
             <Pitch squad={dream.squad} className="min-h-[24rem]" under={(a) => <Points n={(done.points[a] ?? 0) * (a === dream.squad.captain ? 2 : 1)} />} />
           </div>
-          <p className="mt-3 text-sm text-quiet">{c.dreamNote}</p>
         </Part>
       )}
     </>

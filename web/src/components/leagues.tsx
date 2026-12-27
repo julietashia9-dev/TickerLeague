@@ -105,7 +105,6 @@ function Manage({ mini, onCode, onChanged, removing, setRemoving }: { mini: Mini
             {removing ? c.doneRemoving : c.removeSome}
           </button>
         </div>
-        <p className="text-sm text-quiet">{c.newCodeLead}</p>
       </div>
     </Part>
   );
@@ -142,7 +141,6 @@ function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft:
       {mode === "classic" ? (
         <>
           <Members rows={mini.data.rows} me={me.data?.player} remove={owner && removing ? remove : undefined} />
-          <p className="-mt-2 text-sm text-quiet">{c.startsAt(mini.data.starts)}</p>
         </>
       ) : <Versus code={code} mode={mode} me={me.data?.player} />}
       {owner && <Manage mini={mini.data} onCode={onCode} onChanged={() => { mini.reload(); onChanged(); }} removing={removing} setRemoving={setRemoving} />}

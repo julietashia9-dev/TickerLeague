@@ -66,7 +66,6 @@ export function Versus({ code, mode, me }: { code: string; mode: "h2h" | "cup"; 
             </ul>
           </div>
         ))}
-        <p className="text-sm text-quiet">{c.h2hNote}</p>
       </div>
     );
   }
@@ -90,7 +89,6 @@ export function Versus({ code, mode, me }: { code: string; mode: "h2h" | "cup"; 
           </ul>
         </div>
       ))}
-      <p className="text-sm text-quiet">{c.cupNote}</p>
     </div>
   );
 }

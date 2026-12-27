@@ -322,7 +322,6 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
             );
           })}
         </ul>
-        <p className="mt-4 text-sm text-quiet">{c.chipNote}</p>
       </Sheet>
     </>
   );

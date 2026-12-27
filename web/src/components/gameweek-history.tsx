@@ -130,7 +130,6 @@ function Loader() {
           <p className="text-sm text-quiet">{c.noMoves}</p>
         )}
       </Part>
-      <p className="mt-4 text-sm text-quiet">{c.note}</p>
     </>
   );
 }

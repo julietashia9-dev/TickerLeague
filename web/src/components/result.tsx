@@ -97,7 +97,6 @@ function Points_() {
         )}
         <Pitch squad={played} onPick={setShown} className="min-h-[26rem]" under={(_, i) => <Points n={got.each[i]} />} />
       </div>
-      <p className="mt-3 text-center text-sm text-quiet">{c.tapShirt}</p>
       {early && <p className="mt-4 rounded-2xl bg-line px-4 py-3 text-sm">{c.early}</p>}
       {line.asset.some((a, i) => a !== squad.starters[i]) && (
         <ul className="mt-4 space-y-2">
