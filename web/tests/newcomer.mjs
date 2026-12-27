@@ -17,6 +17,17 @@ page.on("pageerror", (e) => console.log("  page error:", String(e).slice(0, 400)
 page.on("response", async (r) => {
   if (r.url().includes("/relay")) console.log("  relay:", r.status(), (await r.text()).slice(0, 260));
 });
+/** Waits until the open sheet has stopped sliding, so a picture shows where it comes to rest. */
+const still = async () => {
+  const sheet = page.getByRole("dialog").last();
+  let last = "";
+  for (let i = 0; i < 40; i++) {
+    const box = JSON.stringify(await sheet.boundingBox());
+    if (box === last) return;
+    last = box;
+    await page.waitForTimeout(100);
+  }
+};
 const step = async (name, run) => {
   const from = Date.now();
   try {
@@ -43,6 +54,11 @@ await step("name and vault", async () => {
 });
 await step("first squad", async () => {
   await page.getByText("Pick your first squad").waitFor({ timeout: 20_000 });
+  // A first squad offers a ready-made style; this player keeps the one they were given.
+  await page.getByRole("dialog").getByText("Want help with your first squad?").waitFor({ timeout: 20_000 });
+  await still();
+  await page.screenshot({ path: `${out}/help.png` });
+  await page.getByRole("button", { name: "I’ll pick myself" }).click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/first.png`, fullPage: true });
   await page.getByRole("button", { name: "Lock squad" }).click();
@@ -61,10 +77,12 @@ await step("seal the next one", async () => {
   await page.getByRole("button", { name: "Close" }).click();
   // A swap shows who goes, who comes and what it costs before anything is locked.
   await page.locator("main").getByRole("button", { name: /CETES/ }).first().click();
+  await still();
   await page.screenshot({ path: `${out}/facts.png` });
   await page.getByRole("dialog").getByRole("button", { name: /EURC|XLM/ }).first().click();
   await page.getByRole("button", { name: "Lock squad" }).click();
   await page.getByRole("dialog").getByText("Check your transfers").waitFor();
+  await still();
   await page.screenshot({ path: `${out}/confirm.png` });
   await page.getByRole("dialog").getByRole("button", { name: "Lock squad" }).click();
   await page.getByText("Sealed. Nobody can read it").first().waitFor({ timeout: 40_000 });
