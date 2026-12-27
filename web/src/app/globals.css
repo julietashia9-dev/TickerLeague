@@ -1,13 +1,206 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand: #44cf6c;
-  --color-ink: #0f1a13;
-  --color-paper: #f4f7f2;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Pale and cool by day, deep green by night. Neutrals carry a little of the brand. */
+:root {
+  --ground: #edf1ee;
+  --sheet: #f5f8f6;
+  --card: #ffffff;
+  --text: #17342a;
+  --quiet: #4a6358;
+  --soft: #6b8277;
+  --line: #17342a17;
+  --gain: #178040;
+  --loss: #c9302f;
+  --gold-text: #7a5410;
+  --mark: #44cf6c61;
+  --pill: #17342a;
+  --pill-text: #ffffff;
+  --shadow: 0 1px 2px #17342a0f, 0 8px 24px -12px #17342a2e;
+  --float: 0 2px 4px #17342a0f, 0 24px 48px -16px #17342a47;
+}
+[data-theme="dark"] {
+  --ground: #0b120e;
+  --sheet: #121a16;
+  --card: #18231d;
+  --text: #e6efe9;
+  --quiet: #a3b5ab;
+  --soft: #7f9386;
+  --line: #e6efe917;
+  --gain: #5bdb82;
+  --loss: #ff7b7e;
+  --gold-text: #f0c75e;
+  --mark: #44cf6c4d;
+  --pill: #e6efe9;
+  --pill-text: #0b2a17;
+  --shadow: 0 1px 2px #0006, 0 8px 24px -12px #0009;
+  --float: 0 2px 4px #0006, 0 24px 48px -16px #000b;
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: system-ui, sans-serif;
+@theme inline {
+  --color-brand: #44cf6c;
+  --color-ink: #17342a;
+  --color-chalk: #f5f8f6;
+  --color-gold: #e9b949;
+  --color-flare: #f0565a;
+  --color-ground: var(--ground);
+  --color-sheet: var(--sheet);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-quiet: var(--quiet);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-goldtext: var(--gold-text);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-head: var(--font-score), "Arial Narrow", sans-serif;
+  --font-note: var(--font-kalam), cursive;
+  --shadow-lift: var(--shadow);
+  --shadow-float: var(--float);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled), [role="button"], summary, select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #44cf6c;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #44cf6c;
+    color: #0b2a17;
+  }
+}
+
+@layer components {
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--quiet);
+  }
+  .num {
+    font-family: var(--font-head);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0 1.375rem;
+    font-weight: 600;
+    font-size: 1rem;
+    white-space: nowrap;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), background 0.24s, color 0.24s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; box-shadow: none; }
+  /* The one main action on a screen: a dark pill with a green chip. */
+  .btn-main { position: relative; padding-right: 3.75rem !important; padding-left: 1.5rem !important; background: var(--pill); color: var(--pill-text); }
+  .btn-main::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: #44cf6c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / 20px no-repeat;
+    transform: translateY(-50%);
+    transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .btn-main:disabled { padding-right: 1.5rem !important; }
+  .btn-main:disabled::after { display: none; }
+  .btn-gold { background: #e9b949; color: #17342a; }
+  .btn-quiet { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+  @media (hover: hover) {
+    .btn-main:not(:disabled):hover { background: #44cf6c; color: #0b2a17; }
+    .btn-main:not(:disabled):hover::after { transform: translateY(-50%) rotate(45deg); }
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+  .field {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    padding: 0 1rem;
+    font-size: 1rem;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23808588' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 10 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+  .field:focus { border-color: #44cf6c; outline: none; box-shadow: 0 0 0 3px #44cf6c40; }
+  .bone { border-radius: 12px; background: var(--line); animation: bone 1.4s ease-in-out infinite alternate; }
+}
+
+/* A marker stroke behind the one word that matters. */
+.mark {
+  background: linear-gradient(var(--mark), var(--mark)) 0 88% / 100% 0.42em no-repeat;
+  animation: mark 0.7s 0.2s ease-out backwards;
+}
+@keyframes mark { from { background-size: 0 0.42em; } }
+@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none !important; background: var(--card) !important; } }
+
+/* The pitch: mown stripes under floodlights. */
+.pitch {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 34% at 12% 0%, #d8ffe03d, transparent 70%),
+    radial-gradient(60% 34% at 88% 0%, #d8ffe03d, transparent 70%),
+    linear-gradient(#0b2a1700 60%, #0b2a1766),
+    repeating-linear-gradient(#2f9e55 0 12.5%, #2b9350 12.5% 25%);
+}
+.pitch-lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+
+@keyframes bone { to { opacity: 0.45; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-26px) scale(1.06); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-18deg); } 60% { opacity: 1; transform: scale(0.94) rotate(-8deg); } }
+@keyframes fade { from { opacity: 0; } }
+.drop { animation: drop 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stamp { animation: stamp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade { animation: fade 0.25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
