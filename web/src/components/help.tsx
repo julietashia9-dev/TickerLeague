@@ -28,6 +28,7 @@ const TOPICS: [string, string[]][] = [
   ["/stats", ["scoring"]],
   ["/asset", ["scoring", "squad"]],
   ["/history", ["transfers", "chips"]],
+  ["/calendar", ["deadline", "divisions"]],
 ];
 
 export function Help() {

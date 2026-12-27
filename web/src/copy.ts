@@ -7,7 +7,7 @@ export const SHORT = ["Premier", "Championship", "Div 2", "Div 3", "Div 4"];
 
 export const copy = {
   tabs: { matchday: "Matchday", squad: "Squad", table: "Table", following: "Following", me: "Me" },
-  more: { status: "Gameweek status", stats: "Statistics", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
+  more: { status: "Gameweek status", stats: "Statistics", calendar: "Calendar", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
   welcome: {
     kicker: "Fantasy football where the players are real assets",
     title: ["Pick five.", "Pick a captain.", "Climb the league."],
@@ -114,6 +114,11 @@ export const copy = {
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
   help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
+  calendar: {
+    title: "Calendar", lead: (tz: string) => `Every deadline ahead, in your time (${tz}).`, locks: "Locks", next: "Next", last: "Final week",
+    week: (season: number, week: number) => `Season ${season}, gameweek ${week}`, rest: (season: number) => `Break week after season ${season}`,
+    note: "Squads lock at each deadline. In a break week places change and no points are scored.",
+  },
   whatsNew: {
     title: "What’s new", done: "Got it",
     items: [
@@ -149,7 +154,7 @@ export const copy = {
     note: "Gameweek rank is among every manager scored that week. On bench is what the two bench assets would have scored at 20% each.",
   },
   statsTable: {
-    title: "Statistics", asset: "Asset", price: "Price", move: "This gameweek", filter: "Show", all: "All", watch: "Watchlist",
+    title: "Statistics", asset: "Asset", price: "Price", move: "This gameweek", day: "24 hours", filter: "Show", all: "All", watch: "Watchlist",
     watchOne: "Watch", noWatch: "Tap the star beside an asset to add it to your watchlist.", flag: "Has news",
     note: "Points are each asset’s own, as a starter on 20%. Shares of managers come from the latest opened squads.",
   },
