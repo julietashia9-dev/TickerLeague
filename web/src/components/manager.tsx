@@ -71,6 +71,7 @@ function Profile() {
           ))}
         </dl>
         <History entries={past} />
+        <Link href={`/history?id=${p.player}`} className="btn mt-4 w-full">{copy.gwHistory.open}</Link>
       </Part>
       <Part title={c.last}>
         <ul className="grid gap-2.5">

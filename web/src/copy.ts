@@ -113,6 +113,12 @@ export const copy = {
     form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
+  gwHistory: {
+    title: "Gameweek history", empty: "No gameweeks yet. They appear here once your squad has played.", points: "Points", rank: "Gameweek rank",
+    place: "League place", transfers: "Transfers", cost: "Cost", bench: "On bench", chips: "Chips played", noChips: "No chips played yet.",
+    moves: "Transfer history", noMoves: "No transfers yet.", open: "Gameweek history",
+    note: "Gameweek rank is among every manager scored that week. On bench is what the two bench assets would have scored at 20% each.",
+  },
   statsTable: {
     title: "Statistics", asset: "Asset", price: "Price", move: "This gameweek", filter: "Show", all: "All", watch: "Watchlist",
     watchOne: "Watch", noWatch: "Tap the star beside an asset to add it to your watchlist.", flag: "Has news",
