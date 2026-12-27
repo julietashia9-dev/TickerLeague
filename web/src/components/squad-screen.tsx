@@ -9,6 +9,7 @@ import { fingerprint, read, squadVal, v } from "@/lib/chain";
 import { lock, recall, remember } from "@/lib/seal";
 import type { SquadRow } from "@/lib/service";
 import { day, price, units, zone } from "@/lib/words";
+import { AssetFacts } from "./asset-facts";
 import { Editor, START } from "./editor";
 import { Icon } from "./icons";
 import { Logo } from "./shirt";
@@ -140,6 +141,7 @@ function Builder() {
           const [is, was] = [s.live?.prices[id], s.open?.prices[id]];
           return is ? { price: price(is), move: was ? is / was - 1 : 0 } : null;
         }}
+        about={(id) => <AssetFacts id={id} />}
         start={wanted >= 0 && wanted < 8 ? wanted : null}
         note={
           extra > 0 && (

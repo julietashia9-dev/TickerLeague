@@ -96,6 +96,15 @@ export const copy = {
     cant: "A replay can’t change your real division or your record.",
   },
   mark: { replay: "Replay" },
+  stats: {
+    form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
+    last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
+  },
+  news: {
+    paused: "Trading is paused, so no asset can be bought.", disputed: "Two price sources disagreed at the deadline, so a bench asset plays instead.",
+    missing: "Its live price hasn’t arrived yet.", peg: "It’s more than 2% off its dollar, so new buys of it are paused.",
+    noClean: "It’s more than half a cent off its dollar, so it won’t keep a clean sheet right now.",
+  },
   rules: {
     title: "Rules",
     parts: [

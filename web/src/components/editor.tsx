@@ -54,10 +54,12 @@ interface Props {
   start?: number | null;
   /** Today's price and this gameweek's move. The replay plays old weeks, so it leaves this out. */
   facts?: (id: number) => { price: string; move: number } | null;
+  /** More about an asset for its sheet: form, who holds it, news. */
+  about?: (id: number) => React.ReactNode;
   children?: React.ReactNode;
 }
 
-export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, children }: Props) {
+export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, about, children }: Props) {
   const [open, setOpen] = useState<number | null>(start);
   const [chips, setChips] = useState(false);
   const total = draft.shares.reduce((a, b) => a + b, 0);
@@ -167,6 +169,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
                 </Link>
               </div>
             )}
+            {about?.(open)}
             {role === "on" && (
               <>
                 <div>
