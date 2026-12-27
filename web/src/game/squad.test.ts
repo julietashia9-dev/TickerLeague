@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { check, lineUp, score, type Squad } from "./squad.ts";
+import { autoPick, check, lineUp, score, STYLES, type Squad } from "./squad.ts";
 
 const history = JSON.parse(readFileSync(new URL("../../../data/history.json", import.meta.url), "utf8"));
 const at = (day: string) => {
@@ -35,4 +35,11 @@ test("a frozen starter and captain are replaced", () => {
   const s = squad([[0, 2], [3, 2], [4, 1], [5, 2], [7, 3]], 7, [2, 6]);
   const line = lineUp({ ...s, vice: 3 }, 0xff & ~(1 << 7));
   assert.deepEqual([line.asset, line.captain, line.bench], [[0, 3, 4, 5, 2], 3, [null, 6]]);
+});
+
+test("every style and every auto pick is a legal squad", () => {
+  for (const s of Object.values(STYLES)) assert.equal(check(s), 0);
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  for (let i = 0; i < 2000; i++) assert.equal(check(autoPick(random)), 0);
 });

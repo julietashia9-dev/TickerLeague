@@ -114,3 +114,29 @@ export function score(line: Line, chip: number, open: number[], close: number[],
 /** Which way a value went, with a sign as well as a colour. */
 export const sign = (n: number, digits: number) => (Math.abs(n) < 0.5 / 10 ** digits ? "" : n > 0 ? "+" : "−");
 export const signed = (n: number, digits = 1) => `${sign(n, digits)}${Math.abs(n).toFixed(digits)}`;
+
+/** The three squads from the worked example, for a new player who wants a starting point. */
+export const STYLES: Record<"careful" | "balanced" | "attack", Squad> = {
+  careful: { starters: [0, 2, 3, 4, 5], shares: [2, 2, 2, 2, 2], bench: [1, 6], captain: 5, vice: 3, chip: 0 },
+  balanced: { starters: [0, 3, 4, 5, 7], shares: [2, 2, 1, 2, 3], bench: [2, 1], captain: 7, vice: 5, chip: 0 },
+  attack: { starters: [0, 4, 5, 6, 7], shares: [1, 1, 1, 3, 4], bench: [3, 1], captain: 7, vice: 6, chip: 0 },
+};
+
+/** A random legal squad, like FPL's Auto Pick. `random` returns numbers from 0 up to 1. */
+export function autoPick(random = Math.random): Squad {
+  const shuffle = <T>(xs: T[]) => xs.map((x) => [random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  const keeper = random() < 0.5 ? 0 : 1;
+  const others = shuffle([2, 3, 4, 5, 6, 7]);
+  const starters = [keeper, ...others.slice(0, 4)];
+  const bench = shuffle([1 - keeper, ...others.slice(4)]).slice(0, 2);
+  // Ten tenths spread over five starters, each 1 to 4.
+  const shares = [2, 2, 2, 2, 2];
+  for (let i = 0; i < 6; i++) {
+    const [from, to] = [Math.floor(random() * 5), Math.floor(random() * 5)];
+    if (from === to || shares[from] === 1 || shares[to] === 4) continue;
+    shares[from]--;
+    shares[to]++;
+  }
+  const [captain, vice] = shuffle(starters.slice(1));
+  return { starters, shares, bench, captain, vice, chip: 0 };
+}
