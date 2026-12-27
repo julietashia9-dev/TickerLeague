@@ -1,5 +1,5 @@
 /** What the app can read. Nothing here can change anything. */
-import { currentGameweek, deadline, nextGameweek, weekOf } from "../../web/src/game/clock.ts";
+import { currentGameweek, deadline, firstOf, nextGameweek, weekOf } from "../../web/src/game/clock.ts";
 import type { League } from "./league.ts";
 
 type Db = D1Database;
@@ -293,4 +293,32 @@ export async function gameweeksOf(db: Db, league: League, player: string) {
     };
   });
   return { rows };
+}
+
+/**
+ * Leagues everybody is in without joining, like FPL's Overall, Second Chance and Rookie leagues, and one
+ * league for each gameweek. Points are this season's, across every division. House squads aren't in them.
+ */
+export async function automatic(db: Db, league: League, kind: string, n: number) {
+  const house = league.house.length ? `AND e.player NOT IN (${league.house.map(() => "?").join(",")})` : "";
+  const by = <T>(sql: string, ...x: unknown[]) => all<T>(db, sql, ...x, ...league.house);
+  type Row = { player: string; name: string | null; division: number; points: number };
+  if (kind === "gameweek") {
+    const rows = await all<Row>(
+      db,
+      `SELECT s.player, p.name, p.division, s.points FROM scores s JOIN players p ON p.player = s.player
+       WHERE s.gameweek = ? ${house.replaceAll("e.player", "s.player")} ORDER BY s.points DESC LIMIT 200`,
+      n, ...league.house,
+    );
+    return { kind, n, rows };
+  }
+  const first = firstOf(league.clock, n);
+  const filter = kind === "late" ? "AND e.starts > ?" : kind === "rookies" ? "AND NOT EXISTS (SELECT 1 FROM entries x WHERE x.player = e.player AND x.season > 0 AND x.season < e.season)" : "";
+  const extra = kind === "late" ? [first] : [];
+  const rows = await by<Row>(
+    `SELECT e.player, p.name, e.division, e.points FROM entries e JOIN players p ON p.player = e.player
+     WHERE e.season = ? AND e.house = 0 ${filter} ${house} ORDER BY e.points DESC, e.ret DESC LIMIT 200`,
+    n, ...extra,
+  );
+  return { kind, n, rows };
 }

@@ -220,6 +220,8 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
       return api.history(db);
     case "stats":
       return api.stats(db, league);
+    case "automatic":
+      return ["overall", "late", "rookies", "gameweek"].includes(rest[0]) ? api.automatic(db, league, rest[0], +rest[1] || 0) : null;
     case "gameweeks":
       return api.gameweeksOf(db, league, rest[0] ?? "");
     case "proof":
