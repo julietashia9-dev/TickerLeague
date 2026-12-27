@@ -18,6 +18,7 @@ squads = { path = "../squads" }
 vault = { path = "../vault" }
 kickoff = { path = "../kickoff" }
 league = { path = "../league" }
+minis = { path = "../minis" }
 door = { path = "../door" }
 market = { path = "../market" }
 market-main = { path = "../market-main" }
