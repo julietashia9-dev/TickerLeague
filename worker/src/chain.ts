@@ -51,6 +51,8 @@ export class Refused extends Error {
 }
 /** Fine when it was worked out, but something it relies on changed before it ran. */
 export class Clashed extends Refused {}
+/** Another transaction from the same account went first, so this one's sequence number is used up. */
+class Behind extends Clashed {}
 
 export interface Sent {
   hash: string;
@@ -120,6 +122,18 @@ export class Chain {
    * `guarded` refuses a call that would need the paying account's own approval.
    */
   async send(signer: Keypair, func: xdr.HostFunction, auth: xdr.SorobanAuthorizationEntry[] = [], guarded = false): Promise<Sent> {
+    // An account shared with another service can lose the race for its next sequence number.
+    for (let i = 1; ; i++) {
+      try {
+        return await this.sendOnce(signer, func, auth, guarded);
+      } catch (e) {
+        if (!(e instanceof Behind) || i === 4) throw e;
+        await wait(500 + Math.random() * 1_000 * i);
+      }
+    }
+  }
+
+  private async sendOnce(signer: Keypair, func: xdr.HostFunction, auth: xdr.SorobanAuthorizationEntry[], guarded: boolean): Promise<Sent> {
     const source = await this.steady(() => this.server.getAccount(signer.publicKey()));
     const tx = new TransactionBuilder(source, { fee: "10000", networkPassphrase: this.passphrase })
       .addOperation(Operation.invokeHostFunction({ func, auth }))
@@ -151,7 +165,10 @@ export class Chain {
       sent = await this.server.sendTransaction(tx);
     }
     // It never reached the network, so it's safe to work out and send again.
-    if (sent.status === "ERROR") throw new Clashed(`not accepted: ${sent.errorResult?.toXdr("base64")}`);
+    if (sent.status === "ERROR") {
+      const why = `not accepted: ${sent.errorResult?.toXdr("base64")}`;
+      throw sent.errorResult?.result.type === "txBadSeq" ? new Behind(why) : new Clashed(why);
+    }
     for (let i = 0; i < 40; i++) {
       await wait(1_500);
       const got = await this.server.getTransaction(sent.hash);
