@@ -58,7 +58,7 @@ export const copy = {
     waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Sealed and waiting for the deadline", livePrice: "Live price",
     counts: "Your points start from the next deadline. Until then this is a warm-up.",
   },
-  result: { average: "Average", highest: "Highest", tapShirt: "Tap a shirt to see how it scored.", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
+  result: { of: (name: string) => `${name}’s points`, later: "Later gameweek", team: "Team of the week", average: "Average", highest: "Highest", tapShirt: "Tap a shirt to see how it scored.", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
   table: {
     title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "House", switch: "Switch league", league: "League",
     empty: "Your league is drawn when the season starts.", emptyGo: "See the divisions", liveNote: "Live, before this gameweek is settled",
@@ -92,6 +92,7 @@ export const copy = {
     podium: (d: string, n: number) => `${d} top three, season ${n}`, gain: (n: number) => `Up 3% or more, season ${n}`,
   },
   manager: {
+    points: "Points by gameweek", leagues: "Leagues",
     title: "Manager", missing: "We couldn’t find that manager.", done: "You’re following. Your money joins the squad in a moment.", cutLead: "It’s only taken from profit above your best so far.",
     real: "Real record", noReal: "No real-money record yet", demo: "Division record", worst: "Worst drop", seasons: "Seasons", own: "Own money", noOwn: "None of their own real money is in this squad",
     follow: "Follow this squad", last: "Last squads", amount: "How much?", mode: "Each week", ask: "Ask me each week", auto: "Copy automatically", floor: "Sell if it falls by", none: "Never",

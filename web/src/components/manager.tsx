@@ -71,8 +71,12 @@ function Profile() {
           ))}
         </dl>
         <History entries={past} />
-        <Link href={`/history?id=${p.player}`} className="btn mt-4 w-full">{copy.gwHistory.open}</Link>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <Link href={`/result?id=${p.player}`} className="btn">{c.points}</Link>
+          <Link href={`/history?id=${p.player}`} className="btn">{copy.gwHistory.open}</Link>
+        </div>
       </Part>
+      <Leagues_ id={p.player} division={p.division} club={p.club} />
       <Part title={c.last}>
         <ul className="grid gap-2.5">
           {p.squads.filter((q) => q.squad && q.state === "open").slice(0, 5).map((q) => {
@@ -229,5 +233,32 @@ export function Followers() {
         <Part title={c.earned}><ul className="card divide-y divide-line px-4">{me.data.earned.map((f) => <li key={f.id} className="flex min-h-13 items-center justify-between"><span className="text-sm text-quiet">{day(f.at)}</span><span className="num font-bold text-gain">+{dollars(units(f.amount))}</span></li>)}</ul></Part>
       )}
     </>
+  );
+}
+
+/** The leagues a manager plays in. Mini-league codes stay private: only the names show. */
+function Leagues_({ id, division, club }: { id: string; division: number | null; club: number }) {
+  const minis = useService<{ code: string; name: string }[]>(`minis/${id}`, 300);
+  const c = copy.manager;
+  const rows = [
+    division !== null && [DIVISIONS[division], "/table"],
+    club > 0 && [clubName(club), "/leagues"],
+    ...(minis.data ?? []).map((m) => [m.name, null] as const),
+  ].filter(Boolean) as (readonly [string, string | null])[];
+  if (!rows.length) return null;
+  return (
+    <Part title={c.leagues}>
+      <ul className="card divide-y divide-line">
+        {rows.map(([name, href]) => (
+          <li key={name}>
+            {href ? (
+              <Link href={href} className="flex min-h-13 items-center gap-3 px-4 font-medium"><Icon name="trophy" size={18} className="text-gain" /><span className="flex-1">{name}</span><Icon name="go" size={14} className="text-quiet" /></Link>
+            ) : (
+              <span className="flex min-h-13 items-center gap-3 px-4 font-medium"><Icon name="trophy" size={18} className="text-quiet" />{name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Part>
   );
 }

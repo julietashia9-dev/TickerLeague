@@ -4,19 +4,29 @@ import { ASSETS } from "@/game/assets";
 import { CHIPS, lineUp, score, signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { explorer } from "@/lib/chain";
-import { useService, type Snapshot } from "@/lib/service";
+import { useService, type Player, type Snapshot } from "@/lib/service";
 import { percent, tone } from "@/lib/words";
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Icon } from "./icons";
 import { Pitch, Points } from "./pitch";
 import { Logo } from "./shirt";
 import { AssetFacts } from "./asset-facts";
-import { Empty, Part, Sheet, Title, Wait } from "./ui";
+import { Bones, Empty, Part, Sheet, Title, Wait } from "./ui";
 import { useStats } from "@/lib/stats";
 
+/** A gameweek's points: yours, or with `?id=` any manager's, like FPL's points screen for a rival. */
 export function Result() {
-  const { me, state, session } = useApp();
+  return <Suspense fallback={<Bones tall rows={3} />}><Points_ /></Suspense>;
+}
+function Points_() {
+  const { me: mine, state, session } = useApp();
+  const id = useSearchParams().get("id");
+  const theirs = id && id !== mine.data?.player ? id : null;
+  const found = useService<Player>(theirs ? `player/${theirs}` : null, 60);
+  const me = theirs ? found : mine;
+  const head = { back: theirs ? `/manager?id=${theirs}` : "/matchday", title: theirs && found.data ? copy.result.of(found.data.name) : copy.result.title };
   const [back, setBack] = useState(0);
   const [shown, setShown] = useState<number | null>(null);
   const stats = useStats();
@@ -24,10 +34,11 @@ export function Result() {
   const s = state.data;
   const last = s ? s.gameweek - 1 - back : -1;
   const pair = useService<{ open: Snapshot; close: Snapshot }>(last >= 0 ? `gameweek/${last}` : null);
-  if (session === null) return <Head><Empty text={copy.me.signedOut} go={copy.me.signIn} href="/signin" /></Head>;
+  if (session === null && !theirs) return <Head {...head}><Empty text={copy.me.signedOut} go={copy.me.signIn} href="/signin" /></Head>;
+  if (theirs && found.data === null) return <Head {...head}><Empty text={copy.manager.missing} go={copy.table.title} href="/table" /></Head>;
   if (!me.data || !s) return <Wait on={me.data ? state : me} tall />;
   const row = me.data.squads.find((q) => q.state === "open" && q.squad && (q.gameweek === last || (q.gameweek < last && q.squad.chip !== 2)));
-  if (last < 0 || pair.data === null || !row?.squad) return <Head><Empty text={c.none} go={copy.tabs.matchday} href="/matchday" icon="matchday" /></Head>;
+  if (last < 0 || pair.data === null || !row?.squad) return <Head {...head}><Empty text={c.none} go={copy.tabs.matchday} href="/matchday" icon="matchday" /></Head>;
   if (!pair.data) return <Wait on={pair} tall />;
   const fresh = row.gameweek === last;
   const squad = { ...row.squad, chip: fresh ? row.squad.chip : 0 };
@@ -56,7 +67,7 @@ export function Result() {
     [fresh && row.extra > 0, c.extra, `−${row.extra * 4}`],
   ];
   return (
-    <Head>
+    <Head {...head}>
       <div className="overflow-hidden rounded-[30px] shadow-lift">
         <div className="flex items-end justify-between bg-ink px-6 py-5 text-chalk">
           <div>
@@ -160,16 +171,24 @@ export function Result() {
             {c.before}
           </button>
         )}
-        <Link href="/squad" className="btn btn-main ml-auto">
-          {c.next}
-        </Link>
+        {back > 0 && (
+          <button type="button" className="btn btn-quiet" onClick={() => setBack(back - 1)}>
+            {c.later}
+          </button>
+        )}
+        <Link href="/status" className="btn btn-quiet">{c.team}</Link>
+        {!theirs && (
+          <Link href="/squad" className="btn btn-main ml-auto">
+            {c.next}
+          </Link>
+        )}
       </div>
     </Head>
   );
 }
-const Head = ({ children }: { children: React.ReactNode }) => (
+const Head = ({ back, title, children }: { back: string; title: string; children: React.ReactNode }) => (
   <>
-    <Title back="/matchday">{copy.result.title}</Title>
+    <Title back={back}>{title}</Title>
     {children}
   </>
 );
