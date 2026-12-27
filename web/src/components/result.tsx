@@ -11,11 +11,15 @@ import { useState } from "react";
 import { Icon } from "./icons";
 import { Pitch, Points } from "./pitch";
 import { Logo } from "./shirt";
-import { Empty, Part, Title, Wait } from "./ui";
+import { AssetFacts } from "./asset-facts";
+import { Empty, Part, Sheet, Title, Wait } from "./ui";
+import { useStats } from "@/lib/stats";
 
 export function Result() {
   const { me, state, session } = useApp();
   const [back, setBack] = useState(0);
+  const [shown, setShown] = useState<number | null>(null);
+  const stats = useStats();
   const c = copy.result;
   const s = state.data;
   const last = s ? s.gameweek - 1 - back : -1;
@@ -30,6 +34,22 @@ export function Result() {
   const line = lineUp(squad, pair.data.open.ok);
   const got = score(line, squad.chip, pair.data.open.prices, pair.data.close.prices, fresh ? row.extra : 0);
   const saved = me.data.scores.find((x) => x.gameweek === last);
+  const played = { ...squad, starters: line.asset.map((a, i) => a ?? squad.starters[i]) };
+  const pulse = stats.data?.pulse.find((p) => p.gameweek === last);
+  const place = shown === null ? -1 : played.starters.indexOf(shown);
+  const rows: [string, string, number | null][] = [];
+  if (place >= 0) {
+    const a = shown!;
+    const move = got.moves[a];
+    const lead = line.captain === a ? (squad.chip === 3 ? 3 : 2) : 1;
+    const base = move * 100 * (line.share[place] / 2);
+    rows.push([c.move, percent(move), null]);
+    rows.push([c.share, `${line.share[place] * 10}%`, base]);
+    if (lead > 1) rows.push([lead === 3 ? CHIPS[3] : copy.squad.captain, `×${lead}`, base * (lead - 1)]);
+    if (a !== squad.starters[place]) rows.push([c.cameOn, ASSETS[squad.starters[place]].code, null]);
+    if (got.cleanSheet && ASSETS[a].position === "Keeper") rows.push([c.clean, "", 4]);
+    if (got.solidDefence && ASSETS[a].position === "Defender") rows.push([c.solid, c.squadWide, null]);
+  }
   const early = me.data.entries.some((e) => e.season === s.season && e.starts > last);
   const bonuses: [boolean, string, string][] = [
     [got.cleanSheet, c.clean, "+4"], [got.solidDefence, c.solid, "+4"], [got.redCard, c.red, "−10"],
@@ -48,8 +68,25 @@ export function Result() {
             <span className={`num text-2xl font-bold ${got.ret < 0 ? "text-[#ff9b84]" : "text-brand"}`}>{percent(got.ret)}</span>
           </p>
         </div>
-        <Pitch squad={{ ...squad, starters: line.asset.map((a, i) => a ?? squad.starters[i]) }} className="min-h-[26rem]" under={(_, i) => <Points n={got.each[i]} />} />
+        {pulse && (pulse.average !== null || pulse.highest) && (
+          <dl className="grid grid-cols-2 divide-x divide-chalk/15 bg-ink px-2 pb-4 text-center text-chalk">
+            <div>
+              <dt className="text-xs text-chalk/75">{c.average}</dt>
+              <dd className="num text-2xl font-bold">{pulse.average === null ? "–" : signed(pulse.average / 10)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-chalk/75">{c.highest}</dt>
+              <dd className="num text-2xl font-bold">
+                {pulse.highest ? (
+                  <Link href={`/manager?id=${pulse.highest.player}`} className="underline decoration-chalk/40 underline-offset-4">{signed(pulse.highest.points / 10)}</Link>
+                ) : "–"}
+              </dd>
+            </div>
+          </dl>
+        )}
+        <Pitch squad={played} onPick={setShown} className="min-h-[26rem]" under={(_, i) => <Points n={got.each[i]} />} />
       </div>
+      <p className="mt-3 text-center text-sm text-quiet">{c.tapShirt}</p>
       {early && <p className="mt-4 rounded-2xl bg-line px-4 py-3 text-sm">{c.early}</p>}
       {line.asset.some((a, i) => a !== squad.starters[i]) && (
         <ul className="mt-4 space-y-2">
@@ -82,6 +119,37 @@ export function Result() {
           ))}
         </ul>
       </Part>
+      <Sheet open={place >= 0} onClose={() => setShown(null)} title={shown === null ? "" : ASSETS[shown].name}>
+        {place >= 0 && (
+          <div className="grid gap-5">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="text-xs text-quiet">
+                  <th className="pb-2 font-semibold">{c.stat}</th>
+                  <th className="pb-2 font-semibold">{c.value}</th>
+                  <th className="pb-2 text-right font-semibold">{c.points}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map(([k, val, n]) => (
+                  <tr key={k} className="h-12">
+                    <td className="font-medium">{k}</td>
+                    <td className="num">{val}</td>
+                    <td className={`num text-right font-bold ${n === null ? "text-quiet" : tone(n / 100)}`}>{n === null ? "" : signed(n, 2)}</td>
+                  </tr>
+                ))}
+                <tr className="h-12">
+                  <td className="font-semibold">{c.total}</td>
+                  <td />
+                  <td className={`num text-right text-lg font-bold ${tone(got.each[place] / 100)}`}>{signed(got.each[place])}</td>
+                </tr>
+              </tbody>
+            </table>
+            <AssetFacts id={shown!} />
+            <Link href={`/asset/${ASSETS[shown!].code.toLowerCase()}`} className="btn">{copy.squad.profile}</Link>
+          </div>
+        )}
+      </Sheet>
       <div className="mt-6 flex flex-wrap gap-3">
         <a className="btn" href={explorer("tx", saved?.tx ?? pair.data.close.tx)} target="_blank" rel="noreferrer">
           {c.proof}

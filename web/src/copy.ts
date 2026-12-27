@@ -54,7 +54,7 @@ export const copy = {
     waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Sealed and waiting for the deadline", livePrice: "Live price",
     counts: "Your points start from the next deadline. Until then this is a warm-up.",
   },
-  result: { early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
+  result: { average: "Average", highest: "Highest", tapShirt: "Tap a shirt to see how it scored.", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
   table: {
     title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "House", switch: "Switch league", league: "League",
     empty: "Your league is drawn when the season starts.", emptyGo: "See the divisions", liveNote: "Live, before this gameweek is settled",
