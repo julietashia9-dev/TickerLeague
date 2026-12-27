@@ -72,12 +72,13 @@ interface Props {
   facts?: (id: number) => { price: string; move: number } | null;
   /** More about an asset for its sheet: form, who holds it, news. */
   about?: (id: number) => React.ReactNode;
+  flag?: (id: number) => "out" | "doubt" | null;
   children?: React.ReactNode;
 }
 
 type Label = "share" | "price" | "move" | "form" | "started";
 
-export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, about, children }: Props) {
+export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, about, flag, children }: Props) {
   const [open, setOpen] = useState<number | null>(start);
   const [chips, setChips] = useState(false);
   const [view, setView] = useState<"pitch" | "list">("pitch");
@@ -164,6 +165,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           picked={swapping ?? open}
           onPick={tap}
           dim={dim}
+          flag={flag}
           className="min-h-[29rem]"
           under={(a) => show(a)}
         />

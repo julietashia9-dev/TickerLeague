@@ -1,4 +1,5 @@
 "use client";
+import { copy } from "@/copy";
 import { ASSETS, POSITIONS } from "@/game/assets";
 import { signed, type Squad } from "@/game/squad";
 import { Shirt } from "./shirt";
@@ -22,13 +23,15 @@ interface Props {
   picked?: number | null;
   /** Shirts that can't be chosen right now, shown faded. */
   dim?: (asset: number) => boolean;
+  /** News that might stop an asset playing, shown as a mark on its shirt. */
+  flag?: (asset: number) => "out" | "doubt" | null;
   size?: number;
   className?: string;
   children?: React.ReactNode;
 }
 
 /** The starting five, in formation. */
-export function Pitch({ squad, under, onPick, picked, dim, size = 78, className = "", children }: Props) {
+export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, className = "", children }: Props) {
   const rows = POSITIONS.map((p) => squad.starters.map((a, i) => [a, i] as const).filter(([a]) => ASSETS[a]?.position === p)).filter((r) => r.length);
   return (
     <div className={`pitch flex flex-col justify-evenly gap-2 px-3 pb-5 pt-6 ${className}`}>
@@ -39,7 +42,18 @@ export function Pitch({ squad, under, onPick, picked, dim, size = 78, className 
             const band = squad.captain === a ? "C" : squad.vice === a ? "V" : null;
             const inside = (
               <>
-                <Shirt id={a} size={size} band={band} />
+                <span className="relative">
+                  <Shirt id={a} size={size} band={band} />
+                  {flag?.(a) && (
+                    <span
+                      role="img"
+                      aria-label={copy.statsTable.flag}
+                      className={`num absolute left-[4%] top-[14%] grid size-5 place-items-center rounded-full text-xs font-extrabold text-ink shadow ${flag(a) === "out" ? "bg-flare" : "bg-gold"}`}
+                    >
+                      !
+                    </span>
+                  )}
+                </span>
                 <span className="mt-1 block min-w-[5.250rem] rounded-lg bg-ink/75 px-2 py-1 text-center text-chalk backdrop-blur-[2px]">
                   <span className="num block text-[0.9375rem] font-bold leading-tight">{ASSETS[a].code}</span>
                   {under && <span className="block text-xs font-medium leading-tight text-chalk/85">{under(a, i)}</span>}

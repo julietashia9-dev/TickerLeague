@@ -9,6 +9,7 @@ import { fingerprint, read, squadVal, v } from "@/lib/chain";
 import { lock, recall, remember } from "@/lib/seal";
 import type { SquadRow } from "@/lib/service";
 import { day, price, units, zone } from "@/lib/words";
+import { news } from "@/lib/stats";
 import { AssetFacts } from "./asset-facts";
 import { Editor, START } from "./editor";
 import { Icon } from "./icons";
@@ -51,7 +52,7 @@ function Loader() {
 }
 
 function Builder() {
-  const { me, state, session, act, busy, say, now } = useApp();
+  const { me, state, session, act, busy, say, now, trouble } = useApp();
   const router = useRouter();
   const wanted = Number(useSearchParams().get("put") ?? -1);
   const [player, s] = [me.data!, state.data!];
@@ -156,6 +157,7 @@ function Builder() {
           return is ? { price: price(is), move: was ? is / was - 1 : 0 } : null;
         }}
         about={(id) => <AssetFacts id={id} />}
+        flag={(id) => news(s, id, trouble === "paused")?.flag ?? null}
         start={wanted >= 0 && wanted < 8 ? wanted : null}
         note={
           first ? (
