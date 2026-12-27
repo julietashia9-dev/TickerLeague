@@ -7,6 +7,7 @@ import { copy, DEMO_LINE, DIVISIONS, REAL } from "@/copy";
 import { useApp } from "@/lib/app";
 import { day } from "@/lib/words";
 import { Help } from "./help";
+import { WhatsNew } from "./whats-new";
 import { Icon, type IconName } from "./icons";
 import { SeasonGate } from "./season-end";
 import { MiniTable } from "./table";
@@ -132,6 +133,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <SeasonGate />
+          <WhatsNew />
           <Notices />
           {children}
         </div>

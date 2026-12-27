@@ -114,6 +114,17 @@ export const copy = {
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
   help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
+  whatsNew: {
+    title: "What’s new", done: "Got it",
+    items: [
+      ["/squad", "Tap a shirt for its form", "Form, points over the last three gameweeks, how many managers start it, and any news."],
+      ["/status", "Gameweek status", "Most bought, sold and captained, the asset of the week and the dream team."],
+      ["/stats", "Statistics", "All eight assets in one table you can sort, with a watchlist."],
+      ["/history", "Gameweek history", "Your points, rank and transfers, gameweek by gameweek."],
+      ["/leagues", "Head-to-head and cups", "Every mini-league now has a head-to-head table and a knockout cup."],
+      ["/overall", "Leagues for everyone", "Overall, late starters, first season and a league for each gameweek."],
+    ] as [string, string, string][],
+  },
   versus: {
     h2h: "Head-to-head", cup: "Cup", manager: "Manager", w: "W", d: "D", l: "L", points: "Pts", rest: "Rest week", bye: "Bye",
     few: "Head-to-head and the cup start once the league has two managers.", final: "Final", semi: "Semi-finals",
