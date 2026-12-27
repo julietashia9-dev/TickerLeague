@@ -1,5 +1,5 @@
 /** Two ways to sign: a passkey that opens a smart account, or a Stellar address in Varial. */
-import { authorizeEntry, xdr } from "@stellar/stellar-sdk";
+import { Address, authorizeEntry, hash, StrKey, xdr } from "@stellar/stellar-sdk";
 import type { SmartAccountKit } from "smart-account-kit";
 import { brand } from "@/config/brand";
 import { site } from "@/config/site";
@@ -56,21 +56,76 @@ export async function createPasskey(): Promise<Session> {
   if (sent && !sent.success) throw new Error(sent.error?.message ?? "The account couldn’t be opened.");
   return keep({ kind: "passkey", address: made.contractId, passkey: made.credentialId });
 }
-export async function usePasskeyAgain(): Promise<Session> {
-  const got = await (await passkeys()).connectWallet({ prompt: true });
-  if (!got) throw new Error("No account was found for that passkey.");
-  return keep({ kind: "passkey", address: got.contractId, passkey: got.credentialId, rule: await ruleOf(got.credentialId) });
-}
-async function ruleOf(credentialId: string): Promise<number> {
-  const bytes = atob(credentialId.replace(/-/g, "+").replace(/_/g, "/"));
-  const rules = await (await passkeys()).rules.list();
-  const mine = rules.find((r) =>
-    r.signers.some((x) => {
-      const data = (x.values as readonly unknown[])[1];
-      return data instanceof Uint8Array && String.fromCharCode(...data.slice(-bytes.length)) === bytes;
+const fromBase64Url = (id: string) => Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const toBase64Url = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+/** The address an account opened with this passkey was given: the kit's deployer, salted with the passkey's id. */
+function firstAddressOf(deployer: string, credentialId: string): string {
+  const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
+    new xdr.HashIdPreimageContractId({
+      networkId: hash(Buffer.from(league.passphrase)),
+      contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
+        new xdr.ContractIdPreimageFromAddress({ address: Address.fromString(deployer).toScAddress(), salt: hash(Buffer.from(fromBase64Url(credentialId))) }),
+      ),
     }),
   );
-  return mine?.id ?? 0;
+  return StrKey.encodeContract(hash(preimage.toXDR()));
+}
+
+/** Whether a contract runs the smart-account code this app opens accounts with. */
+async function isAccount(contractId: string): Promise<boolean> {
+  try {
+    const entry = await server.getContractData(contractId, xdr.ScVal.scvLedgerKeyContractInstance());
+    if (entry.val.type !== "contractData" || entry.val.contractData.val.type !== "scvContractInstance") return false;
+    const code = entry.val.contractData.val.instance.executable;
+    return code.type === "contractExecutableWasm" && code.wasmHash.toXDR("hex") === site.accountHash;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Points the kit at an account. The kit's own connect only accepts a passkey that opened the account in a way
+ * its indexer has recorded, which ours never are, so a new phone or a backup passkey would be turned away.
+ */
+async function attach(k: SmartAccountKit, contractId: string, credentialId: string) {
+  if (k.isConnected && k.contractId === contractId && k.credentialId === credentialId) return;
+  (k as unknown as { setConnectedState(contract: string, credential: string): void }).setConnectedState(contractId, credentialId);
+}
+
+/**
+ * Signs in with whichever passkey the player picks, on this phone or a new one. The account is the one that
+ * passkey opened, or, for a backup, the one the indexer says lists it; either way the chain must show it
+ * runs our account code and holds this passkey in one of its rules.
+ */
+export async function usePasskeyAgain(): Promise<Session> {
+  const k = await passkeys();
+  const got = (await navigator.credentials.get({
+    publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, userVerification: "required", timeout: 60_000 },
+  })) as PublicKeyCredential | null;
+  if (!got) throw new Error("No account was found for that passkey.");
+  const credentialId = toBase64Url(got.rawId);
+  const listed = await k.discoverContractsByCredential(credentialId).catch(() => null);
+  const candidates = [...new Set([firstAddressOf(k.deployerPublicKey, credentialId), ...(listed ?? []).map((c) => c.contract_id)])];
+  for (const address of candidates) {
+    if (!(await isAccount(address))) continue;
+    await attach(k, address, credentialId);
+    const rule = await ruleOf(credentialId);
+    if (rule !== null) return keep({ kind: "passkey", address, passkey: credentialId, rule });
+  }
+  await k.disconnect();
+  throw new Error("No account was found for that passkey.");
+}
+/** The rule of the connected account that holds this passkey, or null if none does. */
+async function ruleOf(credentialId: string): Promise<number | null> {
+  const bytes = fromBase64Url(credentialId);
+  const rules = await (await passkeys()).rules.list();
+  const ends = (data: Uint8Array) => data.length >= bytes.length && bytes.every((b, i) => data[data.length - bytes.length + i] === b);
+  const mine = rules.find((r) => r.signers.some((x) => {
+    const data = (x.values as readonly unknown[])[1];
+    return data instanceof Uint8Array && ends(data);
+  }));
+  return mine?.id ?? null;
 }
 /** Varial is set to a different network from the league. */
 export class WrongNetwork extends Error {}
@@ -87,7 +142,7 @@ export async function connectVarial(): Promise<Session> {
 /** Adds a second passkey as a rule of its own, so either one alone opens the account. */
 export async function addBackup(s: Session): Promise<void> {
   const k = await passkeys();
-  if (!k.isConnected) await k.connectWallet({ contractId: s.address, credentialId: s.passkey });
+  await attach(k, s.address, s.passkey!);
   const { createDefaultContext, createWebAuthnSigner } = await import("smart-account-kit");
   const made = await k.credentials.create({ appName: brand.name, nickname: "Backup" });
   const signer = createWebAuthnSigner(site.verifier, made.publicKey, made.credentialId);
@@ -105,7 +160,7 @@ const callsIn = (i: xdr.SorobanAuthorizedInvocation): number => i.subInvocations
 async function sign(s: Session, entry: xdr.SorobanAuthorizationEntry): Promise<string> {
   if (s.kind === "passkey") {
     const k = await passkeys();
-    if (!k.isConnected) await k.connectWallet({ contractId: s.address, credentialId: s.passkey });
+    await attach(k, s.address, s.passkey!);
     return k.signAuthEntry(entry.toXdr("base64"), { contextRuleIds: Array(callsIn(entry.rootInvocation)).fill(s.rule ?? 0) });
   }
   const w = await varial();
