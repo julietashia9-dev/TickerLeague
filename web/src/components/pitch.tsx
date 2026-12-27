@@ -20,13 +20,15 @@ interface Props {
   under?: (asset: number, place: number) => React.ReactNode;
   onPick?: (asset: number) => void;
   picked?: number | null;
+  /** Shirts that can't be chosen right now, shown faded. */
+  dim?: (asset: number) => boolean;
   size?: number;
   className?: string;
   children?: React.ReactNode;
 }
 
 /** The starting five, in formation. */
-export function Pitch({ squad, under, onPick, picked, size = 78, className = "", children }: Props) {
+export function Pitch({ squad, under, onPick, picked, dim, size = 78, className = "", children }: Props) {
   const rows = POSITIONS.map((p) => squad.starters.map((a, i) => [a, i] as const).filter(([a]) => ASSETS[a]?.position === p)).filter((r) => r.length);
   return (
     <div className={`pitch flex flex-col justify-evenly gap-2 px-3 pb-5 pt-6 ${className}`}>
@@ -45,7 +47,7 @@ export function Pitch({ squad, under, onPick, picked, size = 78, className = "",
               </>
             );
             const style = { animationDelay: `${(r * 2 + n) * 60}ms` };
-            const cls = `drop flex flex-col items-center rounded-2xl p-1 transition-[background,transform] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""}`;
+            const cls = `drop flex flex-col items-center rounded-2xl p-1 transition-[background,transform,opacity] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""}`;
             return onPick ? (
               <button key={a} type="button" onClick={() => onPick(a)} aria-pressed={picked === a} className={`${cls} active:scale-95`} style={style}>
                 {inside}

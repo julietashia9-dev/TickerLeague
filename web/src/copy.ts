@@ -31,7 +31,7 @@ export const copy = {
     free: "Free transfers", extra: "extra, 4 points each", split: "Share of your money", captain: "Captain", vice: "Vice-captain",
     swap: "Swap", chips: "Chips", chipNone: "No chip", total: "of 100%", shared: "Money placed", order: "Swap order", firstFree: "Free this time",
     kept: "If you change nothing, last gameweek’s squad plays again.", unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
-    profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
+    swapWith: (code: string) => `Tap an asset to swap with ${code}`, onPitch: "Choose on the pitch", profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
   },
   chips: {
     1: "Your two bench assets score as well, each as if it held 20%.",

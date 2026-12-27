@@ -24,6 +24,21 @@ function put(d: Squad, incoming: number, out: number): Squad {
   return { ...d, starters, bench: swap(d.bench), captain: follow(d.captain), vice: follow(d.vice) };
 }
 
+const roleOf = (d: Squad, a: number) => (d.starters.includes(a) ? "on" : d.bench.includes(a) ? "bench" : "out");
+
+/** What an asset can swap with. Swapping has to leave exactly one keeper on the pitch, so a starter only swaps with its own kind. */
+function targets(d: Squad, open: number): number[] {
+  const kind = (a: number) => a !== open && isKeeper(a) === isKeeper(open);
+  const spare = ASSETS.map((a) => a.id).filter((a) => !d.starters.includes(a) && !d.bench.includes(a));
+  const role = roleOf(d, open);
+  return role === "on" ? [...d.bench, ...spare].filter(kind)
+    : role === "bench" ? [...d.starters.filter(kind), ...spare]
+    : [...d.starters.filter(kind), ...d.bench];
+}
+
+/** Swaps two assets, whichever of them is on the pitch. */
+const exchange = (d: Squad, a: number, b: number) => (roleOf(d, a) === "out" ? put(d, a, b) : put(d, b, a));
+
 function Pick({ id, note, onClick }: { id: number; note: string; onClick: () => void }) {
   return (
     <li>
@@ -62,15 +77,18 @@ interface Props {
 export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, about, children }: Props) {
   const [open, setOpen] = useState<number | null>(start);
   const [chips, setChips] = useState(false);
+  /** An asset waiting for its swap partner, chosen on the pitch like FPL's Substitute. */
+  const [swapping, setSwapping] = useState<number | null>(null);
+  const valid = swapping === null ? [] : targets(draft, swapping);
+  const dim = (a: number) => swapping !== null && a !== swapping && !valid.includes(a);
+  const tap = (a: number) => {
+    if (swapping === null) return setOpen(a);
+    if (a !== swapping && valid.includes(a)) onChange(exchange(draft, swapping, a));
+    setSwapping(null);
+  };
   const total = draft.shares.reduce((a, b) => a + b, 0);
-  const role = open === null ? null : draft.starters.includes(open) ? "on" : draft.bench.includes(open) ? "bench" : "out";
-  // Swapping has to leave exactly one keeper on the pitch, so a starter only swaps with its own kind.
-  const kind = (a: number) => a !== open && isKeeper(a) === isKeeper(open!);
-  const ids = ASSETS.map((a) => a.id);
-  const options =
-    role === "on" ? [...draft.bench, ...ids.filter((a) => !draft.starters.includes(a) && !draft.bench.includes(a))].filter(kind)
-    : role === "bench" ? [...draft.starters.filter(kind), ...ids.filter((a) => !draft.starters.includes(a) && !draft.bench.includes(a))]
-    : [...draft.starters.filter(kind), ...draft.bench];
+  const role = open === null ? null : roleOf(draft, open);
+  const options = open === null ? [] : targets(draft, open);
   const where = (a: number) => (draft.bench.includes(a) ? c.bench : draft.starters.includes(a) ? `${draft.shares[draft.starters.indexOf(a)] * 10}%, ${ASSETS[a].position}` : ASSETS[a].position);
   const now = open === null ? null : facts?.(open);
   const lead = (as: "captain" | "vice") => {
@@ -79,11 +97,20 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
   };
   return (
     <>
+      {swapping !== null && (
+        <div role="status" className="sticky top-2 z-30 mb-3 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-2 text-chalk shadow-lift">
+          <span className="text-sm font-medium">{c.swapWith(ASSETS[swapping].code)}</span>
+          <button type="button" className="min-h-11 px-2 text-sm font-semibold text-brand" onClick={() => setSwapping(null)}>
+            {copy.states.cancel}
+          </button>
+        </div>
+      )}
       <div className="relative overflow-hidden rounded-[30px] shadow-lift">
         <Pitch
           squad={draft}
-          picked={open}
-          onPick={setOpen}
+          picked={swapping ?? open}
+          onPick={tap}
+          dim={dim}
           className="min-h-[29rem]"
           under={(_, i) => `${draft.shares[i] * 10}%${money ? ` · $${Math.round((money * draft.shares[i]) / 10)}` : ""}`}
         />
@@ -104,7 +131,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         </div>
         <div className="grid grid-cols-2 gap-2">
           {draft.bench.map((a, i) => (
-            <button key={a} type="button" onClick={() => setOpen(a)} className="flex min-h-14 items-center gap-3 rounded-2xl bg-line px-3 text-left active:scale-[0.98]">
+            <button key={a} type="button" onClick={() => tap(a)} aria-pressed={swapping === a} className={`flex min-h-14 items-center gap-3 rounded-2xl bg-line px-3 text-left transition-opacity active:scale-[0.98] ${swapping === a ? "ring-2 ring-flare" : ""} ${dim(a) ? "opacity-35" : ""}`}>
               <span className="num w-3 text-quiet">{i + 1}</span>
               <Logo id={a} size={34} />
               <span className="num text-lg font-bold">{ASSETS[a].code}</span>
@@ -134,7 +161,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[...ASSETS].sort((a, b) => POSITIONS.indexOf(a.position) - POSITIONS.indexOf(b.position)).map((a) => (
             <li key={a.id}>
-              <button type="button" onClick={() => setOpen(a.id)} className={`card flex w-full items-center gap-2.5 p-3 text-left ${draft.starters.includes(a.id) ? "ring-2 ring-brand" : ""}`}>
+              <button type="button" onClick={() => tap(a.id)} className={`card flex w-full items-center gap-2.5 p-3 text-left transition-opacity ${swapping === a.id ? "ring-2 ring-flare" : draft.starters.includes(a.id) ? "ring-2 ring-brand" : ""} ${dim(a.id) ? "opacity-35" : ""}`}>
                 <Logo id={a.id} size={34} />
                 <span className="min-w-0">
                   <span className="num block text-[1.0625rem] font-bold leading-tight">{a.code}</span>
@@ -191,7 +218,12 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
               </>
             )}
             <div>
-              <p className="mb-2 font-semibold">{c.swap}</p>
+              <div className="mb-2 flex items-center justify-between">
+                <p className="font-semibold">{c.swap}</p>
+                <button type="button" className="min-h-11 px-2 text-sm font-semibold text-gain" onClick={() => { setSwapping(open); setOpen(null); }}>
+                  {c.onPitch}
+                </button>
+              </div>
               <ul className="grid gap-2">
                 {options.map((a) => (
                   <Pick
@@ -199,7 +231,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
                     id={a}
                     note={where(a)}
                     onClick={() => {
-                      onChange(role === "out" ? put(draft, open, a) : put(draft, a, open));
+                      onChange(exchange(draft, open, a));
                       setOpen(null);
                     }}
                   />
