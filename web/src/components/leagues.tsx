@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { clubName } from "@/config/clubs";
 import { copy, DIVISIONS } from "@/copy";
 import { signed } from "@/game/squad";
-import { useApp } from "@/lib/app";
+import { firstOf, weekOf } from "@/game/clock";
+import { league, useApp } from "@/lib/app";
 import { v } from "@/lib/chain";
 import { ask, useService } from "@/lib/service";
 import { share } from "./matchday";
@@ -12,32 +13,119 @@ import { Icon } from "./icons";
 import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
 import { Versus } from "./versus";
 
-interface Member { player: string; name: string; division: number | null; points: number | null; place: number | null }
-interface Mini { code: string; name: string; owner: string; rows: Member[] }
+interface Member { player: string; name: string; division: number | null; points: number | null; place?: number | null; week?: number | null; last?: number | null }
+interface Mini { code: string; name: string; owner: string; starts: number; rows: Member[] }
 
-function Members({ rows, me }: { rows: Member[]; me?: string }) {
+/** Up or down since the last scored gameweek, like FPL's arrows. */
+function Moved({ now, last }: { now: number; last?: number | null }) {
+  if (!last || last === now) return <span className="w-4" aria-hidden />;
+  const up = last > now;
+  return (
+    <span className={`w-4 text-center text-xs font-bold ${up ? "text-gain" : "text-loss"}`} aria-label={copy.leagues.moved(up, Math.abs(last - now))}>
+      {up ? "▲" : "▼"}
+    </span>
+  );
+}
+
+function Members({ rows, me, remove }: { rows: Member[]; me?: string; remove?: (player: string) => void }) {
   return (
     <ol className="card divide-y divide-line overflow-hidden">
       {rows.map((r, i) => (
-        <li key={r.player} className={r.player === me ? "bg-brand/18 font-bold" : ""}>
-          <Link href={`/manager?id=${r.player}`} className="flex min-h-14 items-center gap-3 px-4">
+        <li key={r.player} className={`flex items-center ${r.player === me ? "bg-brand/18 font-bold" : ""}`}>
+          <Link href={`/manager?id=${r.player}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-2 px-4">
             <span className="num w-6 text-lg font-bold">{i + 1}</span>
+            <Moved now={i + 1} last={r.last} />
             <span className="min-w-0 flex-1 truncate">{r.name}</span>
-            <span className="text-sm font-normal text-quiet">{r.division !== null && DIVISIONS[r.division]}</span>
+            <span className="text-sm font-normal text-quiet">{r.week !== undefined ? r.week !== null && `${copy.stats.gw} ${signed(r.week / 10)}` : r.division !== null && DIVISIONS[r.division]}</span>
             <span className="num w-12 text-right text-lg font-bold">{signed((r.points ?? 0) / 10)}</span>
           </Link>
+          {remove && r.player !== me && (
+            <button type="button" className="mr-2 min-h-11 rounded-full px-3 text-sm font-semibold text-loss" onClick={() => remove(r.player)}>
+              {copy.leagues.remove}
+            </button>
+          )}
         </li>
       ))}
     </ol>
   );
 }
 
-function MiniLeague({ code, onLeft }: { code: string; onLeft: () => void }) {
+/** The gameweeks a league can start scoring from: this season's first, then the ones still to come. */
+function startsFrom(gameweek: number, next: number): [number, string][] {
+  const c = league.clock;
+  const { season } = weekOf(c, gameweek);
+  const out: [number, string][] = [];
+  const first = firstOf(c, season);
+  if (first < next) out.push([first, copy.leagues.fromSeason(season)]);
+  for (let g = next; out.length < 5; g++) if (weekOf(c, g).playing) out.push([g, copy.leagues.fromWeek(g)]);
+  return out;
+}
+
+/** What only a league's owner can do: rename it, choose when scoring starts, change its code, remove members. */
+function Manage({ mini, onCode, onChanged, removing, setRemoving }: { mini: Mini; onCode: (code: string) => void; onChanged: () => void; removing: boolean; setRemoving: (on: boolean) => void }) {
+  const { me, act, busy, state } = useApp();
+  const [name, setName] = useState(mini.name);
+  const c = copy.leagues;
+  const id = v.addr(me.data!.player);
+  const code = v.sym(mini.code);
+  const options = state.data ? startsFrom(state.data.gameweek, state.data.next) : [];
+  if (!options.some(([g]) => g === mini.starts)) options.unshift([mini.starts, c.fromWeek(mini.starts)]);
+  return (
+    <Part title={c.manage}>
+      <div className="grid gap-4">
+        <form
+          className="flex gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await act("rename", "minis", "rename", [id, code, v.str(name.trim())])) onChanged();
+          }}
+        >
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">{c.name}</span>
+            <input className="field" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          </label>
+          <button className="btn" disabled={name.trim().length < 3 || name.trim() === mini.name || !!busy}>
+            <Working on={busy === "rename"}>{c.rename}</Working>
+          </button>
+        </form>
+        <label className="block">
+          <span className="mb-2 block font-semibold">{c.starts}</span>
+          <select className="field" value={mini.starts} disabled={!!busy} onChange={async (e) => (await act("starts", "minis", "set_start", [id, code, v.u32(+e.target.value)])) && onChanged()}>
+            {options.map(([g, text]) => <option key={g} value={g}>{text}</option>)}
+          </select>
+        </label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button type="button" className="btn" disabled={!!busy} onClick={async () => {
+            const done = await act("code", "minis", "new_code", [id, code]);
+            if (done) onCode(String(done.value));
+          }}>
+            <Working on={busy === "code"}>{c.newCode}</Working>
+          </button>
+          <button type="button" className="btn" aria-pressed={removing} onClick={() => setRemoving(!removing)}>
+            {removing ? c.doneRemoving : c.removeSome}
+          </button>
+        </div>
+        <p className="text-sm text-quiet">{c.newCodeLead}</p>
+      </div>
+    </Part>
+  );
+}
+
+function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft: () => void; onCode: (code: string) => void; onChanged: () => void }) {
   const { me, act, busy, say } = useApp();
   const mini = useService<Mini>(`mini/${code}`, 120);
   const [mode, setMode] = useState<"classic" | "h2h" | "cup">("classic");
+  const [removing, setRemoving] = useState(false);
   const c = copy.leagues;
   if (!mini.data) return <Wait on={mini} rows={3} />;
+  const owner = mini.data.owner === me.data?.player;
+  const remove = async (player: string) => {
+    const name = mini.data!.rows.find((r) => r.player === player)?.name ?? "";
+    if (await act("remove", "minis", "remove", [v.addr(me.data!.player), v.sym(code), v.addr(player)])) {
+      say(c.removed(name));
+      await mini.reload();
+    }
+  };
   return (
     <div className="grid gap-4">
       <div className="flex items-center gap-3 rounded-2xl bg-ink p-4 text-chalk">
@@ -51,17 +139,26 @@ function MiniLeague({ code, onLeft }: { code: string; onLeft: () => void }) {
         </button>
       </div>
       <Choice label={c.mode} value={mode} options={[["classic", c.classic], ["h2h", copy.versus.h2h], ["cup", copy.versus.cup]]} onChange={setMode} />
-      {mode === "classic" ? <Members rows={mini.data.rows} me={me.data?.player} /> : <Versus code={code} mode={mode} me={me.data?.player} />}
-      <button type="button" className="btn btn-quiet" disabled={!!busy} onClick={async () => (await act("leave", "league", "leave_mini", [v.addr(me.data!.player), v.sym(code)])) && onLeft()}>
-        <Working on={busy === "leave"}>{c.leave}</Working>
-      </button>
+      {mode === "classic" ? (
+        <>
+          <Members rows={mini.data.rows} me={me.data?.player} remove={owner && removing ? remove : undefined} />
+          <p className="-mt-2 text-sm text-quiet">{c.startsAt(mini.data.starts)}</p>
+        </>
+      ) : <Versus code={code} mode={mode} me={me.data?.player} />}
+      {owner && <Manage mini={mini.data} onCode={onCode} onChanged={() => { mini.reload(); onChanged(); }} removing={removing} setRemoving={setRemoving} />}
+      {!owner && (
+        <button type="button" className="btn btn-quiet" disabled={!!busy} onClick={async () => (await act("leave", "minis", "leave", [v.addr(me.data!.player), v.sym(code)])) && onLeft()}>
+          <Working on={busy === "leave"}>{c.leave}</Working>
+        </button>
+      )}
     </div>
   );
 }
 
 export function Leagues() {
-  const { me, session, act, busy, say } = useApp();
+  const { me, session, act, busy, say, state } = useApp();
   const id = me.data?.player;
+  const [starts, setStarts] = useState<number | null>(null);
   const mine = useService<{ code: string; name: string }[]>(id ? `minis/${id}` : null);
   const club = useService<Member[]>(me.data?.club ? `club/${me.data.club}` : null, 120);
   const [sheet, setSheet] = useState<"create" | "join" | string | null>(null);
@@ -83,13 +180,14 @@ export function Leagues() {
   async function go(e: React.FormEvent) {
     e.preventDefault();
     if (sheet === "create") {
-      const done = await act("mini", "league", "create_mini", [v.addr(id!), v.str(text.trim())]);
+      const from = starts ?? state.data?.next ?? 0;
+      const done = await act("mini", "minis", "create", [v.addr(id!), v.str(text.trim()), v.u32(from)]);
       if (!done) return;
       setSheet(String(done.value));
     } else {
       const code = text.trim().toUpperCase();
       if (!(await ask(`mini/${code}`).catch(() => null))) return say(c.missing, true);
-      if (!(await act("mini", "league", "join_mini", [v.addr(id!), v.sym(code)]))) return;
+      if (!(await act("mini", "minis", "join", [v.addr(id!), v.sym(code)]))) return;
       setSheet(code);
     }
     setText("");
@@ -137,11 +235,19 @@ export function Leagues() {
               <span className="mb-2 block font-semibold">{sheet === "create" ? c.name : c.code}</span>
               <input className={`field ${sheet === "join" ? "num text-center !text-3xl font-bold uppercase tracking-[0.2em]" : ""}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={sheet === "create" ? 24 : 6} autoComplete="off" />
             </label>
+            {sheet === "create" && state.data && (
+              <label className="block">
+                <span className="mb-2 block font-semibold">{c.starts}</span>
+                <select className="field" value={starts ?? state.data.next} onChange={(e) => setStarts(+e.target.value)}>
+                  {startsFrom(state.data.gameweek, state.data.next).map(([g, label]) => <option key={g} value={g}>{label}</option>)}
+                </select>
+              </label>
+            )}
             <button className="btn btn-main min-h-14" disabled={text.trim().length < (sheet === "create" ? 3 : 6) || !!busy}>
               <Working on={busy === "mini"}>{sheet === "create" ? c.go : c.joinGo}</Working>
             </button>
           </form>
-        ) : sheet ? <MiniLeague code={sheet} onLeft={() => { setSheet(null); mine.reload(); }} /> : null}
+        ) : sheet ? <MiniLeague key={sheet} code={sheet} onLeft={() => { setSheet(null); mine.reload(); }} onCode={(code) => { setSheet(code); mine.reload(); }} onChanged={() => mine.reload()} /> : null}
       </Sheet>
     </>
   );
