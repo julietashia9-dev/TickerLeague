@@ -1,0 +1,135 @@
+// A new player's first minutes, then everything else they can do, with a passkey held by the browser: node tests/newcomer.mjs <out folder>
+import { execFileSync } from "node:child_process";
+import { chromium } from "@playwright/test";
+const out = process.argv[2];
+const base = process.env.APP ?? "http://localhost:3000";
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("WebAuthn.enable");
+await cdp.send("WebAuthn.addVirtualAuthenticator", {
+  options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+});
+page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("  console:", m.text().slice(0, 400)));
+page.on("pageerror", (e) => console.log("  page error:", String(e).slice(0, 400)));
+page.on("response", async (r) => {
+  if (r.url().includes("/relay")) console.log("  relay:", r.status(), (await r.text()).slice(0, 260));
+});
+const step = async (name, run) => {
+  const from = Date.now();
+  try {
+    await run();
+    console.log(`${name}: ${((Date.now() - from) / 1000).toFixed(1)}s`);
+  } catch (e) {
+    await page.screenshot({ path: `${out}/stuck.png` });
+    console.log(`${name} FAILED: ${String(e).slice(0, 300)}`, await page.locator('[role="alert"]').allTextContents());
+    await browser.close();
+    process.exit(1);
+  }
+};
+const name = `Fan${Date.now().toString(36).slice(-6)}`;
+await step("passkey account", async () => {
+  await page.goto(`${base}/signin`);
+  await page.getByRole("button", { name: "Create a passkey" }).click();
+  await page.waitForURL("**/name", { timeout: 40_000 });
+});
+await step("name and vault", async () => {
+  await page.getByLabel("Manager name").fill(name);
+  await page.getByRole("combobox").selectOption("Arsenal");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL("**/squad", { timeout: 40_000 });
+});
+await step("first squad", async () => {
+  await page.getByText("Pick your first squad").waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}/first.png`, fullPage: true });
+  await page.getByRole("button", { name: "Lock squad" }).click();
+  await page.waitForURL("**/matchday", { timeout: 40_000 });
+});
+await step("seal the next one", async () => {
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${out}/matchday.png`, fullPage: true });
+  await page.goto(`${base}/squad`);
+  await page.getByRole("button", { name: /EURC/ }).first().click();
+  await page.getByRole("radio", { name: "30%" }).click();
+  await page.screenshot({ path: `${out}/sheet.png` });
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: /USTRY/ }).first().click();
+  await page.getByRole("radio", { name: "10%" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  // A swap shows who goes, who comes and what it costs before anything is locked.
+  await page.locator("main").getByRole("button", { name: /CETES/ }).first().click();
+  await page.screenshot({ path: `${out}/facts.png` });
+  await page.getByRole("dialog").getByRole("button", { name: /EURC|XLM/ }).first().click();
+  await page.getByRole("button", { name: "Lock squad" }).click();
+  await page.getByRole("dialog").getByText("Check your transfers").waitFor();
+  await page.screenshot({ path: `${out}/confirm.png` });
+  await page.getByRole("dialog").getByRole("button", { name: "Lock squad" }).click();
+  await page.getByText("Sealed. Nobody can read it").first().waitFor({ timeout: 40_000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/sealed.png`, fullPage: true });
+});
+await page.context().storageState({ path: `${out}/state.json` });
+const alert = (text) => page.getByRole("alert").filter({ hasText: text });
+await step("daily funds are refused on joining day", async () => {
+  await page.goto(`${base}/add-money`);
+  await page.getByRole("button", { name: /Get \$1,000/ }).click();
+  await alert(/too early/).waitFor({ timeout: 40_000 });
+});
+await step("money sent to my squad's tagged address", async () => {
+  const { vault } = await page.evaluate(async () => {
+    const s = "http://localhost:8787";
+    const who = Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean);
+    return (await fetch(`${s}/player/${who}`)).json();
+  });
+  execFileSync("node", ["--no-warnings", "scripts/try-deposit.ts", vault, "0"], { cwd: new URL("../../worker", import.meta.url) });
+  await page.goto(`${base}/add-money`);
+  await page.getByText("arrived for My squad").waitFor({ timeout: 20_000 });
+  await page.screenshot({ path: `${out}/arrived.png` });
+});
+await step("make a mini-league", async () => {
+  await page.goto(`${base}/leagues`);
+  await page.getByRole("button", { name: "Create a mini-league" }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill(`${name} and friends`);
+  await page.getByRole("dialog").locator("form button").click();
+  await page.locator("main").getByRole("button", { name: `${name} and friends` }).waitFor({ timeout: 40_000 });
+  await page.screenshot({ path: `${out}/mini.png` });
+});
+await step("follow a manager", async () => {
+  await page.goto(`${base}/following`);
+  await page.locator("main").getByRole("link", { name: /Compass/ }).click();
+  await page.getByRole("button", { name: "Follow this squad" }).click();
+  await page.getByRole("dialog").locator('input[inputmode="decimal"]').fill("10");
+  await page.screenshot({ path: `${out}/follow.png` });
+  await page.getByRole("dialog").locator("form button.btn-main").click();
+  await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 40_000 });
+  await page.goto(`${base}/following`);
+  await page.getByRole("button", { name: "Leave" }).or(page.getByRole("button", { name: /Sell|Stop/ })).first().waitFor({ timeout: 40_000 });
+  await page.screenshot({ path: `${out}/following.png` });
+});
+await step("withdraw to my own address", async () => {
+  const mine = await page.evaluate(() => Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean));
+  await page.goto(`${base}/me`);
+  await page.getByRole("button", { name: "Withdraw" }).click();
+  const box = page.getByRole("dialog");
+  await box.locator('input[inputmode="decimal"]').fill("5");
+  await box.locator("input.field.text-sm").fill(mine);
+  await box.getByRole("button", { name: "Withdraw" }).click();
+  await box.waitFor({ state: "hidden", timeout: 40_000 });
+});
+await step("play a replay season", async () => {
+  await page.goto(`${base}/replay`);
+  await page.getByRole("button", { name: "Play out the season" }).click();
+  await page.getByRole("button", { name: "Next season" }).waitFor({ timeout: 60_000 });
+  await page.screenshot({ path: `${out}/replay.png`, fullPage: true });
+});
+await step("add a backup passkey", async () => {
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "usb", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+  await page.goto(`${base}/settings`);
+  await page.getByRole("button", { name: "Add a backup" }).click();
+  await page.getByText("Backup added").first().waitFor({ timeout: 40_000 });
+});
+console.log(name);
+await browser.close();
