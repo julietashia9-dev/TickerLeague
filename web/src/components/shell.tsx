@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { copy, DEMO_LINE, DIVISIONS, REAL } from "@/copy";
 import { useApp } from "@/lib/app";
 import { day } from "@/lib/words";
+import { Help } from "./help";
 import { Icon, type IconName } from "./icons";
 import { SeasonGate } from "./season-end";
 import { MiniTable } from "./table";
@@ -123,9 +124,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-[44rem]">
           <div className="mb-5 flex items-center justify-between">
             <Badge division={division} />
-            <button type="button" onClick={() => setMore(true)} aria-label="More" className="grid size-11 place-items-center rounded-full bg-card shadow-lift lg:hidden">
-              <Icon name="more" />
-            </button>
+            <span className="flex gap-2">
+              <Help />
+              <button type="button" onClick={() => setMore(true)} aria-label="More" className="grid size-11 place-items-center rounded-full bg-card shadow-lift lg:hidden">
+                <Icon name="more" />
+              </button>
+            </span>
           </div>
           <SeasonGate />
           <Notices />

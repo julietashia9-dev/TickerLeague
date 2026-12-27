@@ -113,6 +113,7 @@ export const copy = {
     form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
+  help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
   gwHistory: {
     title: "Gameweek history", empty: "No gameweeks yet. They appear here once your squad has played.", points: "Points", rank: "Gameweek rank",
     place: "League place", transfers: "Transfers", cost: "Cost", bench: "On bench", chips: "Chips played", noChips: "No chips played yet.",
@@ -146,6 +147,7 @@ export const copy = {
       ["deadline", "The deadline", ["Every gameweek locks on Sunday at 18:00 UTC. Your screen shows it in your own time.", "Until then your squad is sealed. Nobody can read it, and that includes us.", "At the deadline every squad opens together, every vault trades to match, and last gameweek is scored.", "If you don’t lock a new squad, your last one plays again."]],
       ["divisions", "Going up and down", ["A season is four gameweeks, then a week off.", "The top three of every league go up. The bottom six come down, except in Division 4.", "You need to have played three of the four gameweeks to go up.", "If two managers are level on points, the better money return wins, then fewer transfers, then whoever joined first.", "After the first season, the best 15% are offered a Championship seat, the next 25% go to Division 2 and the next 30% to Division 3."]],
       ["money", "Money", ["Your squad is really bought, and it sits in a vault only you can take money out of.", "Divisions 4, 3 and 2 start every season level, with $1,000 to play with.", "The Championship and Premier Division use your own real money. You can lose money, but never more than you put in."]],
+      ["leagues", "Mini-leagues", ["A mini-league has a name, a six-letter code and up to 100 members. You can be in ten.", "Share the code and anyone can join with it.", "Your club’s league is everyone who picked the same football club.", "Both rank by division first, then by place in the current league table."]],
       ["followers", "Followers", ["Anyone can put money behind a manager’s squad. It stays in their own vault, never the manager’s.", "The manager earns a cut of new profit only: 5% in Division 2, 10% in the Championship, 20% in the Premier Division.", "Example: $100 behind a squad ends the season at $103.52. In the Championship the manager gets $0.35.", "Followers can leave whenever they like, and choose a floor that sells for them."]],
     ] as [string, string, string[]][],
   },
