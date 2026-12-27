@@ -231,3 +231,66 @@ export async function stats(db: Db, league: League) {
   }
   return { pulse, points };
 }
+
+/**
+ * One manager's gameweeks, like FPL's Gameweek History: points, rank among everyone that gameweek, place in
+ * their league after it, transfers in and out, their cost, the chip and what the bench would have scored.
+ */
+export async function gameweeksOf(db: Db, league: League, player: string) {
+  const house = new Set(league.house);
+  const [mine, squads, entries, snaps] = await Promise.all([
+    all<{ gameweek: number; points: number; tx: string }>(db, "SELECT gameweek, points, tx FROM scores WHERE player = ? ORDER BY gameweek", player),
+    all<{ gameweek: number; squad: string; transfers: number; extra: number }>(
+      db, "SELECT gameweek, squad, transfers, extra FROM squads WHERE player = ? AND state = 'open' AND squad IS NOT NULL ORDER BY gameweek", player,
+    ),
+    all<{ season: number; division: number; number: number }>(db, "SELECT season, division, number FROM entries WHERE player = ?", player),
+    all<{ gameweek: number; prices: string; ok: number }>(db, "SELECT gameweek, prices, ok FROM snapshots ORDER BY gameweek"),
+  ]);
+  const weeks = [...new Set([...mine.map((s) => s.gameweek), ...squads.map((s) => s.gameweek)])].sort((a, b) => a - b);
+  if (!weeks.length) return { rows: [] };
+  const everyone = await all<{ player: string; gameweek: number; points: number }>(
+    db, `SELECT player, gameweek, points FROM scores WHERE gameweek IN (${weeks.map(() => "?").join(",")})`, ...weeks,
+  );
+  // Each season's league, so the place after every gameweek can be worked out from the scores.
+  const rivals = new Map<number, string[]>();
+  for (const e of entries) {
+    const rows = await all<{ player: string }>(db, "SELECT player FROM entries WHERE season = ? AND division = ? AND number = ?", e.season, e.division, e.number);
+    rivals.set(e.season, rows.map((r) => r.player));
+  }
+  const snap = new Map(snaps.map((s) => [s.gameweek, { prices: JSON.parse(s.prices) as number[], ok: s.ok }]));
+  /** An asset's own points in a gameweek, as if it held 20%. */
+  const own = (a: number, g: number) => {
+    const [o, c] = [snap.get(g), snap.get(g + 1)];
+    return o && c && o.ok & (1 << a) && o.prices[a] > 0 && c.prices[a] > 0 ? (c.prices[a] / o.prices[a] - 1) * 100 : 0;
+  };
+  const seasonOf = (g: number) => weekOf(league.clock, g).season;
+  const parsed = squads.map((s) => ({ ...s, squad: JSON.parse(s.squad) as Played }));
+  const rows = weeks.map((g) => {
+    const { season, week } = weekOf(league.clock, g);
+    const score = mine.find((s) => s.gameweek === g);
+    const those = everyone.filter((s) => s.gameweek === g && !house.has(s.player));
+    const row = parsed.find((s) => s.gameweek === g);
+    const before = parsed.findLast((s) => s.gameweek < g && s.squad.chip !== 2)?.squad;
+    const playing = row?.squad ?? before;
+    const them = rivals.get(season);
+    let place: number | null = null;
+    if (score && them) {
+      const total = (p: string) =>
+        everyone.filter((s) => s.player === p && s.gameweek <= g && seasonOf(s.gameweek) === season).reduce((a, s) => a + s.points, 0);
+      const me = total(player);
+      place = 1 + them.filter((p) => p !== player && total(p) > me).length;
+    }
+    return {
+      gameweek: g, season, week,
+      points: score?.points ?? null, tx: score?.tx ?? null,
+      rank: score ? 1 + those.filter((s) => s.points > score.points).length : null, of: those.length,
+      place, managers: them?.length ?? null,
+      transfers: row?.transfers ?? 0, cost: (row?.extra ?? 0) * 4, chip: row?.squad.chip ?? 0,
+      in: row && before ? row.squad.starters.filter((a) => !before.starters.includes(a)) : [],
+      out: row && before ? before.starters.filter((a) => !row.squad.starters.includes(a)) : [],
+      // Tenths, like every stored score. With Bench Boost the bench already counted.
+      bench: playing && row?.squad.chip !== 1 ? Math.round(playing.bench.reduce((a, b) => a + own(b, g), 0) * 10) : 0,
+    };
+  });
+  return { rows };
+}

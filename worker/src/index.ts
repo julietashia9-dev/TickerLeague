@@ -220,6 +220,8 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
       return api.history(db);
     case "stats":
       return api.stats(db, league);
+    case "gameweeks":
+      return api.gameweeksOf(db, league, rest[0] ?? "");
     case "proof":
       return { ...(await api.proof(db, league)), upper: mainnet.contracts, router: mainnet.router, feeds: { redstone: mainnet.redstone, reflector: mainnet.reflector } };
     case "arrivals":
