@@ -9,7 +9,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await page.addInitScript(() => localStorage.setItem("whats-new", "99"));
 const cdp = await page.context().newCDPSession(page);
 await cdp.send("WebAuthn.enable");
-await cdp.send("WebAuthn.addVirtualAuthenticator", {
+const { authenticatorId: phone } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
   options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
 });
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("  console:", m.text().slice(0, 400)));
@@ -143,13 +143,35 @@ await step("play a replay season", async () => {
   await page.getByRole("button", { name: "Next season" }).waitFor({ timeout: 60_000 });
   await page.screenshot({ path: `${out}/replay.png`, fullPage: true });
 });
-await step("add a backup passkey", async () => {
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: { protocol: "ctap2", transport: "usb", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+await step("sign in on a new phone with the same passkey", async () => {
+  await page.evaluate(async () => {
+    localStorage.clear();
+    for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name);
   });
+  await page.goto(`${base}/signin`);
+  await page.getByRole("button", { name: "Use my passkey" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
+});
+await step("add a backup passkey", async () => {
+  const before = (await cdp.send("WebAuthn.getCredentials", { authenticatorId: phone })).credentials.map((c) => c.credentialId);
   await page.goto(`${base}/settings`);
   await page.getByRole("button", { name: "Add a backup" }).click();
   await page.getByText("Backup added").first().waitFor({ timeout: 40_000 });
+  // Lose the first passkey: only the backup is left to open the account.
+  for (const credentialId of before) await cdp.send("WebAuthn.removeCredential", { authenticatorId: phone, credentialId });
+});
+await step("sign back in with only the backup", async () => {
+  await page.goto(`${base}/settings`);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL(`${base}/`, { timeout: 20_000 });
+  await page.goto(`${base}/signin`);
+  await page.getByRole("button", { name: "Use my passkey" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
+  await page.goto(`${base}/leagues`);
+  await page.getByRole("button", { name: "Create a mini-league" }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill(`${name} backup`);
+  await page.getByRole("dialog").locator("form button").click();
+  await page.locator("main").getByRole("button", { name: `${name} backup` }).waitFor({ timeout: 40_000 });
 });
 console.log(name);
 await browser.close();
