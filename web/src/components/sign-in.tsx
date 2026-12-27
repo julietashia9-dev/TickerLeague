@@ -1,0 +1,183 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { copy, explain } from "@/copy";
+import { clubId, CLUBS } from "@/config/clubs";
+import { useApp } from "@/lib/app";
+import { ask, type Player } from "@/lib/service";
+import { v } from "@/lib/chain";
+import type { Session } from "@/lib/wallet";
+import { Icon } from "./icons";
+import { Shirt } from "./shirt";
+import { Mark } from "./shell";
+import { Sheet, Working } from "./ui";
+
+function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
+      <Link href="/">
+        <Mark />
+      </Link>
+      <div className="my-auto rounded-[32px] bg-sheet p-6 shadow-lift sm:p-8">
+        <h1 className="text-[2.375rem] font-extrabold leading-[0.98]">{title}</h1>
+        {lead && <p className="mt-3 text-quiet">{lead}</p>}
+        <div className="mt-7">{children}</div>
+      </div>
+    </main>
+  );
+}
+
+export function SignIn() {
+  const { setSession, say } = useApp();
+  const router = useRouter();
+  const [busy, setBusy] = useState<"create" | "again" | "varial" | null>(null);
+  const [wrong, setWrong] = useState(false);
+  const c = copy.signIn;
+  async function go(how: "create" | "again" | "varial") {
+    setBusy(how);
+    try {
+      const w = await import("@/lib/wallet");
+      const session: Session = await { create: w.createPasskey, again: w.usePasskeyAgain, varial: w.connectVarial }[how]();
+      setSession(session);
+      const known = await ask<Player>(`player/${session.address}`);
+      router.push(known ? (known.squads.length ? "/matchday" : "/squad") : "/name");
+    } catch (e) {
+      if (e instanceof (await import("@/lib/wallet")).WrongNetwork) setWrong(true);
+      else say(explain(e), true);
+      setBusy(null);
+    }
+  }
+  return (
+    <Frame title={c.title} lead={c.lead}>
+      <div className="mb-7 flex justify-center -space-x-3" aria-hidden>
+        <Shirt id={4} size={74} />
+        <span className="z-10 -mt-3">
+          <Shirt id={7} size={92} band="C" />
+        </span>
+        <Shirt id={6} size={74} />
+      </div>
+      <div className="grid gap-3">
+        <button type="button" disabled={!!busy} onClick={() => go("create")} className="btn btn-main min-h-14">
+          <Working on={busy === "create"} text={copy.name.working}>
+            <Icon name="key" size={20} />
+            {c.create}
+          </Working>
+        </button>
+        <button type="button" disabled={!!busy} onClick={() => go("again")} className="btn min-h-14">
+          <Working on={busy === "again"}>{c.again}</Working>
+        </button>
+      </div>
+      <div className="mt-7 border-t border-line pt-5">
+        <p className="text-sm text-quiet">{c.varialLead}</p>
+        <button type="button" disabled={!!busy} onClick={() => go("varial")} className="btn btn-quiet mt-3 w-full">
+          <Working on={busy === "varial"}>
+            <Icon name="wallet" size={20} />
+            {c.varial}
+          </Working>
+        </button>
+      </div>
+      <Sheet open={wrong} onClose={() => setWrong(false)} title={c.network}>
+        <VarialMenu />
+        <p className="mt-4 text-quiet">{c.networkLead}</p>
+        <button type="button" className="btn btn-main mt-5 w-full" onClick={() => { setWrong(false); go("varial"); }}>
+          {copy.states.retry}
+        </button>
+      </Sheet>
+    </Frame>
+  );
+}
+
+/** Varial's own menu, with the setting the league needs marked. The names are Varial's. */
+function VarialMenu() {
+  return (
+    <svg viewBox="0 0 320 190" className="w-full rounded-2xl bg-[#161616]" role="img" aria-label={copy.signIn.networkLead}>
+      <rect x="14" y="14" width="150" height="34" rx="17" fill="#232323" />
+      <circle cx="34" cy="31" r="6" fill="#30a46c" />
+      <path d="m142 28 5 5 5-5" stroke="#999" strokeWidth="2" fill="none" />
+      {["Main Net", "Test Net", "Futurenet"].map((name, i) => (
+        <g key={name} transform={`translate(14 ${60 + i * 40})`}>
+          <rect width="292" height="34" rx="8" fill={i === 1 ? "#1f3d2a" : "#1e1e1e"} stroke={i === 1 ? "#44cf6c" : "none"} strokeWidth="2.500" />
+          <circle cx="20" cy="17" r="6" fill={["#30a46c", "#d36cff", "#ff8b3d"][i]} />
+          <text x="38" y="22" fill="#ededed" fontSize="14" fontFamily="sans-serif">{name}</text>
+          {i === 1 && <path d="m264 17 5 5 9-10" stroke="#44cf6c" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function PickName() {
+  const { act, busy, session } = useApp();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [club, setClub] = useState("");
+  const [taken, setTaken] = useState(false);
+  const c = copy.name;
+  const good = /^[A-Za-z0-9]{3,16}$/.test(name);
+  useEffect(() => {
+    if (session === null) router.replace("/signin");
+  }, [session, router]);
+  useEffect(() => {
+    if (!good) return;
+    const t = setTimeout(async () => setTaken(!!(await ask<{ taken: boolean }>(`name/${name}`).catch(() => null))?.taken), 350);
+    return () => clearTimeout(t);
+  }, [name, good]);
+  async function join(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session || !good || taken) return;
+    const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(clubId(club))]);
+    if (done) router.push("/squad");
+  }
+  return (
+    <Frame title={c.title}>
+      <form onSubmit={join} className="grid gap-6">
+        <label className="block">
+          <span className="mb-2 block font-semibold">{c.field}</span>
+          <input
+            className="field"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value.trim());
+              setTaken(false);
+            }}
+            maxLength={16}
+            autoComplete="nickname"
+            autoCapitalize="words"
+            spellCheck={false}
+            aria-invalid={taken}
+            aria-describedby="name-hint"
+          />
+          <span id="name-hint" className={`mt-2 block text-sm ${taken ? "font-semibold text-loss" : "text-quiet"}`}>
+            {taken ? c.taken : c.hint}
+          </span>
+        </label>
+        <label className="block">
+          <span className="mb-2 block font-semibold">{c.club}</span>
+          <ClubPicker value={club} onChange={setClub} />
+          <span className="mt-2 block text-sm text-quiet">{c.clubHint}</span>
+        </label>
+        <button type="submit" disabled={!good || taken || !!busy} className="btn btn-main min-h-14">
+          <Working on={busy === "join"} text={c.working}>
+            {c.go}
+          </Working>
+        </button>
+      </form>
+    </Frame>
+  );
+}
+
+export function ClubPicker({ value, onChange }: { value: string; onChange: (club: string) => void }) {
+  return (
+    <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{copy.name.none}</option>
+      {CLUBS.map(([league, clubs]) => (
+        <optgroup key={league} label={league}>
+          {clubs.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
