@@ -14,6 +14,7 @@ const jobs = WIDTHS.flatMap((w) => ["light", "dark"].map((theme) => [w, theme]))
 async function run([width, theme]) {
   const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: theme, storageState: state, reducedMotion: "reduce" });
   const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem("whats-new", "99"));
   let at = "";
   const say = (what) => found.add(`${at} ${what}`);
   page.on("pageerror", (e) => say(`error: ${String(e).slice(0, 160)}`));

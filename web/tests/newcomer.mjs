@@ -5,6 +5,8 @@ const out = process.argv[2];
 const base = process.env.APP ?? "http://localhost:3000";
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+// The What's New panel would cover the screens this test taps through.
+await page.addInitScript(() => localStorage.setItem("whats-new", "99"));
 const cdp = await page.context().newCDPSession(page);
 await cdp.send("WebAuthn.enable");
 await cdp.send("WebAuthn.addVirtualAuthenticator", {
