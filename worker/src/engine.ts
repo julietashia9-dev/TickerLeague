@@ -137,7 +137,10 @@ export class Engine {
       .prepare("SELECT player FROM squads WHERE state = 'sealed' AND gameweek = ? LIMIT ?")
       .bind(g, REVEALS)
       .all<{ player: string }>();
-    await Promise.all(
+    const mark = (player: string, state: string) =>
+      this.db.prepare("UPDATE squads SET state = ? WHERE player = ? AND gameweek = ?").bind(state, player, g).run();
+    // Each seal stands alone: one that fails mustn't stop the others opening.
+    const results = await Promise.allSettled(
       due.results.map(async ({ player }) => {
         const seal = await this.chain.read<{ locked_copy: Uint8Array } | null>(this.c.squads, "sealed", v.addr(player), v.u32(g));
         // Somebody else opened it. The indexer will catch up.
@@ -148,14 +151,22 @@ export class Engine {
         } catch (e) {
           if (/beacon|fetch|network|early/i.test(String(e))) throw e;
           // Not a squad. Last gameweek's plays again once the wait is over.
-          await this.db.prepare("UPDATE squads SET state = 'broken' WHERE player = ? AND gameweek = ?").bind(player, g).run();
+          await mark(player, "broken");
           return;
         }
-        await this.attempt(did, `opened ${player.slice(0, 6)}`, () =>
-          this.fleet.call(this.c.squads, "reveal", v.addr(player), v.u32(g), squadVal(opened.squad), v.bytes(opened.salt)),
-        );
+        try {
+          await this.attempt(did, `opened ${player.slice(0, 6)}`, () =>
+            this.fleet.call(this.c.squads, "reveal", v.addr(player), v.u32(g), squadVal(opened.squad), v.bytes(opened.salt)),
+          );
+        } catch (e) {
+          // The window to open it has closed, so last gameweek's squad plays. Trying again can't help.
+          if (/contract error 1$/.test((e as Error).message)) return mark(player, "missed");
+          throw e;
+        }
       }),
     );
+    const failed = results.flatMap((r) => (r.status === "rejected" ? [(r.reason as Error).message] : []));
+    if (failed.length) throw new Error(failed.join("; "));
   }
 
   /** Every league in a season, from the chain's own counts. */
