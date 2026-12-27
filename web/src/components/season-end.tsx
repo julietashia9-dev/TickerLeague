@@ -35,11 +35,11 @@ export function SeasonGate() {
 }
 
 export function SeasonEnd() {
-  const { me, state, act, busy, now, say } = useApp();
+  const { me, state, act, busy, now, say, session } = useApp();
   const router = useRouter();
   const [open, setOpen] = useState<boolean | null>(null);
   const c = copy.seasonEnd;
-  if (me.data === undefined && me.staleSince === null) return <Wait on={me} />;
+  if (session !== null && me.data === undefined && me.staleSince === null) return <Wait on={me} />;
   const e = ended(me.data, state.data);
   if (!me.data || !e) return <><Title back="/matchday">{c.title}</Title><Empty text={c.none} go={copy.tabs.matchday} href="/matchday" icon="trophy" /></>;
   const move = me.data.moves.find((m) => m.season === e.season);
