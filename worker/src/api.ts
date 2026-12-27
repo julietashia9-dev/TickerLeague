@@ -121,6 +121,30 @@ export const members = (db: Db, players: string[]) => {
     ...players,
   );
 };
+/**
+ * A mini-league's classic table: points from its first gameweek on, with the last scored gameweek's
+ * points and where each manager stood before it, so the app can show who moved.
+ */
+export async function miniTable(db: Db, players: string[], starts: number) {
+  if (!players.length) return [];
+  const marks = players.map(() => "?").join(",");
+  const rows = await all<{ player: string; name: string; division: number | null }>(
+    db, `SELECT player, name, division FROM players WHERE player IN (${marks})`, ...players,
+  );
+  const got = await all<{ player: string; gameweek: number; points: number }>(
+    db, `SELECT player, gameweek, points FROM scores WHERE gameweek >= ? AND player IN (${marks})`, starts, ...players,
+  );
+  const latest = got.reduce((g, r) => Math.max(g, r.gameweek), -1);
+  const sum = (p: string, upTo: number) => got.reduce((t, r) => (r.player === p && r.gameweek <= upTo ? t + r.points : t), 0);
+  const order = (upTo: number) => [...rows].sort((a, b) => sum(b.player, upTo) - sum(a.player, upTo) || a.name.localeCompare(b.name));
+  const before = order(latest - 1).map((r) => r.player);
+  return order(latest).map((r) => ({
+    ...r,
+    points: sum(r.player, latest),
+    week: got.find((x) => x.player === r.player && x.gameweek === latest)?.points ?? null,
+    last: latest > starts ? before.indexOf(r.player) + 1 : null,
+  }));
+}
 export async function club(db: Db, id: number) {
   const rows = await all<{ player: string }>(db, "SELECT player FROM players WHERE club = ? LIMIT 90", id);
   return members(db, rows.map((r) => r.player));
