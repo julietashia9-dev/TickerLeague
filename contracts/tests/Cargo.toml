@@ -1,0 +1,23 @@
+[package]
+name = "tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[dev-dependencies]
+ed25519-dalek = "2"
+soroban-sdk = { workspace = true, features = ["testutils"] }
+types = { workspace = true }
+registry = { path = "../registry" }
+prices = { path = "../prices" }
+squads = { path = "../squads" }
+vault = { path = "../vault" }
+kickoff = { path = "../kickoff" }
+league = { path = "../league" }
+door = { path = "../door" }
+market = { path = "../market" }
+market-main = { path = "../market-main" }
