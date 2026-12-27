@@ -33,6 +33,10 @@ export const copy = {
     kept: "If you change nothing, last gameweek’s squad plays again.", unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
     swapWith: (code: string) => `Tap an asset to swap with ${code}`, onPitch: "Choose on the pitch", profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
   },
+  view: {
+    title: "View", pitch: "Pitch", list: "List", show: "Show",
+    labels: { share: "Share", price: "Price", move: "Price move", form: "Form", started: "Started by" } as Record<"share" | "price" | "move" | "form" | "started", string>,
+  },
   guide: {
     title: "Want help with your first squad?", lead: "Start from one of these and change anything you like before you lock it.",
     auto: "Auto pick", help: "Help me pick", solo: "I’ll pick myself", picked: "Auto pick done. Change anything you like.", chose: (style: string) => `${style} squad picked. Change anything you like.`,

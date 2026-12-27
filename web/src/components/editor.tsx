@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { copy, ERRORS } from "@/copy";
 import { ASSETS, isKeeper, POSITIONS } from "@/game/assets";
-import { CHIPS, chipOpen, type Squad } from "@/game/squad";
+import { CHIPS, chipOpen, signed, type Squad } from "@/game/squad";
 import { percent, tone } from "@/lib/words";
 import { Icon } from "./icons";
 import { Lines, Pitch } from "./pitch";
 import { Logo } from "./shirt";
 import { Choice, Part, Sheet } from "./ui";
+import { lineFor, useStats } from "@/lib/stats";
 
 const c = copy.squad;
 
@@ -74,9 +75,28 @@ interface Props {
   children?: React.ReactNode;
 }
 
+type Label = "share" | "price" | "move" | "form" | "started";
+
 export function Editor({ draft, onChange, used, division, chipsOff, free, note, money, stamp, start = null, facts, about, children }: Props) {
   const [open, setOpen] = useState<number | null>(start);
   const [chips, setChips] = useState(false);
+  const [view, setView] = useState<"pitch" | "list">("pitch");
+  const [label, setLabel] = useState<Label>("share");
+  const stats = useStats();
+  const v = copy.view;
+  const shareOf = (a: number) => draft.shares[draft.starters.indexOf(a)];
+  /** What a shirt's label says, by the player's choice. Only the live game has prices and stats to show. */
+  const show = (a: number): string => {
+    const f = facts?.(a);
+    const l = lineFor(stats.data, a);
+    switch (label) {
+      case "price": return f?.price ?? "–";
+      case "move": return f ? percent(f.move) : "–";
+      case "form": return l.form === null ? "–" : signed(l.form);
+      case "started": return l.started === null ? "–" : `${Math.round(l.started * 100)}%`;
+      default: return draft.starters.includes(a) ? `${shareOf(a) * 10}%${money ? ` · $${Math.round((money * shareOf(a)) / 10)}` : ""}` : c.bench;
+    }
+  };
   /** An asset waiting for its swap partner, chosen on the pitch like FPL's Substitute. */
   const [swapping, setSwapping] = useState<number | null>(null);
   const valid = swapping === null ? [] : targets(draft, swapping);
@@ -105,6 +125,39 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           </button>
         </div>
       )}
+      {facts && (
+        <div className="mb-3 flex items-center gap-2">
+          <div className="w-36 shrink-0">
+            <Choice label={v.title} value={view} options={[["pitch", v.pitch], ["list", v.list]]} onChange={setView} />
+          </div>
+          <label className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold text-quiet">
+            {v.show}
+            <select value={label} onChange={(e) => setLabel(e.target.value as Label)} className="min-h-11 min-w-0 rounded-full bg-card px-3 font-semibold text-text shadow-lift">
+              {(Object.keys(v.labels) as Label[]).map((k) => <option key={k} value={k}>{v.labels[k]}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+      {view === "list" ? (
+        <ul className="card divide-y divide-line px-2">
+          {[...draft.starters, ...draft.bench].map((a, i) => (
+            <li key={a}>
+              <button type="button" onClick={() => tap(a)} className={`flex min-h-14 w-full items-center gap-3 px-2 text-left transition-opacity ${dim(a) ? "opacity-35" : ""} ${swapping === a ? "rounded-2xl ring-2 ring-flare" : ""}`}>
+                <Logo id={a} size={32} />
+                <span className="min-w-0 flex-1">
+                  <span className="num flex items-center gap-2 text-lg font-bold leading-tight">
+                    {ASSETS[a].code}
+                    {draft.captain === a && <span className="rounded bg-ink px-1.5 text-xs text-chalk">C</span>}
+                    {draft.vice === a && <span className="rounded border border-current px-1.5 text-xs">V</span>}
+                  </span>
+                  <span className="text-xs text-quiet">{i < 5 ? ASSETS[a].position : `${c.bench} ${i - 4}`}</span>
+                </span>
+                <span className="num text-lg font-bold">{show(a)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
       <div className="relative overflow-hidden rounded-[30px] shadow-lift">
         <Pitch
           squad={draft}
@@ -112,7 +165,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           onPick={tap}
           dim={dim}
           className="min-h-[29rem]"
-          under={(_, i) => `${draft.shares[i] * 10}%${money ? ` · $${Math.round((money * draft.shares[i]) / 10)}` : ""}`}
+          under={(a) => show(a)}
         />
         {stamp && (
           <span className="stamp num pointer-events-none absolute bottom-9 left-4 inline-flex -rotate-[8deg] items-center gap-1.5 rounded-xl border-[3px] border-brand bg-ink/85 px-3 py-1.5 text-lg font-extrabold text-brand">
@@ -121,6 +174,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           </span>
         )}
       </div>
+      )}
 
       <div className="card relative z-10 -mt-5 p-4 sm:p-5">
         <div className="flex items-center justify-between">
