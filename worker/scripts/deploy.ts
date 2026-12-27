@@ -105,7 +105,7 @@ const runners = Array.from({ length: 4 }, (_, i) => key(`${short ? "short " : ""
 const channels = Array.from({ length: 4 }, (_, i) => key(`${short ? "short " : ""}channel ${i}`));
 await inTurn([admin, keeper, issuer, ...channels, ...runners, ...houses], 5, fund);
 
-const names = ["registry", "prices", "squads", "kickoff", "market", "league", "replay", "vault", "door"];
+const names = ["registry", "prices", "squads", "kickoff", "market", "league", "replay", "vault", "door", "minis"];
 await Promise.all(names.map((n, i) => upload(houses[i], n)));
 
 const D = 10_000_000;
@@ -157,6 +157,7 @@ const replay = short ? "" : await deploy(houses[5], "replay", []);
 const door = await deploy(houses[6], "door", [
   v.struct({ registry: reg, market: v.addr(market), league: v.addr(league), squads: v.addr(squads) }),
 ]);
+const minis = await deploy(admin, "minis", [who]);
 const roles: [number, string][] = [[1, league], [2, squads], [3, prices], [4, kickoff], [5, market], [6, keeper.publicKey()]];
 for (const [role, at] of roles) {
   await once(`role ${role}`, () => chain.call(admin, registry, "fill_role", v.u32(role), v.addr(at)).then((s) => s.hash));
@@ -234,7 +235,7 @@ writeFileSync(
   file(short ? ".local/short.json" : "web/src/config/testnet.json"),
   JSON.stringify({
     passphrase: Networks.TESTNET, rpc: [RPC], explorer: "https://stellar.expert/explorer/testnet",
-    contracts: { registry, league, squads, prices, kickoff, market, replay, door }, tokens,
+    contracts: { registry, league, squads, prices, kickoff, market, replay, door, minis }, tokens,
     clock: { base, length: LENGTH, preseason: PRESEASON, weeks: 4 },
     house: houses.map((h) => h.publicKey()), passSigner: signer.publicKey(), keeper: keeper.publicKey(), since,
   }, null, 2) + "\n",
