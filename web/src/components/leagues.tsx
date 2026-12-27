@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { clubName } from "@/config/clubs";
 import { copy, DIVISIONS } from "@/copy";
 import { signed } from "@/game/squad";
@@ -43,9 +43,9 @@ function MiniLeague({ code, onLeft }: { code: string; onLeft: () => void }) {
           <span className="block text-xs text-chalk/75">{c.codeIs}</span>
           <span className="num text-4xl font-extrabold tracking-[0.12em]">{code}</span>
         </p>
-        <button type="button" className="btn btn-main" onClick={() => share(`${mini.data!.name}: ${code}`, say)}>
+        <button type="button" className="btn btn-main" onClick={() => share(c.invite(mini.data!.name, code, `${location.origin}/leagues?join=${code}`), say)}>
           <Icon name="share" size={18} />
-          {copy.matchday.share}
+          {c.inviteGo}
         </button>
       </div>
       <Members rows={mini.data.rows} me={me.data?.player} />
@@ -64,6 +64,16 @@ export function Leagues() {
   const [sheet, setSheet] = useState<"create" | "join" | string | null>(null);
   const [text, setText] = useState("");
   const c = copy.leagues;
+  // An invite link opens Join with its code filled in.
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get("join")?.toUpperCase().slice(0, 6);
+    if (!code) return;
+    const t = setTimeout(() => {
+      setText(code);
+      setSheet("join");
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
   if (session === null || me.data === null) {
     return <><Title back="/matchday">{c.title}</Title><Empty text={c.empty} go={copy.me.signIn} href={session ? "/name" : "/signin"} icon="trophy" /></>;
   }
