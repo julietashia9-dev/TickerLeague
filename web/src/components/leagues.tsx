@@ -104,6 +104,11 @@ export function Leagues() {
         <button type="button" className="btn btn-main min-h-14 !whitespace-normal leading-tight" onClick={() => open("create")}>{c.create}</button>
         <button type="button" className="btn min-h-14 !whitespace-normal leading-tight" onClick={() => open("join")}>{c.join}</button>
       </div>
+      <Link href="/overall" className="card mt-3 flex min-h-15 items-center gap-3 px-4 font-semibold">
+        <Icon name="table" className="text-gain" />
+        <span className="flex-1">{copy.overall.open}</span>
+        <Icon name="go" size={16} className="text-quiet" />
+      </Link>
       <Part title={c.mine}>
         {!mine.data ? <Wait on={mine} rows={2} /> : mine.data.length ? (
           <ul className="card divide-y divide-line">

@@ -114,6 +114,16 @@ export const copy = {
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
   help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
+  overall: {
+    title: "Leagues for everyone", empty: "Nobody has scored here yet.", open: "Overall, late starters and more",
+    you: (place: number, of: number) => `You’re ${place} of ${of}`,
+    kinds: {
+      overall: ["Overall", "Every manager in every division, by this season’s points."],
+      late: ["Late starters", "Managers who joined after this season’s first gameweek."],
+      rookies: ["First season", "Managers playing their first season."],
+      gameweek: ["Gameweek", "Every manager, by one gameweek’s points."],
+    } as Record<"overall" | "late" | "rookies" | "gameweek", [string, string]>,
+  },
   gwHistory: {
     title: "Gameweek history", empty: "No gameweeks yet. They appear here once your squad has played.", points: "Points", rank: "Gameweek rank",
     place: "League place", transfers: "Transfers", cost: "Cost", bench: "On bench", chips: "Chips played", noChips: "No chips played yet.",

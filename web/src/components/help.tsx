@@ -23,6 +23,7 @@ const TOPICS: [string, string[]][] = [
   ["/go-real", ["money"]],
   ["/proof", ["money"]],
   ["/leagues", ["leagues"]],
+  ["/overall", ["leagues", "scoring"]],
   ["/status", ["scoring", "transfers"]],
   ["/stats", ["scoring"]],
   ["/asset", ["scoring", "squad"]],
