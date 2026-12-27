@@ -88,6 +88,8 @@ export class Engine {
     ];
     const out: Job[] = [];
     for (const [name, run] of jobs) {
+      // A deadline passed while this run was busy. Stop, so the next run starts on the new gameweek.
+      if (currentGameweek(this.league.clock, Date.now() / 1000) > g) break;
       const job: Job = { name, did: [] };
       const from = Date.now();
       try {

@@ -29,6 +29,7 @@ interface Bindings extends Secrets {
 }
 
 const MINUTE = 60_000;
+const RETRY = 5_000;
 
 /** One instance that wakes itself and runs every timed job. */
 export class Clock extends DurableObject<Bindings> {
@@ -59,7 +60,12 @@ export class Clock extends DurableObject<Bindings> {
     const g = currentGameweek(this.league.clock, now / 1000);
     const next = deadline(this.league.clock, g + 1) * 1000 + 3_000;
     await this.ctx.storage.setAlarm(Math.min(now + MINUTE, next > now ? next : now + MINUTE));
-    await this.run();
+    const jobs = await this.run();
+    // The deadline's prices didn't go in. Everything after them waits, so try again soon.
+    const justPassed = now - deadline(this.league.clock, g) * 1000 < 10 * MINUTE;
+    if (justPassed && jobs.some((j) => (j.name === "mirror" || j.name === "clock") && j.error)) {
+      await this.ctx.storage.setAlarm(Date.now() + RETRY);
+    }
   }
 
   /** Runs what's due, once at a time. The app's “Move the gameweek on” button calls this too. */
