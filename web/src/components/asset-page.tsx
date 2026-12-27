@@ -10,7 +10,13 @@ import { useService } from "@/lib/service";
 import { day, dollars, percent, price, short } from "@/lib/words";
 import { Shirt } from "./shirt";
 import { Lines } from "./pitch";
+import { AssetFacts } from "./asset-facts";
+import { Icon } from "./icons";
 import { Part, Title } from "./ui";
+import { useStats } from "@/lib/stats";
+import { useWatchlist } from "@/lib/watch";
+import { signed } from "@/game/squad";
+import { tone } from "@/lib/words";
 
 function Chart({ points }: { points: { at: number; price: number }[] }) {
   const [at, setAt] = useState<number | null>(null);
@@ -59,6 +65,8 @@ export function AssetPage({ code }: { code: string }) {
   const { state } = useApp();
   const a = ASSETS.find((x) => x.code.toLowerCase() === code)!;
   const history = useService<{ at: number; prices: number[] }[]>("history", 300);
+  const stats = useStats();
+  const watch = useWatchlist();
   const c = copy.asset;
   const [pool, setPool] = useState<number | null>(null);
   const known = !!state.data?.live;
@@ -94,10 +102,52 @@ export function AssetPage({ code }: { code: string }) {
           <p className={`num mt-1 text-lg font-bold ${move < 0 ? "text-[#ff9b84]" : "text-[#7be79b]"}`}>{percent(move)}</p>
         </div>
       </div>
-      <Link href={`/squad?put=${a.id}`} className="btn btn-main mt-4 min-h-14 w-full">{c.put}</Link>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <Link href={`/squad?put=${a.id}`} className="btn btn-main min-h-14">{c.put}</Link>
+        <button type="button" aria-pressed={watch.watching(a.id)} onClick={() => watch.toggle(a.id)} className={`btn min-h-14 ${watch.watching(a.id) ? "text-gold" : ""}`}>
+          <Icon name="star" size={18} />
+          {watch.watching(a.id) ? c.watching : c.watch}
+        </button>
+      </div>
+      <div className="mt-5">
+        <AssetFacts id={a.id} />
+      </div>
       <Part title={c.chart}>
         <Chart points={(history.data ?? []).map((h) => ({ at: h.at, price: h.prices[a.id] })).filter((p) => p.price > 0)} />
       </Part>
+      {!!stats.data?.points.length && (
+        <Part title={c.weeks}>
+          <div className="card overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-line text-xs text-quiet">
+                  <th className="px-4 py-2 font-semibold">{copy.stats.gw}</th>
+                  <th className="px-2 py-2 text-right font-semibold">{c.weekMove}</th>
+                  <th className="px-2 py-2 text-right font-semibold">{copy.stats.started}</th>
+                  <th className="px-2 py-2 text-right font-semibold">{copy.stats.captained}</th>
+                  <th className="px-4 py-2 text-right font-semibold">{copy.result.points}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {[...stats.data.points].reverse().map((g) => {
+                  const p = stats.data!.pulse.find((x) => x.gameweek === g.gameweek);
+                  const n = g.points[a.id];
+                  const of = (k: "started" | "captained") => (p?.managers ? `${Math.round((p[k][a.id] / p.managers) * 100)}%` : "–");
+                  return (
+                    <tr key={g.gameweek} className="num h-12">
+                      <td className="px-4 font-semibold">{g.gameweek}</td>
+                      <td className={`px-2 text-right ${n === null ? "text-quiet" : tone(n / 100)}`}>{n === null ? "–" : percent(n / 100)}</td>
+                      <td className="px-2 text-right">{of("started")}</td>
+                      <td className="px-2 text-right">{of("captained")}</td>
+                      <td className={`px-4 text-right font-bold ${n === null ? "text-quiet" : tone(n / 100)}`}>{n === null ? "–" : signed(n)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Part>
+      )}
       <dl className="card mt-5 divide-y divide-line px-4">
         {facts.map(([k, x]) => (
           <div key={k} className="flex min-h-13 items-center justify-between gap-4 py-2">
