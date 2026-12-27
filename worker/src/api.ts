@@ -141,3 +141,93 @@ export async function proof(db: Db, league: League) {
   ]);
   return { contracts: league.contracts, explorer: league.explorer, snapshots, passes, trades, scores, counts };
 }
+
+interface Played {
+  starters: number[];
+  bench: number[];
+  captain: number;
+  chip: number;
+}
+/** What happened in one gameweek, from opened squads only. Sealed squads stay secret until the deadline. */
+export interface Pulse {
+  gameweek: number;
+  /** Managers whose squad for this gameweek is known. House squads aren't counted. */
+  managers: number;
+  started: number[];
+  benched: number[];
+  captained: number[];
+  bought: number[];
+  sold: number[];
+  chips: number[];
+  transfers: number;
+  average: number | null;
+  highest: { player: string; name: string | null; points: number } | null;
+}
+
+/**
+ * The numbers FPL shows beside every player: how many hold it, start it and captain it, who's buying and
+ * selling, and each asset's own points every gameweek. A manager who locks nothing plays last week's squad,
+ * so they count with that one.
+ */
+export async function stats(db: Db, league: League) {
+  const house = new Set(league.house);
+  const [squads, snaps, scores] = await Promise.all([
+    all<{ player: string; gameweek: number; squad: string }>(db, "SELECT player, gameweek, squad FROM squads WHERE state = 'open' AND squad IS NOT NULL ORDER BY gameweek"),
+    all<{ gameweek: number; prices: string; ok: number }>(db, "SELECT gameweek, prices, ok FROM snapshots ORDER BY gameweek"),
+    all<{ player: string; gameweek: number; points: number; name: string | null }>(
+      db, "SELECT s.player, s.gameweek, s.points, p.name FROM scores s LEFT JOIN players p ON p.player = s.player",
+    ),
+  ]);
+  const byPlayer = new Map<string, { gameweek: number; squad: Played }[]>();
+  for (const s of squads) {
+    if (house.has(s.player)) continue;
+    const list = byPlayer.get(s.player) ?? [];
+    list.push({ gameweek: s.gameweek, squad: JSON.parse(s.squad) as Played });
+    byPlayer.set(s.player, list);
+  }
+  const weeks = [...new Set(squads.map((s) => s.gameweek))].sort((a, b) => a - b);
+  const zero = () => Array(8).fill(0) as number[];
+  const pulse: Pulse[] = weeks.map((g) => {
+    const p: Pulse = {
+      gameweek: g, managers: 0, started: zero(), benched: zero(), captained: zero(), bought: zero(), sold: zero(),
+      chips: [0, 0, 0, 0, 0], transfers: 0, average: null, highest: null,
+    };
+    for (const list of byPlayer.values()) {
+      const at = list.findLastIndex((x) => x.gameweek <= g);
+      if (at < 0) continue;
+      // A Free Hit lasts one gameweek, so the squad before it plays on.
+      let i = at;
+      while (i > 0 && list[i].gameweek < g && list[i].squad.chip === 2) i--;
+      const now = list[i].squad;
+      p.managers++;
+      now.starters.forEach((a) => p.started[a]++);
+      now.bench.forEach((a) => p.benched[a]++);
+      p.captained[now.captain]++;
+      if (list[i].gameweek !== g) continue;
+      p.chips[now.chip]++;
+      const before = list.slice(0, i).findLast((x) => x.squad.chip !== 2)?.squad;
+      if (!before) continue;
+      for (const a of now.starters) if (!before.starters.includes(a)) (p.bought[a]++, p.transfers++);
+      for (const a of before.starters) if (!now.starters.includes(a)) p.sold[a]++;
+    }
+    const got = scores.filter((s) => s.gameweek === g && !house.has(s.player));
+    if (got.length) {
+      p.average = Math.round(got.reduce((a, s) => a + s.points, 0) / got.length);
+      const top = got.reduce((a, s) => (s.points > a.points ? s : a));
+      p.highest = { player: top.player, name: top.name, points: top.points };
+    }
+    return p;
+  });
+  // Each asset's own points: 1 for every 1% it moved, as if a starter held 20% of the money.
+  const points: { gameweek: number; points: (number | null)[] }[] = [];
+  for (let i = 0; i + 1 < snaps.length; i++) {
+    const [open, close] = [snaps[i], snaps[i + 1]];
+    if (close.gameweek !== open.gameweek + 1) continue;
+    const [o, c] = [JSON.parse(open.prices) as number[], JSON.parse(close.prices) as number[]];
+    points.push({
+      gameweek: open.gameweek,
+      points: o.map((x, a) => ((open.ok & (1 << a)) && x > 0 && c[a] > 0 ? Math.round((c[a] / x - 1) * 1000) / 10 : null)),
+    });
+  }
+  return { pulse, points };
+}

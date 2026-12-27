@@ -218,6 +218,8 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
       return api.gameweek(db, +rest[0]);
     case "history":
       return api.history(db);
+    case "stats":
+      return api.stats(db, league);
     case "proof":
       return { ...(await api.proof(db, league)), upper: mainnet.contracts, router: mainnet.router, feeds: { redstone: mainnet.redstone, reflector: mainnet.reflector } };
     case "arrivals":
