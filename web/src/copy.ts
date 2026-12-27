@@ -99,7 +99,7 @@ export const copy = {
   },
   following: { title: "Following", empty: "You’re not following anyone yet.", emptyGo: "See this week’s managers", managers: "This week’s managers", copy: "Copy this week", top: "Top up", leave: "Leave", waiting: "New squad to copy", value: "Worth now", putIn: "Put in", leaving: "Being sold", cutPaid: "Cut paid" },
   followers: { title: "My followers", behind: "Money behind you", earned: "Earned", room: "Room left", accept: "Accept followers", empty: "Nobody follows you yet. Managers can be followed from Division 2 up.", noLimit: "No limit in this division" },
-  leagues: { inviteGo: "Invite", invite: (name: string, code: string, link: string) => `Join my mini-league ${name}. Code ${code}: ${link}`, title: "Mini-leagues", create: "Create a mini-league", name: "League name", join: "Join with a code", code: "Six-letter code", leave: "Leave", club: "Your club’s league", noClub: "Pick a club in Settings to join its league.", empty: "You’re not in a mini-league yet. Create one and share its code.", go: "Create", joinGo: "Join", members: "managers", mine: "Your mini-leagues", codeIs: "Code", missing: "We couldn’t find a league with that code." },
+  leagues: { mode: "How it’s scored", classic: "Classic", inviteGo: "Invite", invite: (name: string, code: string, link: string) => `Join my mini-league ${name}. Code ${code}: ${link}`, title: "Mini-leagues", create: "Create a mini-league", name: "League name", join: "Join with a code", code: "Six-letter code", leave: "Leave", club: "Your club’s league", noClub: "Pick a club in Settings to join its league.", empty: "You’re not in a mini-league yet. Create one and share its code.", go: "Create", joinGo: "Join", members: "managers", mine: "Your mini-leagues", codeIs: "Code", missing: "We couldn’t find a league with that code." },
   asset: { weeks: "Gameweek by gameweek", weekMove: "Price move", watch: "Watch", watching: "Watching", position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
   replay: {
     title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in", lead: "Five real seasons on real past prices. Start in Division 4 and see how far your squad climbs.",
@@ -114,6 +114,13 @@ export const copy = {
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
   help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
+  versus: {
+    h2h: "Head-to-head", cup: "Cup", manager: "Manager", w: "W", d: "D", l: "L", points: "Pts", rest: "Rest week", bye: "Bye",
+    few: "Head-to-head and the cup start once the league has two managers.", final: "Final", semi: "Semi-finals",
+    round: (n: number) => `Round ${n}`, won: (name: string) => `${name} won the cup`,
+    h2hNote: "Each gameweek you play one other member. The higher score wins 3 points, a draw is 1. Everybody plays everybody in turn.",
+    cupNote: "One round a gameweek from the start of the season. The higher score goes through. If it’s level, the one with more points this season does.",
+  },
   overall: {
     title: "Leagues for everyone", empty: "Nobody has scored here yet.", open: "Overall, late starters and more",
     you: (place: number, of: number) => `You’re ${place} of ${of}`,

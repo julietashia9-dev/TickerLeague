@@ -9,7 +9,8 @@ import { v } from "@/lib/chain";
 import { ask, useService } from "@/lib/service";
 import { share } from "./matchday";
 import { Icon } from "./icons";
-import { Empty, Part, Sheet, Title, Wait, Working } from "./ui";
+import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
+import { Versus } from "./versus";
 
 interface Member { player: string; name: string; division: number | null; points: number | null; place: number | null }
 interface Mini { code: string; name: string; owner: string; rows: Member[] }
@@ -34,6 +35,7 @@ function Members({ rows, me }: { rows: Member[]; me?: string }) {
 function MiniLeague({ code, onLeft }: { code: string; onLeft: () => void }) {
   const { me, act, busy, say } = useApp();
   const mini = useService<Mini>(`mini/${code}`, 120);
+  const [mode, setMode] = useState<"classic" | "h2h" | "cup">("classic");
   const c = copy.leagues;
   if (!mini.data) return <Wait on={mini} rows={3} />;
   return (
@@ -48,7 +50,8 @@ function MiniLeague({ code, onLeft }: { code: string; onLeft: () => void }) {
           {c.inviteGo}
         </button>
       </div>
-      <Members rows={mini.data.rows} me={me.data?.player} />
+      <Choice label={c.mode} value={mode} options={[["classic", c.classic], ["h2h", copy.versus.h2h], ["cup", copy.versus.cup]]} onChange={setMode} />
+      {mode === "classic" ? <Members rows={mini.data.rows} me={me.data?.player} /> : <Versus code={code} mode={mode} me={me.data?.player} />}
       <button type="button" className="btn btn-quiet" disabled={!!busy} onClick={async () => (await act("leave", "league", "leave_mini", [v.addr(me.data!.player), v.sym(code)])) && onLeft()}>
         <Working on={busy === "leave"}>{c.leave}</Working>
       </button>
