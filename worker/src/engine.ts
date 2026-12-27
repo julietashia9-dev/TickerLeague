@@ -41,7 +41,6 @@ export class Engine {
     private league: League,
     private keeper: Keypair,
     private fleet: Fleet,
-    private pushedAt: number = 0,
   ) {}
 
   private get c() {
@@ -102,24 +101,25 @@ export class Engine {
     return out;
   }
 
-  /** Copies the live prices every five minutes, and again at each deadline. */
+  /**
+   * Copies the live prices every five minutes, and again at each deadline. The time of the last copy
+   * is kept in the database, because this object is rebuilt between runs and would forget it.
+   */
   private async mirror(did: string[], now: number, g: number) {
-    const fresh = now - this.pushedAt < 285;
-    const passed = this.pushedAt < deadline(this.league.clock, g);
+    const last = Number((await this.db.prepare("SELECT value FROM cursors WHERE name = 'mirrored'").first<string>("value")) ?? 0);
+    const fresh = now - last < 285;
+    const passed = last < deadline(this.league.clock, g);
     if (fresh && !passed) return;
     const p = await readPrices(live());
     await push(this.chain, this.keeper, this.c.prices, p);
     this.lastPrices = p;
-    this.pushedAt = await this.chain.now();
-    const at = Math.floor(this.pushedAt / 300) * 300;
-    await this.db
-      .prepare("INSERT OR REPLACE INTO ticks VALUES (?, ?)")
-      .bind(at, JSON.stringify(p.prices.map((x) => Number(x) / 1e14)))
-      .run();
+    const pushed = await this.chain.now();
+    const at = Math.floor(pushed / 300) * 300;
+    await this.db.batch([
+      this.db.prepare("INSERT OR REPLACE INTO ticks VALUES (?, ?)").bind(at, JSON.stringify(p.prices.map((x) => Number(x) / 1e14))),
+      this.db.prepare("INSERT OR REPLACE INTO cursors VALUES ('mirrored', ?)").bind(String(pushed)),
+    ]);
     did.push("copied prices");
-  }
-  get pushed() {
-    return this.pushedAt;
   }
 
   private async prices(did: string[], g: number) {
