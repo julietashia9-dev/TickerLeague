@@ -10,3 +10,8 @@ target/
 *.log
 .DS_Store
 worker-configuration.d.ts
+.local/
+/PRD.md
+/DECISIONS.md
+test_snapshots/
+/HANDOVER.md
