@@ -61,7 +61,9 @@ function Builder() {
   const mine = player.squads.find((q) => q.gameweek === s.next && q.state === "sealed");
   const [kept] = useState(() => recall(player.player));
   const sealed = mine && kept?.gameweek === s.next ? kept.squad : null;
-  const [draft, setDraft] = useState<Squad>(() => sealed ?? { ...(before ?? START), chip: 0 });
+  const [saved] = useState<Squad>(() => sealed ?? { ...(before ?? START), chip: 0 });
+  const [draft, setDraft] = useState<Squad>(saved);
+  const changed = JSON.stringify(draft) !== JSON.stringify(saved);
   const [book, setBook] = useState<Book | null>(null);
   const [sealing, setSealing] = useState(false);
   const [stamped, setStamped] = useState(false);
@@ -165,10 +167,17 @@ function Builder() {
               <button type="button" className="btn" onClick={() => pick(autoPick(), g.picked)}>{g.auto}</button>
               <button type="button" className="btn btn-quiet" onClick={() => setHelping(true)}>{g.help}</button>
             </div>
-          ) : extra > 0 && (
-            <p className="mt-3 text-center text-sm font-semibold text-loss">
-              {extra} {c.extra}: −{extra * 4}
-            </p>
+          ) : (
+            <>
+              {extra > 0 && (
+                <p className="mt-3 text-center text-sm font-semibold text-loss">
+                  {extra} {c.extra}: −{extra * 4}
+                </p>
+              )}
+              {changed && !done && (
+                <button type="button" className="btn btn-quiet mx-auto mt-3 flex" onClick={() => setDraft(saved)}>{c.reset}</button>
+              )}
+            </>
           )
         }
       >
