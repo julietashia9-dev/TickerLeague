@@ -33,6 +33,15 @@ export const copy = {
     kept: "If you change nothing, last gameweek’s squad plays again.", unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
     swapWith: (code: string) => `Tap an asset to swap with ${code}`, onPitch: "Choose on the pitch", profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
   },
+  guide: {
+    title: "Want help with your first squad?", lead: "Start from one of these and change anything you like before you lock it.",
+    auto: "Auto pick", help: "Help me pick", solo: "I’ll pick myself", picked: "Auto pick done. Change anything you like.", chose: (style: string) => `${style} squad picked. Change anything you like.`,
+    styles: {
+      careful: ["Careful", "Dollars, Treasuries and bills. It moves the least, up and down."],
+      balanced: ["Balanced", "Mostly steady, with 30% on Bitcoin as captain."],
+      attack: ["Attack", "70% on XLM and Bitcoin. It moves the most, up and down."],
+    },
+  },
   chips: {
     1: "Your two bench assets score as well, each as if it held 20%.",
     2: "Change the whole five for one gameweek. The old five comes back after it.",

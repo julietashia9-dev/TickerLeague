@@ -3,7 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { copy, DEMO_LINE } from "@/copy";
 import { ASSETS } from "@/game/assets";
-import { check, Chip, RULES, transfersFrom, type Squad } from "@/game/squad";
+import { autoPick, check, Chip, RULES, STYLES, transfersFrom, type Squad } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { fingerprint, read, squadVal, v } from "@/lib/chain";
 import { lock, recall, remember } from "@/lib/seal";
@@ -18,6 +18,8 @@ import { Bones, Countdown, Empty, Sheet, Title, Wait, Working } from "./ui";
 /** The squad that plays next if nothing changes: the last one that wasn't a Free Hit. */
 export const standing = (rows: SquadRow[], next: number) =>
   rows.find((r) => r.state === "open" && r.gameweek < next && r.squad && r.squad.chip !== Chip.FreeHit)?.squad ?? null;
+
+const HELPED = "helped-first-squad";
 
 interface Book {
   free: number | null;
@@ -63,7 +65,19 @@ function Builder() {
   const [sealing, setSealing] = useState(false);
   const [stamped, setStamped] = useState(false);
   const [asking, setAsking] = useState(false);
+  // FPL asks a new manager whether they want help building their first team.
+  const [helping, setHelping] = useState(() => first && !sealed && !localStorage.getItem(HELPED));
   const c = copy.squad;
+  const g = copy.guide;
+  const pick = (s: Squad, toast?: string) => {
+    setDraft(s);
+    setStamped(false);
+    if (toast) say(toast);
+  };
+  const doneHelping = () => {
+    localStorage.setItem(HELPED, "1");
+    setHelping(false);
+  };
 
   useEffect(() => {
     let live = true;
@@ -144,7 +158,12 @@ function Builder() {
         about={(id) => <AssetFacts id={id} />}
         start={wanted >= 0 && wanted < 8 ? wanted : null}
         note={
-          extra > 0 && (
+          first ? (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" className="btn" onClick={() => pick(autoPick(), g.picked)}>{g.auto}</button>
+              <button type="button" className="btn btn-quiet" onClick={() => setHelping(true)}>{g.help}</button>
+            </div>
+          ) : extra > 0 && (
             <p className="mt-3 text-center text-sm font-semibold text-loss">
               {extra} {c.extra}: −{extra * 4}
             </p>
@@ -166,6 +185,24 @@ function Builder() {
           </span>
         </p>
       </Editor>
+      <Sheet open={helping} onClose={doneHelping} title={g.title}>
+        <div className="grid gap-3">
+          <p className="text-quiet">{g.lead}</p>
+          {(Object.keys(STYLES) as (keyof typeof STYLES)[]).map((k) => (
+            <button key={k} type="button" className="card flex items-center gap-3 p-4 text-left active:scale-[0.99]" onClick={() => { pick(STYLES[k], g.chose(g.styles[k][0])); doneHelping(); }}>
+              <span className="flex -space-x-2">
+                {STYLES[k].starters.map((a) => <Logo key={a} id={a} size={28} className="ring-2 ring-card" />)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="num block text-lg font-bold">{g.styles[k][0]}</span>
+                <span className="block text-sm text-quiet">{g.styles[k][1]}</span>
+              </span>
+            </button>
+          ))}
+          <button type="button" className="btn" onClick={() => { pick(autoPick(), g.picked); doneHelping(); }}>{g.auto}</button>
+          <button type="button" className="btn btn-quiet" onClick={doneHelping}>{g.solo}</button>
+        </div>
+      </Sheet>
       <Sheet open={asking} onClose={() => setAsking(false)} title={c.confirm}>
         {before && (
           <div className="grid gap-5">
