@@ -93,7 +93,7 @@ export class Relay {
     const checked = await this.check(func);
     if ("no" in checked) return { success: false, error: checked.no };
     if (this.over(`ip ${connection}`, PER_CONNECTION) || (checked.who !== "new account" && this.over(checked.who, PER_ACCOUNT))) {
-      return { success: false, error: "Busy right now. Your squad is saved on this phone" };
+      return { success: false, error: "The league is busy right now. Your squad is saved on this phone." };
     }
     try {
       const sent = await this.fleet.send(func, auth, true);

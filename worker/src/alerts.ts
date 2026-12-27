@@ -40,7 +40,7 @@ export async function sendAlerts(db: D1Database, league: League, now: number, va
       .first<{ season: number; until: number }>();
     if (offer) {
       say.push(["offer", `o${offer.season}`, "A Championship seat is yours", "Your offer is open for three days."]);
-      if (offer.until - now < 86_400) say.push(["offer", `l${offer.season}`, "Last day for your Championship seat", "Answer before it passes on."]);
+      if (offer.until - now < 86_400) say.push(["offer", `l${offer.season}`, "Last day for your Championship seat", "Answer before the offer closes."]);
     }
     const waiting = await db
       .prepare(
