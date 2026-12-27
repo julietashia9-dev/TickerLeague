@@ -8,8 +8,8 @@ TickerLeague is a fantasy league where the players are real assets on Stellar: d
 
 There's no public address yet. Run it with the command below and open http://localhost:3000.
 
-- **Pick a squad:** press *Start playing*, make a passkey, choose a name, tap five shirts and lock. It takes under two minutes. You don't need a wallet or any XLM.
-- **Play a whole career in ten minutes:** open *Season replay* and play five past seasons, one in each division, on real past prices.
+- To pick a squad, press *Start playing*, make a passkey, choose a name, tap five shirts and lock. It takes under two minutes. You don't need a wallet or any XLM.
+- To play a whole career in ten minutes, open *Season replay* and play five past seasons, one in each division, on real past prices.
 
 ## Run it
 
@@ -30,7 +30,7 @@ It installs what's missing, then starts the service on port 8787 and the app on 
 | Division 4 | As many as it takes | A demo balance |
 
 - Five starters and two on the bench, from eight assets. Exactly one keeper starts. Each starter gets 10% to 40% of the money.
-- Each starter scores 1 point per 1% its price moves with 20% behind it, more or less with more or less. The captain counts twice.
+- With 20% of the money on it, a starter gains 1 point per 1% its price rises and loses 1 per 1% it falls. The points scale with the share. The captain counts twice.
 - A clean sheet and a solid defence are worth 4 points each. Losing more than 5% of your money costs 10.
 - One free transfer a gameweek, and they carry over. Extra ones cost 4 points. Four chips, one use each per season.
 - Squads are sealed until the deadline, Sunday 18:00 UTC. Nobody can read them early, including us.
