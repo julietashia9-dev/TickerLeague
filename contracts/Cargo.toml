@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["types", "registry", "market", "market-main", "prices", "squads", "vault", "kickoff", "league", "replay", "door", "tests"]
+members = ["types", "registry", "market", "market-main", "prices", "squads", "vault", "kickoff", "league", "replay", "door", "minis", "tests"]
 
 [workspace.package]
 edition = "2021"
