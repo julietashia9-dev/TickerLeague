@@ -138,9 +138,9 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: bo
 /** A row of choices where exactly one is on. */
 export function Choice<T extends string | number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-line p-1">
+    <div role="radiogroup" aria-label={label} className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 rounded-full bg-line p-1">
       {options.map(([v, text]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)} className={`min-h-11 rounded-full px-2 text-sm font-semibold transition-[background,box-shadow] ${v === value ? "bg-card shadow-lift" : "text-quiet"}`}>
+        <button key={String(v)} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)} className={`min-h-11 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-[background,box-shadow] ${v === value ? "bg-card shadow-lift" : "text-quiet"}`}>
           {text}
         </button>
       ))}
