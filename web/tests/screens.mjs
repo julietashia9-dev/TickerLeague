@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { existsSync } from "node:fs";
 const out = process.argv[2];
 const base = process.env.APP ?? "http://localhost:3000";
-const PATHS = ["/", "/signin", "/matchday", "/squad", "/result", "/table", "/divisions", "/me", "/manager?id=" + (process.env.MANAGER ?? ""), "/following", "/followers", "/leagues", "/asset/xlm", "/replay", "/rules", "/proof", "/settings", "/season-end", "/go-real", "/add-money"];
+const PATHS = ["/", "/signin", "/matchday", "/squad", "/result", "/table", "/divisions", "/me", "/manager?id=" + (process.env.MANAGER ?? ""), "/following", "/followers", "/leagues", "/asset/xlm", "/replay", "/rules", "/proof", "/settings", "/season-end", "/go-real", "/add-money", "/status", "/stats", "/history", "/overall", "/calendar"];
 const WIDTHS = (process.env.WIDTHS ?? "360,390,430,768,1440").split(",").map(Number);
 const state = out && existsSync(`${out}/state.json`) ? `${out}/state.json` : undefined;
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
