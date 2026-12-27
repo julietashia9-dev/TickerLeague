@@ -7,7 +7,7 @@ export const SHORT = ["Premier", "Championship", "Div 2", "Div 3", "Div 4"];
 
 export const copy = {
   tabs: { matchday: "Matchday", squad: "Squad", table: "Table", following: "Following", me: "Me" },
-  more: { status: "Gameweek status", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
+  more: { status: "Gameweek status", stats: "Statistics", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
   welcome: {
     kicker: "Fantasy football where the players are real assets",
     title: ["Pick five.", "Pick a captain.", "Climb the league."],
@@ -96,7 +96,7 @@ export const copy = {
   following: { title: "Following", empty: "You’re not following anyone yet.", emptyGo: "See this week’s managers", managers: "This week’s managers", copy: "Copy this week", top: "Top up", leave: "Leave", waiting: "New squad to copy", value: "Worth now", putIn: "Put in", leaving: "Being sold", cutPaid: "Cut paid" },
   followers: { title: "My followers", behind: "Money behind you", earned: "Earned", room: "Room left", accept: "Accept followers", empty: "Nobody follows you yet. Managers can be followed from Division 2 up.", noLimit: "No limit in this division" },
   leagues: { title: "Mini-leagues", create: "Create a mini-league", name: "League name", join: "Join with a code", code: "Six-letter code", leave: "Leave", club: "Your club’s league", noClub: "Pick a club in Settings to join its league.", empty: "You’re not in a mini-league yet. Create one and share its code.", go: "Create", joinGo: "Join", members: "managers", mine: "Your mini-leagues", codeIs: "Code", missing: "We couldn’t find a league with that code." },
-  asset: { position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
+  asset: { watch: "Add to watchlist", watching: "On your watchlist", position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
   replay: {
     title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in", lead: "Five real seasons on real past prices. Start in Division 4 and see how far your squad climbs.",
     assumed: "XLM, Bitcoin, the euro and the peso use weekly closing prices from Binance. US Treasuries are assumed to return 3.7% a year and Mexican bills 7%.",
@@ -108,6 +108,11 @@ export const copy = {
   stats: {
     form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
+  },
+  statsTable: {
+    title: "Statistics", asset: "Asset", price: "Price", move: "This gameweek", filter: "Show", all: "All", watch: "Watchlist",
+    watchOne: "Watch", noWatch: "Tap the star beside an asset to add it to your watchlist.", flag: "Has news",
+    note: "Points are each asset’s own, as a starter on 20%. Shares of managers come from the latest opened squads.",
   },
   status: {
     title: "Gameweek status", empty: "Nothing to show until the first squads open at a deadline.", earlier: "Earlier gameweek", later: "Later gameweek",
