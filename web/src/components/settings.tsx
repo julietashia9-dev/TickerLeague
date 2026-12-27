@@ -101,7 +101,7 @@ export function Settings() {
                 onClick={async () => {
                   setAdding(true);
                   try {
-                    await (await import("@/lib/wallet")).addBackup(session);
+                    await (await import("@/lib/wallet")).addBackup(session, me.data?.name);
                     say(c.backupDone);
                   } catch (e) {
                     say(explain(e), true);

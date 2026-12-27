@@ -140,11 +140,11 @@ export async function connectVarial(): Promise<Session> {
   return keep({ kind: "varial", address });
 }
 /** Adds a second passkey as a rule of its own, so either one alone opens the account. */
-export async function addBackup(s: Session): Promise<void> {
+export async function addBackup(s: Session, name?: string): Promise<void> {
   const k = await passkeys();
   await attach(k, s.address, s.passkey!);
   const { createDefaultContext, createWebAuthnSigner } = await import("smart-account-kit");
-  const made = await k.credentials.create({ appName: brand.name, nickname: "Backup" });
+  const made = await k.credentials.create({ appName: brand.name, nickname: name ? `${name} backup` : "Backup" });
   const signer = createWebAuthnSigner(site.verifier, made.publicKey, made.credentialId);
   const done = await k.signAndSubmitAdmin(await k.rules.add(createDefaultContext(), "Backup", [signer], new Map()));
   if (!done.success) throw new Error("The backup wasn’t added.");
