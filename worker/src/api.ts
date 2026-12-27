@@ -185,7 +185,7 @@ export async function stats(db: Db, league: League) {
     list.push({ gameweek: s.gameweek, squad: JSON.parse(s.squad) as Played });
     byPlayer.set(s.player, list);
   }
-  const weeks = [...new Set(squads.map((s) => s.gameweek))].sort((a, b) => a - b);
+  const weeks = [...new Set([...squads.map((s) => s.gameweek), ...scores.map((s) => s.gameweek)])].sort((a, b) => a - b);
   const zero = () => Array(8).fill(0) as number[];
   const pulse: Pulse[] = weeks.map((g) => {
     const p: Pulse = {
