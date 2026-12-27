@@ -2,6 +2,7 @@
 /** FPL's numbers for each asset: form, recent points, who holds it, and any news that stops it playing. */
 import { copy } from "@/copy";
 import { isKeeper } from "@/game/assets";
+import { lineUp, score, type Squad } from "@/game/squad";
 import { useService, type State } from "./service";
 
 export interface Pulse {
@@ -74,3 +75,20 @@ export function news(s: State | null | undefined, id: number, paused = false): {
   }
   return null;
 }
+
+/** The best legal five of a gameweek, each on 20%, with the top scorer as captain. Like FPL's Team of the Week. */
+export function dreamTeam(points: (number | null)[]): { squad: Squad; points: number } {
+  const p = (a: number) => points[a] ?? -Infinity;
+  const keeper = p(0) >= p(1) ? 0 : 1;
+  const rest = [2, 3, 4, 5, 6, 7].sort((a, b) => p(b) - p(a));
+  const starters = [keeper, ...rest.slice(0, 4)];
+  const [captain, vice] = [...starters].sort((a, b) => p(b) - p(a));
+  const squad = { starters, shares: [2, 2, 2, 2, 2], bench: [1 - keeper, rest[4]], captain, vice, chip: 0 };
+  const line = lineUp(squad);
+  const closes = points.map((x) => 1 + (x ?? 0) / 100);
+  return { squad, points: score(line, 0, Array(8).fill(1), closes).points };
+}
+
+/** The asset with the most points in a gameweek. */
+export const assetOfTheWeek = (points: (number | null)[]) =>
+  points.reduce<number | null>((best, x, a) => (x !== null && (best === null || x > points[best]!) ? a : best), null);

@@ -15,7 +15,7 @@ const TABS: [string, keyof typeof copy.tabs][] = [
   ["/matchday", "matchday"], ["/squad", "squad"], ["/table", "table"], ["/following", "following"], ["/me", "me"],
 ];
 const MORE: [string, keyof typeof copy.more, IconName][] = [
-  ["/divisions", "divisions", "steps"], ["/leagues", "leagues", "trophy"], ["/replay", "replay", "replay"],
+  ["/status", "status", "star"], ["/divisions", "divisions", "steps"], ["/leagues", "leagues", "trophy"], ["/replay", "replay", "replay"],
   ["/rules", "rules", "book"], ["/proof", "proof", "proof"], ["/settings", "settings", "cog"],
 ];
 /** These stand alone, without the tabs. */

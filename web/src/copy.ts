@@ -7,7 +7,7 @@ export const SHORT = ["Premier", "Championship", "Div 2", "Div 3", "Div 4"];
 
 export const copy = {
   tabs: { matchday: "Matchday", squad: "Squad", table: "Table", following: "Following", me: "Me" },
-  more: { leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
+  more: { status: "Gameweek status", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
   welcome: {
     kicker: "Fantasy football where the players are real assets",
     title: ["Pick five.", "Pick a captain.", "Climb the league."],
@@ -108,6 +108,13 @@ export const copy = {
   stats: {
     form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
+  },
+  status: {
+    title: "Gameweek status", empty: "Nothing to show until the first squads open at a deadline.", earlier: "Earlier gameweek", later: "Later gameweek",
+    managers: "Managers", transfers: "Transfers made", average: "Average points", highest: "Highest points", chips: "Chips played",
+    who: "What managers did", bought: "Most bought", sold: "Most sold", captained: "Most captained", started: "Most started", nobody: "Nobody yet.",
+    star: "Asset of the week", dream: "Dream team", dreamNote: "The best five this gameweek, each on 20%, with the top scorer as captain.",
+    note: "Counted from squads opened at the deadline. Sealed squads stay secret until then, and house squads aren’t counted.",
   },
   news: {
     paused: "Trading is paused, so no asset can be bought.", disputed: "Two price sources disagreed at the deadline, so a bench asset plays instead.",
