@@ -43,17 +43,17 @@ Divisions 4, 3 and 2 run on Stellar's test network with live main-network prices
 
 | Contract | Address |
 |---|---|
-| [Registry](docs/registry.md) | [`CBFMVKU5WM5UTIKFHADBZU6MHCPNTWP7NITJVTIKZ6OZSA6P2FHXHXFW`](https://stellar.expert/explorer/testnet/contract/CBFMVKU5WM5UTIKFHADBZU6MHCPNTWP7NITJVTIKZ6OZSA6P2FHXHXFW) |
-| [League](docs/league.md) | [`CDPHDORR6WP4ZOY4PWMLM2WHQTTDFTAA6Y6BZALMOGVKQVO4IENYI5OB`](https://stellar.expert/explorer/testnet/contract/CDPHDORR6WP4ZOY4PWMLM2WHQTTDFTAA6Y6BZALMOGVKQVO4IENYI5OB) |
-| [Squads](docs/squads.md) | [`CBUQPVDMKXKUUVVQKOJJQKCCDGJ4CB7OVPM7G67I37FEFMAWGINZLHO4`](https://stellar.expert/explorer/testnet/contract/CBUQPVDMKXKUUVVQKOJJQKCCDGJ4CB7OVPM7G67I37FEFMAWGINZLHO4) |
-| [Prices](docs/prices.md) | [`CC2DCB5CZJNIYPZT6NSYSMAPZQTAXWHBJUO6B3GMMC5MNIPXWGP3KEKI`](https://stellar.expert/explorer/testnet/contract/CC2DCB5CZJNIYPZT6NSYSMAPZQTAXWHBJUO6B3GMMC5MNIPXWGP3KEKI) |
-| [Kickoff](docs/kickoff.md) | [`CDX5AFDSDKVLJL4YKRBRZYVVMZZLNXRPQKUKX4HGFCGW4LMLJ75BJ2XA`](https://stellar.expert/explorer/testnet/contract/CDX5AFDSDKVLJL4YKRBRZYVVMZZLNXRPQKUKX4HGFCGW4LMLJ75BJ2XA) |
-| [Market](docs/market.md) | [`CD4VI36OX2K5N3EP3T6XHFC2EZ5ETY2TK2DEIV2DOWQFK72H67NQTN6P`](https://stellar.expert/explorer/testnet/contract/CD4VI36OX2K5N3EP3T6XHFC2EZ5ETY2TK2DEIV2DOWQFK72H67NQTN6P) |
-| [Replay](docs/replay.md) | [`CDFPLKDTZZGPP7YBJKUK42ODURQTC3ZI2MR7CBLACJ35VOFK6PRJMMXZ`](https://stellar.expert/explorer/testnet/contract/CDFPLKDTZZGPP7YBJKUK42ODURQTC3ZI2MR7CBLACJ35VOFK6PRJMMXZ) |
-| [Door](docs/door.md) | [`CBM2YPGX347HORDWSHCGCUSENLRR4ABBM4TK74OX7TSAH6RL3FPG5Q3B`](https://stellar.expert/explorer/testnet/contract/CBM2YPGX347HORDWSHCGCUSENLRR4ABBM4TK74OX7TSAH6RL3FPG5Q3B) |
-| [Mini-leagues](docs/minis.md) | [`CB3QOVQU6FE4BN2JTBAEVZO2EXVWHSZFLYTDCASPATSD53DNIDDFARBU`](https://stellar.expert/explorer/testnet/contract/CB3QOVQU6FE4BN2JTBAEVZO2EXVWHSZFLYTDCASPATSD53DNIDDFARBU) |
+| [Registry](docs/registry.md) | [`CDABAMWOXRJ3AI4BCXOZLMULWKLTTD53IPUMZR3XVKFIQBCJ7YH4PAU5`](https://stellar.expert/explorer/testnet/contract/CDABAMWOXRJ3AI4BCXOZLMULWKLTTD53IPUMZR3XVKFIQBCJ7YH4PAU5) |
+| [League](docs/league.md) | [`CAQNFNX3SAU6OI5Q5ZPEEPP2U63OPW4EGKRNGQ57RBV7KHLMRQBEAAIO`](https://stellar.expert/explorer/testnet/contract/CAQNFNX3SAU6OI5Q5ZPEEPP2U63OPW4EGKRNGQ57RBV7KHLMRQBEAAIO) |
+| [Squads](docs/squads.md) | [`CBTVVZZHE47OWZFKOLVKIDQ4VDX6NLAC2FZDFD6QIILVIPXY2OM5QQ4W`](https://stellar.expert/explorer/testnet/contract/CBTVVZZHE47OWZFKOLVKIDQ4VDX6NLAC2FZDFD6QIILVIPXY2OM5QQ4W) |
+| [Prices](docs/prices.md) | [`CCRWOGQ6EVWXOWGRPYU322GBOHHZEYQXPW7ZZGAGACNFNXKYCZXBIKBN`](https://stellar.expert/explorer/testnet/contract/CCRWOGQ6EVWXOWGRPYU322GBOHHZEYQXPW7ZZGAGACNFNXKYCZXBIKBN) |
+| [Kickoff](docs/kickoff.md) | [`CBEUNQRVCV3BNYKWBZR6LP3FDI5KKGDJJM65NGUAQXJXTZDGV5ULJRFN`](https://stellar.expert/explorer/testnet/contract/CBEUNQRVCV3BNYKWBZR6LP3FDI5KKGDJJM65NGUAQXJXTZDGV5ULJRFN) |
+| [Market](docs/market.md) | [`CAIMQ3GAYHCO2KPJAQN6VJFF5N2OVCTXB4O5MYDPHMQJOCJ47GWS2BMF`](https://stellar.expert/explorer/testnet/contract/CAIMQ3GAYHCO2KPJAQN6VJFF5N2OVCTXB4O5MYDPHMQJOCJ47GWS2BMF) |
+| [Replay](docs/replay.md) | [`CAWOZHKPLLOXXTO7CRY2RR5FMUJTUPRZC6TKHJUYWNOHHE7MD5ODNAKI`](https://stellar.expert/explorer/testnet/contract/CAWOZHKPLLOXXTO7CRY2RR5FMUJTUPRZC6TKHJUYWNOHHE7MD5ODNAKI) |
+| [Door](docs/door.md) | [`CCAWRWIFSIW2D75OEAZVYZWDARWYQNYZ74XKJGBJUPUOKPR4BNIKRDEJ`](https://stellar.expert/explorer/testnet/contract/CCAWRWIFSIW2D75OEAZVYZWDARWYQNYZ74XKJGBJUPUOKPR4BNIKRDEJ) |
+| [Mini-leagues](docs/minis.md) | [`CA6ZVTOXF2GH2F745AG3X5PVDL3AKLLDRSIOKDPTDMQNLCTTCOOIZOZY`](https://stellar.expert/explorer/testnet/contract/CA6ZVTOXF2GH2F745AG3X5PVDL3AKLLDRSIOKDPTDMQNLCTTCOOIZOZY) |
 
-Some of their transactions: [opening prices](https://stellar.expert/explorer/testnet/tx/02e80e17dd1fd1994fd1f8cd20201d44ebd33023caab4ecc2e87a30628df3da9), [Yuki's first squad](https://stellar.expert/explorer/testnet/tx/c56846c1371ca351c2957ed2059fccba4fab00756e968c4a733985b56c50d6af), [Lena's first squad](https://stellar.expert/explorer/testnet/tx/e3ed747b499e9ca52cdaaf6eb322479862445ed9f7f2a8dae6cf908722fc2c36), [Kofi's first squad](https://stellar.expert/explorer/testnet/tx/64263432ce2f1be44304922916e397fbad023ef44a3e4dd266102157d4f156e5).
+Some of their transactions: [opening prices](https://stellar.expert/explorer/testnet/tx/9807a3ee961e6ca67521b3cdb2812940dcd1bfd579d0d3686e4232cc3c5eea9d), [Avalanche's first squad](https://stellar.expert/explorer/testnet/tx/caabfdc6a04d3f510a575607949cb80a4448b87df77273264b155043a2bb44f4), [Cobalt's first squad](https://stellar.expert/explorer/testnet/tx/bb31617df3c670ec419942e3f848802baa2019cde07d837a36d70ae266a9afec), [Comet's first squad](https://stellar.expert/explorer/testnet/tx/25389fc1000bd957811118b1a288e1efda4dcb066c93d33c1c094acdd02aaed5).
 
 The Championship and Premier Division contracts are finished, and tested against a saved copy of the main network. They are not deployed. That waits for about 230 XLM of network fees, legal advice for each country, and each issuer's own country list. `worker/scripts/deploy-main.ts` prints the cost without sending anything.
 
