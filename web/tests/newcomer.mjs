@@ -60,7 +60,7 @@ await step("name and vault", async () => {
   await page.waitForURL("**/squad", { timeout: 40_000 });
 });
 await step("first squad", async () => {
-  await page.getByText("Pick your first squad").waitFor({ timeout: 20_000 });
+  await page.getByRole("heading", { name: "Pick your first squad" }).waitFor({ timeout: 20_000 });
   // A first squad offers a ready-made style; this player keeps the one they were given.
   await page.getByRole("dialog").getByText("Want help with your first squad?").waitFor({ timeout: 20_000 });
   await still();
@@ -143,15 +143,51 @@ await step("follow a manager", async () => {
   await page.getByRole("button", { name: "Leave" }).or(page.getByRole("button", { name: /Sell|Stop/ })).first().waitFor({ timeout: 40_000 });
   await page.screenshot({ path: `${out}/following.png` });
 });
-await step("withdraw to my own address", async () => {
-  const mine = await page.evaluate(() => Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean));
+const myAddress = () => page.evaluate(() => Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean));
+const cash = async () => {
+  const row = page.locator("main").getByText("Cash", { exact: true }).locator("..");
+  await row.filter({ hasText: "$" }).waitFor({ timeout: 30_000 });
+  return (await row.innerText()).replace(/\s+/g, " ");
+};
+await step("withdraw more cash than I have is refused", async () => {
   await page.goto(`${base}/me`);
+  console.log("  ", await cash());
   await page.getByRole("button", { name: "Withdraw" }).click();
   const box = page.getByRole("dialog");
-  await box.locator('input[inputmode="decimal"]').fill("5");
+  await box.locator('input[inputmode="decimal"]').fill("1000000");
+  await box.locator("input.field.text-sm").fill(await myAddress());
+  if (!(await box.locator(".confirm-knob").isDisabled())) throw new Error("the slide is open for more than my cash");
+  await page.keyboard.press("Escape");
+});
+await step("withdraw to my own address", async () => {
+  const mine = await myAddress();
+  await page.goto(`${base}/me`);
+  console.log("  ", await cash());
+  await page.getByRole("button", { name: "Withdraw" }).click();
+  const box = page.getByRole("dialog");
+  await box.locator('input[inputmode="decimal"]').fill("1");
   await box.locator("input.field.text-sm").fill(mine);
-  await box.getByRole("button", { name: "Withdraw" }).click();
+  // The slide's knob confirms from the keyboard too.
+  await box.locator(".confirm-knob").press("Enter");
   await box.waitFor({ state: "hidden", timeout: 40_000 });
+});
+// Funding itself passed in the run before this one; here there's only $9 left, under the $10 minimum.
+await step("funding more than my cash is refused", async () => {
+  await page.goto(`${base}/me`);
+  await page.getByRole("button", { name: "Fund Squad" }).click();
+  const box = page.getByRole("dialog");
+  await box.locator('input[inputmode="decimal"]').fill("10");
+  if (!(await box.locator("form button.btn-main").isDisabled())) throw new Error("Fund Squad is open for more than my cash");
+  await page.keyboard.press("Escape");
+});
+await step("send the assets to my own address", async () => {
+  const mine = await myAddress();
+  await page.goto(`${base}/me`);
+  await page.getByRole("button", { name: "Send Assets" }).click();
+  const box = page.getByRole("dialog");
+  await box.locator("input.field.text-sm").fill(mine);
+  await box.locator(".confirm-knob").press("Enter");
+  await box.waitFor({ state: "hidden", timeout: 60_000 });
 });
 await step("play a replay season", async () => {
   await page.goto(`${base}/replay`);
