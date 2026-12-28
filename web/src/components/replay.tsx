@@ -111,7 +111,7 @@ function Watch({ onStop }: { onStop: () => void }) {
         <h2 className="text-3xl font-bold">{name}</h2>
         <p className="num text-xl font-bold">{c.weekly} {Math.max(1, run.week)}</p>
       </div>
-      <Pitch key={run.past.length} squad={squad} className="mt-3 min-h-[25rem] rounded-[28px]" size={72} under={(_, i) => (week ? <Points n={week.each[i]} /> : `${squad.shares[i] * 10}%`)} />
+      <Pitch key={run.past.length} squad={squad} className="mt-3 min-h-[25rem] rounded-[28px]" under={(_, i) => (week ? <Points n={week.each[i]} /> : `${squad.shares[i] * 10}%`)} />
       {done ? <p className="mt-5 text-center text-xl font-bold">{c.top}</p> : <Table run={run} name={name} watched={HOUSE_SQUADS.indexOf(squad)} />}
       <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 mt-4 grid grid-cols-[1fr_1.45fr] gap-2 lg:bottom-6">
         <button type="button" className="btn min-h-14" onClick={() => setRun(fresh())}>{c.again}</button>
@@ -198,7 +198,7 @@ function Play({ onWatch }: { onWatch: () => void }) {
             </p>
             <p className={`num text-2xl font-bold ${score.ret < 0 ? "text-[#ff9b84]" : "text-brand"}`}>{percent(score.ret)}</p>
           </div>
-          {over && <Pitch squad={{ ...last.squad, starters: lineUp(last.squad).asset.map((a) => a!) }} className="min-h-[24rem]" size={70} under={(_, i) => <Points n={score.each[i]} />} />}
+          {over && <Pitch squad={{ ...last.squad, starters: lineUp(last.squad).asset.map((a) => a!) }} className="min-h-[25rem]" under={(_, i) => <Points n={score.each[i]} />} />}
         </div>
       )}
       {end ? (

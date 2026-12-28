@@ -87,7 +87,7 @@ export function Welcome() {
       <section className="mt-10 overflow-hidden rounded-[28px] bg-ink text-chalk shadow-lift sm:mt-16 sm:rounded-[36px] lg:grid lg:grid-cols-[0.550fr_1fr]">
         <Pitch
           squad={SHOWN}
-          className="min-h-[26rem] sm:min-h-[36rem] sm:[&_.drop]:[zoom:1.250] lg:order-2"
+          className="min-h-[26rem] sm:min-h-[36rem] lg:order-2"
           under={(_, i) => (now ? <Points n={now.each[i]} /> : copy.matchday.livePrice)}
         />
         <div className="flex items-center justify-between px-5 py-5 lg:flex-col lg:items-start lg:justify-end lg:p-10">

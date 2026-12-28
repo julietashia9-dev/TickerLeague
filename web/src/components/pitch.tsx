@@ -58,7 +58,7 @@ export function formation(starters: number[]): number[][] {
   return [front, between, goal].filter((r) => r.length);
 }
 /** Nearer rows look bigger, and stand wider apart. */
-const DEPTH = [[0.88, "9%"], [0.96, "3%"], [1.04, "0%"]] as const;
+const DEPTH = [[0.92, "8%"], [0.96, "1%"], [1.04, "0%"]] as const;
 
 interface Props {
   squad: Squad;
@@ -70,16 +70,15 @@ interface Props {
   dim?: (asset: number) => boolean;
   /** News that might stop an asset playing, shown as a mark on its shirt. */
   flag?: (asset: number) => "out" | "doubt" | null;
-  size?: number;
   className?: string;
   children?: React.ReactNode;
 }
 
 /** The starting five, in formation. */
-export function Pitch({ squad, under, onPick, picked, dim, flag, size = 92, className = "", children }: Props) {
+export function Pitch({ squad, under, onPick, picked, dim, flag, className = "", children }: Props) {
   const rows = formation(squad.starters);
   return (
-    <div className={`pitch flex flex-col justify-evenly gap-1 px-2 pb-5 pt-7 ${className}`}>
+    <div className={`pitch [container-type:inline-size] flex flex-col justify-evenly gap-1 px-2 pb-5 pt-7 ${className}`}>
       <Ground />
       <p className="absolute left-4 top-3.5 font-head text-xl leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
         {rows.map((r) => r.length).join("-")}
@@ -91,8 +90,8 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 92, clas
             const band = squad.captain === a ? "C" : squad.vice === a ? "V" : null;
             const inside = (
               <>
-                <span className="standing relative">
-                  <Shirt id={a} size={Math.round(size * (DEPTH[r]?.[0] ?? 1))} band={band} />
+                <span className="standing" style={{ "--deep": DEPTH[r]?.[0] ?? 1 } as React.CSSProperties}>
+                  <Shirt id={a} size="var(--shirt)" band={band} />
                   {flag?.(a) && (
                     <span
                       role="img"
@@ -103,9 +102,9 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 92, clas
                     </span>
                   )}
                 </span>
-                <span className="relative -mt-[0.9rem] block min-w-[5.500rem] rounded-[5px] bg-ink px-2 pb-1.5 pt-1.5 text-center text-chalk shadow-[0_6px_10px_-4px_#02140ab3]">
-                  <span className="block font-head text-[1.0625rem] leading-none">{ASSETS[a].code}</span>
-                  <span className="mt-1 block text-[0.6875rem] font-medium leading-none text-chalk/85">
+                <span className="plate">
+                  <span className="block font-head text-[1.55em] leading-none">{ASSETS[a].code}</span>
+                  <span className="mt-[0.36em] block whitespace-nowrap font-medium leading-none text-chalk/85">
                     <abbr title={positionOf(a)} className="font-extrabold tracking-[0.05em] text-chalk no-underline">{tagOf(a)}</abbr>
                     {under && <> {under(a, i)}</>}
                   </span>
@@ -113,7 +112,7 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 92, clas
               </>
             );
             const style = { animationDelay: `${(r * 2 + n) * 60}ms` };
-            const cls = `drop flex flex-col items-center rounded-2xl p-1 transition-[background,transform,opacity] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""}`;
+            const cls = `drop flex flex-col items-center rounded-2xl p-[1.200cqw] transition-[background,transform,opacity] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""}`;
             return onPick ? (
               <button key={a} type="button" onClick={() => onPick(a)} aria-pressed={picked === a} className={`${cls} active:scale-95`} style={style}>
                 {inside}

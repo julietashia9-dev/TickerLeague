@@ -39,15 +39,17 @@ export function Jersey({ body, trim, className = "", style, children }: { body: 
 }
 
 /** A shirt with the asset's real logo on the chest. The captain wears a band. */
-export function Shirt({ id, size = 78, band, className }: { id: number; size?: number; band?: "C" | "V" | null; className?: string }) {
+export function Shirt({ id, size = 78, band, className }: { id: number; size?: number | string; band?: "C" | "V" | null; className?: string }) {
   const [body, trim] = KIT[ASSETS[id].position];
+  const width = typeof size === "number" ? `${size}px` : size;
+  const part = (share: number) => `calc(${width} * ${share})`;
   return (
-    <Jersey body={body} trim={trim} className={className} style={{ width: size }}>
-      <Logo id={id} size={Math.round(size * 0.42)} className="absolute left-1/2 top-[33%] -translate-x-1/2" />
+    <Jersey body={body} trim={trim} className={className} style={{ width }}>
+      <Logo id={id} size={64} className="!h-auto !w-[42%] aspect-square [&>img]:size-full absolute left-1/2 top-[33%] -translate-x-1/2" />
       {band && (
         <span
           className={`num absolute right-[1%] top-[17%] grid rotate-[17deg] place-items-center rounded-[5px] font-extrabold leading-none shadow-[0_1px_3px_#0006] ${band === "C" ? "bg-chalk text-ink" : "bg-ink text-chalk"}`}
-          style={{ width: size * 0.25, height: size * 0.2, fontSize: size * 0.17 }}
+          style={{ width: part(0.25), height: part(0.2), fontSize: part(0.17) }}
           aria-label={band === "C" ? "Captain" : "Vice-captain"}
         >
           {band}
