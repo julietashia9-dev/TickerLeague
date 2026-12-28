@@ -98,7 +98,7 @@ export const copy = {
   me: {
     title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Send Assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad",
     history: "History", badges: "Badges", noBadges: "No badges yet. Finish a season to earn your first.", trades: "Trades", to: "To address", amount: "Amount", vault: "Your vault",
-    onlyYou: "Only you can take anything out of it.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
+    onlyYou: "Only you can take anything out of it.", privacy: "Privacy mode", hideAll: "Hide all balances", show: "Show balances", noTrades: "No trades yet.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
   },
   badges: {
     season: (n: number) => `Played season ${n}`, first: (d: string, n: number) => `${d} champion, season ${n}`,
