@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
-import { copy, DIVISIONS, REAL } from "@/copy";
+import { copy, DIVISIONS } from "@/copy";
 import { useApp } from "@/lib/app";
 import { useService } from "@/lib/service";
+import { DivisionBar, SEATS } from "./division-bar";
 import { Icon } from "./icons";
 import type { Seats } from "./table-screen";
 import { Part, Title } from "./ui";
-
-const SEATS = [20, 40, 80, 160, 0];
 
 export function Divisions() {
   const { state, me } = useApp();
@@ -17,36 +16,29 @@ export function Divisions() {
     <>
       <Title back="/matchday">{c.title}</Title>
       <p className="-mt-2 mb-6 text-quiet">{c.lead}</p>
-      <ol className="space-y-3">
+      <ol className="space-y-8 pt-3 sm:space-y-11">
         {DIVISIONS.map((name, d) => {
           const leagues = seats.data?.leagues.filter((l) => l.division === d) ?? [];
           const taken = leagues.reduce((n, l) => n + l.managers, 0);
           const [real, here] = [d < 2, me.data?.division === d];
           return (
-            <li key={name} className={`rounded-[24px] border-2 p-5 ${real ? "border-gold bg-gold/12" : "border-dashed border-quiet/35 bg-card"}`}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h2 className="text-[1.750rem] font-bold leading-none">{name}</h2>
-                {real && <span className="rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-ink">{REAL}</span>}
-                {here && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-ink">{c.you}</span>}
+            <li key={name}>
+              <DivisionBar division={d} as="h2" note={here ? c.you : undefined} />
+              <div className="flex items-center gap-3 pt-2.5 text-sm text-quiet">
+                {SEATS[d] > 0 && (
+                  <span className="h-1.5 flex-1 bg-line"><span className={`block h-full ${real ? "bg-gold" : "bg-brand"}`} style={{ width: `${Math.min(100, (taken / SEATS[d]) * 100)}%` }} /></span>
+                )}
+                <span>{taken} {c.filled}</span>
+                {!leagues.length && d < 4 && <span className="font-medium text-text">{c.soon}</span>}
               </div>
-              <p className="mt-2 text-sm text-quiet">
-                {SEATS[d] ? `${SEATS[d]} ${c.seats}, ${taken} ${c.filled}` : `${c.open}, ${taken} ${c.filled}`}
-              </p>
-              {SEATS[d] > 0 && (
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-line">
-                  <div className={`h-full rounded-full ${real ? "bg-gold" : "bg-brand"}`} style={{ width: `${Math.min(100, (taken / SEATS[d]) * 100)}%` }} />
-                </div>
-              )}
-              {leagues.length ? (
-                <div className="mt-4 flex flex-wrap gap-2">
+              {leagues.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
                   {leagues.map((l) => (
                     <Link key={l.number} href={`/table?l=${seats.data!.season}/${d}/${l.number}`} className="num inline-flex min-h-11 items-center rounded-full bg-line px-4 font-bold">
                       {copy.table.league} {l.number + 1}
                     </Link>
                   ))}
                 </div>
-              ) : (
-                <p className="mt-3 text-sm font-medium">{d < 4 ? c.soon : null}</p>
               )}
             </li>
           );

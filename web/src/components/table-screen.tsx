@@ -5,6 +5,7 @@ import { copy, DIVISIONS } from "@/copy";
 import { useApp } from "@/lib/app";
 import { liveTable } from "@/lib/live";
 import { useService, type League } from "@/lib/service";
+import { DivisionBar } from "./division-bar";
 import { LateNotice } from "./matchday";
 import { LeagueTable, useMyLeague } from "./table";
 import { Bones, Empty, Title, Wait } from "./ui";
@@ -37,6 +38,7 @@ function Body() {
     <>
       <Title>{c.title}</Title>
       <LateNotice />
+      {t && <div className="mb-3 pt-4 sm:pt-6"><DivisionBar division={t.division} href="/divisions" note={`${c.league} ${t.number + 1}`} /></div>}
       {seats.data && seats.data.leagues.length > 0 && t && (
         <label className="mb-4 block">
           <span className="sr-only">{c.switch}</span>
