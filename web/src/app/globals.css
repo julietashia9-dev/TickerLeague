@@ -68,7 +68,6 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "tnum";
   }
   h1, h2, h3 {
     letter-spacing: -0.03em;
