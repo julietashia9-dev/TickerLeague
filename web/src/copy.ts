@@ -10,13 +10,13 @@ export const copy = {
   more: { status: "Gameweek status", stats: "Statistics", calendar: "Calendar", leagues: "Mini-leagues", divisions: "Divisions", replay: "Season replay", rules: "Rules", proof: "Proof", settings: "Settings" },
   welcome: {
     kicker: "Fantasy football where the players are real assets",
-    title: ["Pick five.", "Pick a captain.", "Climb the league."],
+    title: ["Pick five", "Back them for a week.", "Climb the league."], five: ["assets.", "players."],
     lead: "Do you have what it takes to win?",
     play: "Play now", start: "Start playing", divisions: "See the divisions", watch: "Watch a season",
     climb: ["Five divisions,", "one way in"], climbLead: "Everyone starts in Division 4. Finish in the top three of your league to go up.",
   },
   playersForm: { title: "Players’ form", more: "All statistics" },
-  footer: { built: "Built on Stellar", call: "Kick off with us!", lead: "Pick five, name a captain and climb from Division 4." },
+  footer: { built: "Built on Stellar", call: "Kick off with us!" },
   signIn: {
     title: "Sign in with a passkey", lead: "There’s no password or email. You sign in with your phone’s fingerprint or face.",
     create: "Create a passkey", elsewhere: "My passkey is on another device", connect: (wallet: string) => `Connect ${wallet}`,

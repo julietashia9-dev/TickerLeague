@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { liveScore } from "@/lib/live";
 import { lookForPasskey } from "@/lib/passkey";
 import { DivisionBar } from "./division-bar";
 import { Footer } from "./footer";
+import { Glitch } from "./glitch";
 import { Icon } from "./icons";
 import { Logotype } from "./logotype";
 import { Pitch, Points } from "./pitch";
@@ -54,12 +56,14 @@ export function Welcome() {
         <SlideButton busy={busy} onClick={play}>{w.play}</SlideButton>
       </header>
 
-      <section className="grid items-center gap-8 rounded-[36px] bg-sheet p-2.5 shadow-lift lg:grid-cols-[1fr_1.05fr] lg:gap-4">
-        <div className="min-w-0 px-2 pb-3 pt-12 sm:px-8 sm:pt-14 lg:py-12 lg:pl-12">
-          <h1 className="text-[clamp(1.875rem,9vw,3.500rem)] font-semibold leading-[1.04]">
+      <section className="grid gap-6 rounded-[36px] bg-sheet p-2.5 shadow-lift lg:grid-cols-[1fr_1.05fr] lg:gap-4">
+        <div className="relative isolate flex min-w-0 flex-col justify-end px-2 pb-3 pt-[clamp(9.500rem,43vw,17rem)] sm:px-8 lg:pb-10 lg:pl-12 lg:pr-0 lg:pt-[15rem]">
+          <Image src="/art/hero-pitch.webp" alt="" width={1200} height={675} priority sizes="(min-width: 1024px) 36rem, 100vw" className="absolute inset-x-0 top-0 -z-10 h-[clamp(12.500rem,56vw,22rem)] w-full rounded-t-[28px] object-cover object-[55%_60%] [mask-image:linear-gradient(#000_48%,transparent_94%)] lg:h-[22rem]" />
+          <h1 className="text-[clamp(1.625rem,7.700vw,3.500rem)] font-semibold leading-[1.05] lg:text-[clamp(1.875rem,3.200vw,2.875rem)]">
             {w.title.map((line, i) => (
               <span key={line} className={`rise block ${i === 1 ? "text-soft" : ""}`} style={{ animationDelay: `${i * 90}ms` }}>
                 {i === w.title.length - 1 ? <span className="mark">{line}</span> : line}
+                {i === 0 && <> <Glitch words={w.five} /></>}
               </span>
             ))}
           </h1>
@@ -74,7 +78,7 @@ export function Welcome() {
             </Link>
           </div>
         </div>
-        <div className="overflow-hidden rounded-[28px]">
+        <div className="overflow-hidden rounded-[28px] bg-ink">
           <Pitch
             squad={SHOWN}
             size={66}

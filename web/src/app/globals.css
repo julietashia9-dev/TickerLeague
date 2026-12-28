@@ -224,3 +224,27 @@
 
 /* A returning player is asked for their passkey, so the front page never flashes up first. */
 [data-back] .landing { visibility: hidden; }
+
+/* A word breaking up as it changes: two coloured copies jump sideways in slices, then settle. */
+.glitch { position: relative; display: inline-block; white-space: nowrap; animation: glitch-shift 0.5s steps(1) both; }
+.glitch::before,
+.glitch::after { content: attr(data-word); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.glitch::before { color: #2fbf5b; animation: glitch-slice 0.5s steps(1) both; }
+.glitch::after { color: #f0643c; animation: glitch-slice 0.5s steps(1) reverse both; }
+@keyframes glitch-shift {
+  0% { transform: translateX(-0.06em) skewX(-12deg); clip-path: inset(0 0 58% 0); }
+  20% { transform: translateX(0.07em); clip-path: inset(34% 0 0 0); }
+  40% { transform: translateX(-0.03em) skewX(6deg); clip-path: inset(0 0 22% 0); }
+  60% { transform: translateX(0.02em); clip-path: none; }
+  80%, 100% { transform: none; clip-path: none; }
+}
+@keyframes glitch-slice {
+  0% { opacity: 1; transform: translateX(-0.12em); clip-path: inset(12% 0 64% 0); }
+  25% { opacity: 1; transform: translateX(0.1em); clip-path: inset(56% 0 18% 0); }
+  50% { opacity: 1; transform: translateX(-0.07em); clip-path: inset(30% 0 46% 0); }
+  75% { opacity: 1; transform: translateX(0.05em); clip-path: inset(74% 0 6% 0); }
+  100% { opacity: 0; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch, .glitch::before, .glitch::after { animation: none; }
+}
