@@ -23,9 +23,16 @@ const HOUR_OF_LEDGERS = 720;
 
 let kit: Promise<SmartAccountKit> | null = null;
 function passkeys(): Promise<SmartAccountKit> {
-  kit ??= import("smart-account-kit").then(
-    ({ SmartAccountKit, IndexedDBStorage }) =>
+  kit ??= Promise.all([import("smart-account-kit"), import("@simplewebauthn/browser")]).then(
+    ([{ SmartAccountKit, IndexedDBStorage }, { startRegistration, startAuthentication }]) =>
       new SmartAccountKit({
+        // The kit labels each passkey with the app name and the time it was made, and the browser repeats
+        // that label on every sign-in. Leave it blank instead.
+        webAuthn: {
+          startRegistration: ({ optionsJSON, ...rest }) =>
+            startRegistration({ ...rest, optionsJSON: { ...optionsJSON, user: { ...optionsJSON.user, name: "", displayName: "" } } }),
+          startAuthentication,
+        },
         rpcUrl: league.rpc[0],
         networkPassphrase: league.passphrase,
         accountWasmHash: site.accountHash,
