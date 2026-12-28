@@ -148,12 +148,13 @@ export function Choice<T extends string | number>({ value, options, onChange, la
   );
 }
 
+/** A button's words. They stay put while it works, so nothing jumps. */
 export const Working = ({ on, children, text }: { on: boolean; children: React.ReactNode; text?: string }) =>
   on ? (
-    <>
-      <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-      {text ?? <span className="sr-only">{copy.states.working}</span>}
-    </>
+    <span data-working className="contents">
+      {text ?? children}
+      <span className="sr-only">{copy.states.working}</span>
+    </span>
   ) : (
     children
   );
