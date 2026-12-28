@@ -169,14 +169,14 @@ export function Me() {
         {sheet === "put" && (
           <form className="grid gap-5" onSubmit={async (e) => { e.preventDefault(); await shut(await act("put", p.vault!, "assign", [v.u32(0), v.i128(toUnits(n))])); }}>
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
-            <button className="btn btn-main min-h-14" disabled={n < 10 || !!busy}><Working on={busy === "put"}>{c.put}</Working></button>
+            <button className="btn btn-main min-h-14" disabled={n < 10 || n > (vault.data?.cash ?? 0) + 1e-9 || !!busy}><Working on={busy === "put"}>{c.put}</Working></button>
           </form>
         )}
         {sheet === "withdraw" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
             <label className="block"><span className="mb-2 block font-semibold">{c.to}</span><input className="field text-sm" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" /></label>
-            <SlideToConfirm disabled={!goodTo || !(n > 0) || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
+            <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
             {own && own.value > 0 && <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>}
           </form>
         )}
