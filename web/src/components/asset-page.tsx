@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import mainnet from "@/config/mainnet.json";
 import { copy } from "@/copy";
-import { ASSETS } from "@/game/assets";
+import { ASSETS, positionOf } from "@/game/assets";
 import { useApp } from "@/lib/app";
 import { poolSize } from "@/lib/chain";
 import { useService } from "@/lib/service";
@@ -83,7 +83,7 @@ export function AssetPage({ code }: { code: string }) {
   const move = live && open ? live / open - 1 : 0;
   const issuer = mainnet.assets[a.id].issuer;
   const facts: [string, React.ReactNode][] = [
-    [c.position, a.position],
+    [c.position, positionOf(a.id)],
     [c.what, a.what],
     [c.issuer, a.issuer],
     [c.freeze, a.freeze],

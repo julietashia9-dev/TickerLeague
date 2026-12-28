@@ -165,7 +165,7 @@ pub struct PotView {
     pub approved: bool,
     /// True when the pot has to be sold: leaving, or down to its floor.
     pub exit: bool,
-    /// True where USDY isn't offered: its share goes into USTRY.
+    /// True where USDY isn't offered: its share goes into TESOURO.
     pub no_usdy: bool,
 }
 

@@ -23,6 +23,7 @@ export const RULES: Record<number, string> = {
   6: "the captain and vice-captain have to be two different starters",
   7: "that chip isn’t open in this division yet",
   8: "you’ve played that chip this season",
+  9: "at least one defender has to start",
 };
 
 export const chipOpen = (chip: number, division: number) =>
@@ -35,6 +36,7 @@ export function check(s: Squad): number {
   if (all.some((a) => a < 0 || a > 7)) return 2;
   if (new Set(all).size !== 7) return 3;
   if (s.starters.filter(isKeeper).length !== 1) return 4;
+  if (!s.starters.some(isDefender)) return 9;
   if (s.shares.some((x) => x < 1 || x > 4) || s.shares.reduce((a, b) => a + b) !== 10) return 5;
   if (s.captain === s.vice || !s.starters.includes(s.captain) || !s.starters.includes(s.vice)) return 6;
   return 0;
@@ -119,14 +121,16 @@ export const signed = (n: number, digits = 1) => `${sign(n, digits)}${Math.abs(n
 export const STYLES: Record<"careful" | "balanced" | "attack", Squad> = {
   careful: { starters: [0, 2, 3, 4, 5], shares: [2, 2, 2, 2, 2], bench: [1, 6], captain: 5, vice: 3, chip: 0 },
   balanced: { starters: [0, 3, 4, 5, 7], shares: [2, 2, 1, 2, 3], bench: [2, 1], captain: 7, vice: 5, chip: 0 },
-  attack: { starters: [0, 4, 5, 6, 7], shares: [1, 1, 1, 3, 4], bench: [3, 1], captain: 7, vice: 6, chip: 0 },
+  attack: { starters: [0, 3, 5, 6, 7], shares: [1, 1, 1, 3, 4], bench: [4, 1], captain: 7, vice: 6, chip: 0 },
 };
 
 /** A random legal squad, like FPL's Auto Pick. `random` returns numbers from 0 up to 1. */
 export function autoPick(random = Math.random): Squad {
   const shuffle = <T>(xs: T[]) => xs.map((x) => [random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
   const keeper = random() < 0.5 ? 0 : 1;
-  const others = shuffle([2, 3, 4, 5, 6, 7]);
+  const [back, spare] = shuffle([2, 3]);
+  const field = shuffle([spare, 4, 5, 6, 7]);
+  const others = [...shuffle([back, ...field.slice(0, 3)]), ...field.slice(3)];
   const starters = [keeper, ...others.slice(0, 4)];
   const bench = shuffle([1 - keeper, ...others.slice(4)]).slice(0, 2);
   // Ten tenths spread over five starters, each 1 to 4.

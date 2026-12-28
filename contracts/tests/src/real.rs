@@ -30,7 +30,7 @@ const ASSETS: [Listed; 8] = [
     ("USDC", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", 7, "USDC", Err("USDC"), &[]),
     ("PYUSD", "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2", 7, "PYUSD", Ok("CDMH535JSD224YXPET3B4SJOLXTQQ24GRSCWACGYBKSH2DKFJYWI7SUW"), &[("CDMH535JSD224YXPET3B4SJOLXTQQ24GRSCWACGYBKSH2DKFJYWI7SUW", "766a7450f7311b888ad3ae2f3bbe455d5507c308a9ed6353cc1b9b80e9372924", ["CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"])]),
     ("USDY", "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP", 7, "USDY_FUNDAMENTAL/USD", Ok("CAFHLHGZXOVNCGFJ7DOXL7JDNMBCEZKDI3LS5NRQH3GXC7CSIMQZHUSM"), &[("CAFHLHGZXOVNCGFJ7DOXL7JDNMBCEZKDI3LS5NRQH3GXC7CSIMQZHUSM", "b2e02fcfca6c96f8ad5cbd84e7784a777b36d9c96a2459402c4f458462aab7f0", ["CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"])]),
-    ("USTRY", "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR", 7, "USTRY", Ok("CCX2TYR4AQTPPMTZOIMP3YIBHAYLLSTXVP47PAGTL753PCQFSKV32MIA"), &[("CCX2TYR4AQTPPMTZOIMP3YIBHAYLLSTXVP47PAGTL753PCQFSKV32MIA", "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e", ["CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"])]),
+    ("TESOURO", "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS", 7, "TESOURO", Ok("CDPF7GMA3OLVUBLEVKNKXKEFSS3EQAXN75RHT7DR4SYIHFS5LH5JOTD7"), &[("CDPF7GMA3OLVUBLEVKNKXKEFSS3EQAXN75RHT7DR4SYIHFS5LH5JOTD7", "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e", ["CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS"])]),
     ("EURC", "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV", 7, "EUROC", Err("EURC"), &[("CB37QM6EHVBDDNK7MAVQESV7WPLKV6G36TR7MHAOYWPZXLPQUWSDOK4E", "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e", ["CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"])]),
     ("CETES", "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV", 7, "CETES", Ok("CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD"), &[("CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD", "b2e02fcfca6c96f8ad5cbd84e7784a777b36d9c96a2459402c4f458462aab7f0", ["CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"])]),
     ("XLM", "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA", 7, "XLM", Err("XLM"), &[("CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE", "b2e02fcfca6c96f8ad5cbd84e7784a777b36d9c96a2459402c4f458462aab7f0", ["CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA", "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"])]),
@@ -117,7 +117,7 @@ fn real(week: u64) -> Real {
     let mut sources = Vec::new(&e);
     let mut routes = Vec::new(&e);
     for (i, (code, token, decimals, feed, check, route)) in ASSETS.into_iter().enumerate() {
-        let token = at(&e, token);
+        let (name, token) = (token, at(&e, token));
         first.push_back(registry::Change::Asset(
             i as u32,
             Asset {
@@ -128,7 +128,11 @@ fn real(week: u64) -> Real {
             },
         ));
         let check = match check {
-            Ok(pool) => prices::Check::Pool(at(&e, pool), 0, 1),
+            Ok(pool) => {
+                // Which side of its pool the asset is on, and the dollar on the other.
+                let mine = u32::from(route[0].2[1] == name);
+                prices::Check::Pool(at(&e, pool), mine, 1 - mine)
+            }
             Err(symbol) => prices::Check::Reflector(at(&e, REFLECTOR), Symbol::new(&e, symbol)),
         };
         sources.push_back(prices::Source {
@@ -428,10 +432,25 @@ fn a_promoted_manager_plays_a_real_season() {
     assert_eq!((row.player, row.weeks), (m.clone(), 4));
 
     // The cut is 10% of whatever the follower made, and nothing if they made nothing.
-    let (cash, before) = (mv.cash(), fv.pot(&pot).unwrap());
+    // It comes from the pot's dollars first, then as a slice of everything else it holds.
+    let set = prices.guard_prices().prices;
+    let everything = || -> i128 {
+        (0..8u32)
+            .map(|i| {
+                let a = &ASSETS[i as usize];
+                let held = TokenClient::new(e, &at(e, a.1)).balance(&mv.address);
+                value_of(held, set.get_unchecked(i), a.2)
+            })
+            .sum()
+    };
+    let (had, before) = (everything(), fv.pot(&pot).unwrap());
     let profit = (fv.value(&pot) - before.put_in).max(0);
     fv.settle_fee(&pot);
-    assert!((mv.cash() - cash - profit / 10).abs() <= D / 100);
+    let cut = everything() - had;
+    assert!(
+        (cut - profit / 10).abs() <= D / 100,
+        "{cut} of a profit of {profit}"
+    );
 
     fv.leave(&pot);
     mv.leave(&0);

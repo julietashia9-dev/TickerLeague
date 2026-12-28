@@ -19,7 +19,7 @@ Only the owner can deposit from their wallet, assign, follow, leave, withdraw or
 - `set_floor(pot: u32, floor: i128)`
 - `approve_gameweek(pot: u32, gameweek: u32)`
 - `set_no_usdy(on: bool)`  
-  Where USDY isn't offered, its share goes into USTRY.
+  Where USDY isn't offered, its share goes into TESOURO.
 - `withdraw(to: Address, amount: i128)`
 - `withdraw_assets(pot: u32, to: Address)`  
   Takes a pot's assets as they are, without selling them.

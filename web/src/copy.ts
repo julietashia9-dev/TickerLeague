@@ -84,7 +84,7 @@ export const copy = {
     title: "Play with real money", country: "Where do you live?", choose: "Choose your country", age: "I’m 18 or over.", risk: "I understand I can lose money.",
     limits: "First-season limits", l1: "$500 in one account", l2: "$10 is the smallest amount", l3: "You can sell and withdraw at any time", open: "Open my real account",
     closed: "Real money isn’t open where you are. Divisions 4, 3 and 2 are.", mismatch: "Your connection and your country don’t match, so real money stays closed.",
-    noUsdy: "USDY isn’t offered where you live. Its share goes into USTRY.", soon: "The real-money divisions open after the first season. Your place is kept.",
+    noUsdy: "USDY isn’t offered where you live. Its share goes into TESOURO.", soon: "The real-money divisions open after the first season. Your place is kept.",
   },
   addMoney: {
     title: "Add money", cash: "Cash in your vault", test: "Get $1,000 to play with", testLead: "Once a day, free. It goes straight into your vault.",
@@ -119,7 +119,7 @@ export const copy = {
   asset: { weeks: "Gameweek by gameweek", weekMove: "Price move", watch: "Watch", watching: "Watching", position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
   replay: {
     title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in", lead: "Five real seasons on real past prices. Start in Division 4 and see how far your squad climbs.",
-    assumed: "XLM, Bitcoin, the euro and the peso use weekly closing prices from Binance. US Treasuries are assumed to return 3.7% a year and Mexican bills 7%.",
+    assumed: "XLM, Bitcoin, the euro, the peso and the real use weekly closing prices from Binance. US Treasuries are assumed to return 3.7% a year, Mexican bills 7% and Brazilian bonds 13%.",
     next: "Play next gameweek", all: "Play out the season", season: "Next season", again: "Start again", mine: "Replay with my squad", watch: "Watch a house squad climb", done: "You’ve won the replay’s top division.",
     top: "That’s all five divisions, on real past prices.", you: "You", short: ["Prem", "Champ", "Div 2", "Div 3", "Div 4"],
     cant: "A replay can’t change your real division or your record.",
@@ -183,7 +183,7 @@ export const copy = {
   rules: {
     title: "Rules",
     parts: [
-      ["squad", "Your squad", ["Five starters and two on the bench, picked from eight real assets.", "Exactly one keeper starts: a dollar. The other four can be any mix of defenders, midfielders and forwards.", "Put 10%, 20%, 30% or 40% of your money on each starter. It has to add up to 100%.", "Name a captain, whose points count twice, and a vice-captain who steps in if the captain can’t play."]],
+      ["squad", "Your squad", ["Five starters and two on the bench, picked from eight real assets.", "Exactly one keeper starts: a dollar. At least one defender starts too: a government bond. The other three are up to you.", "EURC is the false 9: it looks like a dollar, but the euro moves.", "Put 10%, 20%, 30% or 40% of your money on each starter. It has to add up to 100%.", "Name a captain, whose points count twice, and a vice-captain who steps in if the captain can’t play."]],
       ["scoring", "Points", ["With 20% of your money on it, a starter gains 1 point for every 1% its price rises and loses 1 for every 1% it falls. At 10% that’s half, at 30% one and a half times, at 40% double.", "Your captain’s points are doubled.", "Clean sheet: your keeper ends within half a cent of $1. That’s 4 points.", "Solid defence: you start a defender and none of them falls. That’s 4 points.", "Red card: your squad’s money drops more than 5% in a gameweek. That’s minus 10.", "Example: XLM rises 3% with 30% of your money on it. That’s 3 × 1.5 = 4.5 points, or 9 if it’s your captain."]],
       ["transfers", "Transfers", ["A new asset in your starting five is one transfer. Changing shares, captain or bench is free.", "You get one free transfer each gameweek, and unused ones carry over to the end of the season.", "Each extra transfer costs 4 points. Your first squad of a season is free."]],
       ["chips", "Chips", ["Bench Boost: your two bench assets score too, each as if it held 20%.", "Free Hit: change everything for one gameweek, then get your old five back.", "Triple Captain, from Division 3: your captain counts three times.", "Wildcard, from Division 3: every transfer is free and the new five stays.", "Each can be played once a season, one per gameweek."]],

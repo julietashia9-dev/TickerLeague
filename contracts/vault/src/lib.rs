@@ -429,7 +429,7 @@ impl VaultContract {
         save(&e, pot, &p);
         Approved { pot, gameweek }.publish(&e);
     }
-    /// Where USDY isn't offered, its share goes into USTRY.
+    /// Where USDY isn't offered, its share goes into TESOURO.
     pub fn set_no_usdy(e: Env, on: bool) {
         owner(&e);
         e.storage().instance().set(&Key::NoUsdy, &on);

@@ -103,7 +103,7 @@ impl World<'_> {
         let mut first = Vec::new(&e);
         let mut tokens = std::vec::Vec::new();
         for (i, code) in [
-            "USDC", "PYUSD", "USDY", "USTRY", "EURC", "CETES", "XLM", "SolvBTC",
+            "USDC", "PYUSD", "USDY", "TESOURO", "EURC", "CETES", "XLM", "SolvBTC",
         ]
         .iter()
         .enumerate()

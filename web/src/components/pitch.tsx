@@ -1,6 +1,6 @@
 "use client";
 import { copy } from "@/copy";
-import { ASSETS, POSITIONS, SHORT, type Position } from "@/game/assets";
+import { ASSETS, positionOf, POSITIONS, tagOf, type Position } from "@/game/assets";
 import { signed, type Squad } from "@/game/squad";
 import { Shirt } from "./shirt";
 
@@ -103,7 +103,7 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, clas
                     </span>
                   )}
                 </span>
-                <abbr title={ASSETS[a].position} className="z-10 -mb-2.5 mt-0.5 rounded bg-chalk px-1.5 py-0.5 text-[0.625rem] font-extrabold leading-none tracking-[0.06em] text-ink no-underline">{SHORT[ASSETS[a].position]}</abbr>
+                <abbr title={positionOf(a)} className="z-10 -mb-2.5 mt-0.5 rounded bg-chalk px-1.5 py-0.5 text-[0.625rem] font-extrabold leading-none tracking-[0.06em] text-ink no-underline">{tagOf(a)}</abbr>
                 <span className="mt-1 block min-w-[5.250rem] rounded-lg bg-ink/75 px-2 pb-1 pt-2 text-center text-chalk backdrop-blur-[2px]">
                   <span className="num block text-[0.9375rem] font-bold leading-tight">{ASSETS[a].code}</span>
                   {under && <span className="block text-xs font-medium leading-tight text-chalk/85">{under(a, i)}</span>}

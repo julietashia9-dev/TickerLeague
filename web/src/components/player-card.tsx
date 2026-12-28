@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { copy } from "@/copy";
-import { ASSETS } from "@/game/assets";
+import { ASSETS, positionOf } from "@/game/assets";
 import { useApp } from "@/lib/app";
 import { percent, price } from "@/lib/words";
 import { Icon } from "./icons";
@@ -35,7 +35,7 @@ export function PlayerCard({ id, value, tone, wide = false }: { id: number; valu
       </span>
       <span className={`block min-w-0 ${wide ? "pl-4 pr-1 sm:pl-6" : "px-1 pb-0.5 pt-2.5"}`}>
         <span className={`block font-head leading-none ${wide ? "text-2xl sm:text-4xl" : "text-lg sm:text-2xl"}`}>{a.code}</span>
-        <span className="mt-0.5 block truncate text-[0.6875rem] font-semibold uppercase leading-tight text-[#4a6358] sm:text-xs">{wide ? a.position : live ? price(live) : "…"}</span>
+        <span className="mt-0.5 block truncate text-[0.6875rem] font-semibold uppercase leading-tight text-[#4a6358] sm:text-xs">{wide ? positionOf(id) : live ? price(live) : "…"}</span>
         <span className="mt-1.5 flex items-end justify-between gap-1">
           <span className={`font-head leading-none ${wide ? "text-[2.25rem] sm:text-6xl" : "text-[1.75rem] sm:text-[2.5rem]"} ${up(tone ?? (value ? 0 : move))}`}>{value ?? (live ? percent(move, Math.abs(move) < 0.0995 ? 1 : 0) : "…")}</span>
           {!wide && (

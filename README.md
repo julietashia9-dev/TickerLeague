@@ -1,6 +1,6 @@
 # TickerLeague
 
-TickerLeague is a fantasy league where the players are real assets on Stellar: digital dollars in goal, Treasuries in defence, the euro and Mexican bills in midfield, XLM and Bitcoin up front. You pick five, name a captain, seal your squad before Sunday's deadline, and score when prices move. The best managers climb five divisions, and the top two are built for real money: your squad is a basket you own, in a vault only you can open.
+TickerLeague is a fantasy league where the players are real assets on Stellar: digital dollars in goal, government bonds in defence, the euro and Mexican bills in midfield, XLM and Bitcoin up front. You pick five, name a captain, seal your squad before Sunday's deadline, and score when prices move. The best managers climb five divisions, and the top two are built for real money: your squad is a basket you own, in a vault only you can open.
 
 ![Match day: live points for a squad on the pitch, beside the league table](docs/screenshot.webp)
 
@@ -95,7 +95,7 @@ They're in `contracts/tests/src`. The contracts haven't had an outside audit.
 - **Tokens and market.** Divisions 4 to 2 trade test copies of the eight assets, in our own market contract, with pool sizes measured on the main network in December 2026.
 - **Prices.** Our service copies them from the main network every five minutes and at each deadline. The copy names the ledger it came from.
 - **House squads.** They fill empty seats and are always tagged.
-- **The replay.** Prices are weekly closes from public market data. USTRY, USDY and CETES returns are worked out from assumed yields.
+- **The replay.** Prices are weekly closes from public market data. USDY, CETES and TESOURO returns are worked out from assumed yields.
 - **Passes.** The two networks can't read each other, so our pass service signs each move between them. You have to trust it for that. Every pass is listed on the Proof page with the result behind it.
 - **Sealed squads.** A sealed copy that turns out to be unreadable counts as no change, so last gameweek's squad plays.
 

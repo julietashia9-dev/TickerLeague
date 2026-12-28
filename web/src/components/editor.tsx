@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { copy, ERRORS } from "@/copy";
-import { ASSETS, isKeeper, POSITIONS } from "@/game/assets";
+import { ASSETS, isDefender, isKeeper, positionOf, POSITIONS } from "@/game/assets";
 import { CHIPS, chipOpen, signed, type Squad } from "@/game/squad";
 import { percent, tone } from "@/lib/words";
 import { Icon } from "./icons";
@@ -27,14 +27,15 @@ function put(d: Squad, incoming: number, out: number): Squad {
 
 const roleOf = (d: Squad, a: number) => (d.starters.includes(a) ? "on" : d.bench.includes(a) ? "bench" : "out");
 
-/** What an asset can swap with. Swapping has to leave exactly one keeper on the pitch, so a starter only swaps with its own kind. */
+/** What an asset can swap with. A swap has to leave exactly one keeper and at least one defender on the pitch. */
 function targets(d: Squad, open: number): number[] {
   const kind = (a: number) => a !== open && isKeeper(a) === isKeeper(open);
   const spare = ASSETS.map((a) => a.id).filter((a) => !d.starters.includes(a) && !d.bench.includes(a));
   const role = roleOf(d, open);
-  return role === "on" ? [...d.bench, ...spare].filter(kind)
+  const found = role === "on" ? [...d.bench, ...spare].filter(kind)
     : role === "bench" ? [...d.starters.filter(kind), ...spare]
     : [...d.starters.filter(kind), ...d.bench];
+  return found.filter((a) => exchange(d, open, a).starters.some(isDefender));
 }
 
 /** Swaps two assets, whichever of them is on the pitch. */
@@ -110,7 +111,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
   const total = draft.shares.reduce((a, b) => a + b, 0);
   const role = open === null ? null : roleOf(draft, open);
   const options = open === null ? [] : targets(draft, open);
-  const where = (a: number) => (draft.bench.includes(a) ? c.bench : draft.starters.includes(a) ? `${draft.shares[draft.starters.indexOf(a)] * 10}%, ${ASSETS[a].position}` : ASSETS[a].position);
+  const where = (a: number) => (draft.bench.includes(a) ? c.bench : draft.starters.includes(a) ? `${draft.shares[draft.starters.indexOf(a)] * 10}%, ${positionOf(a)}` : positionOf(a));
   const now = open === null ? null : facts?.(open);
   const lead = (as: "captain" | "vice") => {
     const other = as === "captain" ? "vice" : "captain";
@@ -151,7 +152,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
                     {draft.captain === a && <span className="rounded bg-ink px-1.5 text-xs text-chalk">C</span>}
                     {draft.vice === a && <span className="rounded border border-current px-1.5 text-xs">V</span>}
                   </span>
-                  <span className="text-xs text-quiet">{i < 5 ? ASSETS[a].position : `${c.bench} ${i - 4}`}</span>
+                  <span className="text-xs text-quiet">{i < 5 ? positionOf(a) : `${c.bench} ${i - 4}`}</span>
                 </span>
                 <span className="num text-lg font-bold">{show(a)}</span>
               </button>
@@ -221,7 +222,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
                 <Logo id={a.id} size={34} />
                 <span className="min-w-0">
                   <span className="num block text-[1.0625rem] font-bold leading-tight">{a.code}</span>
-                  <span className="block text-xs text-quiet">{a.position}</span>
+                  <span className="block text-xs text-quiet">{positionOf(a.id)}</span>
                 </span>
               </button>
             </li>
@@ -236,7 +237,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
               <Ground faint />
               <Logo id={open} size={52} />
               <p>
-                <span className="num block text-xl font-bold">{ASSETS[open].position}</span>
+                <span className="num block text-xl font-bold">{positionOf(open)}</span>
                 <span className="text-sm text-chalk/85">{ASSETS[open].what}</span>
               </p>
             </div>

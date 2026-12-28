@@ -51,6 +51,7 @@ pub enum Rule {
     Captain = 6,
     ChipClosed = 7,
     ChipUsed = 8,
+    NoDefender = 9,
 }
 
 pub fn is_keeper(asset: u32) -> bool {
@@ -81,6 +82,10 @@ impl Squad {
         }
         if self.starters.iter().filter(|a| is_keeper(*a)).count() != 1 {
             return Err(Rule::OneKeeper);
+        }
+        // With one keeper and only two defenders to pick, at least two others always start.
+        if !self.starters.iter().any(is_defender) {
+            return Err(Rule::NoDefender);
         }
         if self.shares.iter().any(|s| s == 0 || s > MAX_SHARE)
             || self.shares.iter().sum::<u32>() != SHARES

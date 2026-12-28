@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { copy } from "@/copy";
-import { ASSETS } from "@/game/assets";
+import { ASSETS, positionOf } from "@/game/assets";
 import { CHIPS, signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { liveScore, liveTable } from "@/lib/live";
@@ -100,7 +100,7 @@ export function Matchday() {
             )}
           </dl>
         </div>
-        <Pitch squad={squad} className="min-h-[25rem]" size={76} under={(a, i) => (now ? <Points n={now.each[i]} /> : ASSETS[a].position)} />
+        <Pitch squad={squad} className="min-h-[25rem]" size={76} under={(a, i) => (now ? <Points n={now.each[i]} /> : positionOf(a))} />
         <div className="flex items-center gap-2 bg-[#0f2a1b] px-5 py-3.5 text-chalk">
           <span className="mr-1 text-xs text-chalk/75">{copy.squad.bench}</span>
           {squad.bench.map((a, i) => (

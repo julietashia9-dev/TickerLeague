@@ -14,7 +14,7 @@ fn squad(e: &Env, five: [(u32, u32); 5], bench: [u32; 2], captain: u32, vice: u3
     }
 }
 
-// Assets: 0 USDC, 1 PYUSD, 2 USDY, 3 USTRY, 4 EURC, 5 CETES, 6 XLM, 7 SolvBTC.
+// Assets: 0 USDC, 1 PYUSD, 2 USDY, 3 TESOURO, 4 EURC, 5 CETES, 6 XLM, 7 SolvBTC.
 fn careful(e: &Env) -> Squad {
     squad(e, [(0, 2), (2, 2), (3, 2), (4, 2), (5, 2)], [6, 7], 5, 4)
 }
@@ -22,7 +22,7 @@ fn balanced(e: &Env) -> Squad {
     squad(e, [(0, 2), (3, 2), (4, 1), (5, 2), (7, 3)], [2, 6], 7, 3)
 }
 fn attack(e: &Env) -> Squad {
-    squad(e, [(0, 1), (4, 1), (5, 1), (6, 3), (7, 4)], [2, 3], 7, 6)
+    squad(e, [(0, 1), (3, 1), (5, 1), (6, 3), (7, 4)], [2, 4], 7, 6)
 }
 
 /// Prices after a move given in millionths, from an opening price of $1.
@@ -30,10 +30,10 @@ fn after(moves: [i128; 8]) -> [i128; 8] {
     moves.map(|m| PRICE_ONE + PRICE_ONE * m / 1_000_000)
 }
 const OPEN: [i128; 8] = [PRICE_ONE; 8];
-/// Week starting 2025-09-29: data/history.json, with yearly returns of 3.7% and 7% assumed for the bills.
-const WEEK_1: [i128; 8] = [0, 0, 712, 712, 5387, -1362, 77802, 100909];
-/// Week starting 2025-10-06: data/history.json, with yearly returns of 3.7% and 7% assumed for the bills.
-const WEEK_2: [i128; 8] = [0, 0, 712, 712, -15734, -7777, -138062, -69026];
+/// Week starting 2025-09-29: data/history.json, with yearly returns of 3.7%, 13% and 7% assumed for the bonds.
+const WEEK_1: [i128; 8] = [0, 0, 712, 5048, 5387, -1362, 77802, 100909];
+/// Week starting 2025-10-06: data/history.json, with yearly returns of 3.7%, 13% and 7% assumed for the bonds.
+const WEEK_2: [i128; 8] = [0, 0, 712, -39132, -15734, -7777, -138062, -69026];
 
 fn play(s: &Squad, moves: [i128; 8]) -> Score {
     score(&s.line_up(ALL), s.chip, &OPEN, &after(moves), 0)
@@ -45,9 +45,9 @@ fn worked_example_comes_out_exactly() {
     // Points in tenths, return in hundredths of a percent.
     let bps = |s: Score| (s.ret + s.ret.signum() * 50_000_000) / 100_000_000;
     for (s, one, two) in [
-        (careful(&e), (84, 11), (50, -44)),
-        (balanced(&e), (385, 307), (-142, -237)),
-        (attack(&e), (562, 641), (-555, -714)),
+        (careful(&e), (88, 20), (-30, -124)),
+        (balanced(&e), (389, 315), (-222, -317)),
+        (attack(&e), (602, 641), (-567, -737)),
     ] {
         assert_eq!(s.check(), Ok(()));
         let (a, b) = (play(&s, WEEK_1), play(&s, WEEK_2));
@@ -73,6 +73,17 @@ fn every_rule_refuses_what_it_should() {
     assert_eq!(
         with(&|s| s.starters = vec![&e, 0, 1, 4, 5, 7]),
         Err(Rule::OneKeeper)
+    );
+    assert_eq!(
+        with(&|s| s.starters = vec![&e, 0, 6, 4, 5, 7]),
+        Err(Rule::Repeated)
+    );
+    assert_eq!(
+        with(&|s| {
+            s.starters = vec![&e, 0, 6, 4, 5, 7];
+            s.bench = vec![&e, 2, 3];
+        }),
+        Err(Rule::NoDefender)
     );
     assert_eq!(
         with(&|s| s.starters = vec![&e, 6, 3, 4, 5, 7]),
@@ -115,8 +126,8 @@ fn chips_change_points_only() {
     assert_eq!(triple.points - plain.points, 151);
     s.chip = Chip::BenchBoost;
     let boost = play(&s, WEEK_1);
-    // USDY +0.07% and XLM +7.78%, each as if it held 20%: 38.477 + 7.851 = 46.3.
-    assert_eq!(boost.points, 463);
+    // USDY +0.07% and XLM +7.78%, each as if it held 20%: 38.911 + 7.851 = 46.8.
+    assert_eq!(boost.points, 468);
     assert_eq!((plain.ret, plain.ret), (triple.ret, boost.ret));
 }
 
@@ -154,7 +165,9 @@ fn bonuses_and_costs() {
     assert!(play(&careful(&e), [5_000, 0, 0, 0, 0, 0, 0, 0]).clean_sheet);
     assert!(!play(&careful(&e), [-5_001, 0, 0, 0, 0, 0, 0, 0]).clean_sheet);
     assert!(!play(&careful(&e), [0, 0, -1, 0, 0, 0, 0, 0]).solid_defence);
-    assert!(!play(&attack(&e), [0; 8]).solid_defence);
+    // Both defenders frozen: whoever comes on instead can't earn it.
+    let line = attack(&e).line_up(ALL & !(1 << 3) & !(1 << 2));
+    assert!(!score(&line, Chip::None, &OPEN, &OPEN, 0).solid_defence);
     assert_eq!(
         score(&careful(&e).line_up(ALL), Chip::None, &OPEN, &OPEN, 2).points,
         0

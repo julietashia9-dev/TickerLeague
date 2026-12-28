@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { copy } from "@/copy";
-import { ASSETS, POSITIONS, type Position } from "@/game/assets";
+import { ASSETS, positionOf, POSITIONS, type Position } from "@/game/assets";
 import { signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { lineFor, news, useStats } from "@/lib/stats";
@@ -111,7 +111,7 @@ export function StatsTable() {
                             {r.a.code}
                             {r.flag && <span aria-label={c.flag} className={`size-2 rounded-full ${r.flag === "out" ? "bg-flare" : "bg-gold"}`} />}
                           </span>
-                          <span className="block text-xs text-quiet">{r.a.position}</span>
+                          <span className="block text-xs text-quiet">{positionOf(r.a.id)}</span>
                         </span>
                       </Link>
                     </span>
