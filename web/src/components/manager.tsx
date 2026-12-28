@@ -211,7 +211,7 @@ export function Followers() {
       live = false;
     };
   }, [id]);
-  if (session && me.data === undefined) return <Wait on={me} tall rows={3} />;
+  if (session && me.data === undefined) return <><Title back="/me">{c.title}</Title><Wait on={me} tall rows={3} /></>;
   if (!me.data) return <><Title back="/me">{c.title}</Title><Empty text={c.empty} go={copy.me.signIn} href="/signin" icon="following" /></>;
   const earned = me.data.earned.reduce((n, f) => n + units(f.amount), 0);
   return (

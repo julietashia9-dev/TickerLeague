@@ -152,7 +152,7 @@ export const Working = ({ on, children, text }: { on: boolean; children: React.R
   on ? (
     <>
       <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-      {text}
+      {text ?? <span className="sr-only">{copy.states.working}</span>}
     </>
   ) : (
     children
