@@ -29,5 +29,7 @@ export const ASSETS: Asset[] = [
 ];
 
 export const POSITIONS: Position[] = ["Forward", "Midfielder", "Defender", "Keeper"];
+/** How a position is written on the pitch. */
+export const SHORT: Record<Position, string> = { Forward: "FWD", Midfielder: "MID", Defender: "DEF", Keeper: "GK" };
 export const isKeeper = (id: number) => id < 2;
 export const isDefender = (id: number) => id === 2 || id === 3;
