@@ -3,7 +3,7 @@ import datetime as dt, json, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HOST = "https://data-api.binance.vision/api/v3/klines"
-PAIRS = {"XLM": "XLMUSDT", "SolvBTC": "BTCUSDT", "EURC": "EURUSDT", "MXN": "USDTMXN"}
+PAIRS = {"XLM": "XLMUSDT", "SolvBTC": "BTCUSDT", "EURC": "EURUSDT", "MXN": "USDTMXN", "BRL": "USDTBRL"}
 START = dt.datetime(2025, 9, 22, tzinfo=dt.timezone.utc)
 END = dt.datetime(2026, 5, 18, tzinfo=dt.timezone.utc)
 
@@ -20,7 +20,7 @@ weeks = sorted(set.intersection(*(set(c) for c in closes.values())))
 json.dump({
     "source": "Binance public market data, weekly closes, UTC",
     "fetched": dt.date.today().isoformat(),
-    "assumed_yearly_return": {"USDY": 0.037, "USTRY": 0.037, "CETES": 0.07},
+    "assumed_yearly_return": {"USDY": 0.037, "CETES": 0.07, "TESOURO": 0.13},
     "note": "week = Monday the week opened; close = price when that week ended",
     "weeks": weeks,
     "closes": {n: [c[w] for w in weeks] for n, c in closes.items()},
