@@ -99,7 +99,7 @@ const admin = key("admin");
 const keeper = key("keeper");
 const signer = key("pass signer");
 // Each market mints its own set of tokens, so each copy has its own issuer.
-const issuer = key(short ? "issuer short" : "issuer 2");
+const issuer = key(short ? "issuer short 2" : "issuer 3");
 const houses = Array.from({ length: MANAGERS }, (_, i) => key(`house ${i}`));
 const runners = Array.from({ length: 4 }, (_, i) => key(`${short ? "short " : ""}runner ${i}`));
 const channels = Array.from({ length: 4 }, (_, i) => key(`${short ? "short " : ""}channel ${i}`));
@@ -141,7 +141,7 @@ const pub = v.bytes(signer.rawPublicKey());
 const registry = await deploy(admin, "registry", [who, who, v.u64(0), clock, first]);
 const reg = v.addr(registry);
 // Dollar side of each asset's pool on the main network, December 2026.
-const depths = [0, 4_014_000, 1_022_000, 1_100_000, 263_000, 1_115_000, 1_632_000, 2_478_000];
+const depths = [0, 4_014_000, 1_022_000, 56_500, 263_000, 1_115_000, 1_632_000, 2_478_000];
 const rules = v.struct({
   top: v.u32(2), bottom: v.u32(4), leagues: v.vec([4, 8, 0].map(v.u32)), size: v.u32(20), up: v.u32(3),
   down: v.u32(6), min_weeks: v.u32(3), lowest: v.u32(10), offer_time: v.u64(short ? 60 : 3 * 86_400),

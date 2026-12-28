@@ -2,6 +2,11 @@
  * Saves the parts of the main network our real-money contracts touch: Aquarius's router and pools,
  * RedStone, Reflector and the eight tokens. The tests then trade against real pools for free.
  * Reads only. Run again for a newer copy: node scripts/copy-mainnet.ts
+ *
+ *   --add    keep the copy we have, and add only what it's missing
+ *
+ * Pools drift from their feeds now and then. Past the loss guard the contracts wait for them to come
+ * back, which a frozen copy never does, so a copy is only useful from a time when all of them agreed.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { Account, Operation, rpc, TransactionBuilder, type xdr } from "@stellar/stellar-sdk";
@@ -53,6 +58,17 @@ for (let i = 0; i < all.length; i += 100) {
   for (const e of got.entries) lines.push(`${e.liveUntilLedgerSeq ?? 0} ${e.val.toXdr("base64")}`);
 }
 const time = await chain.now();
-const out = `${ledger} ${time}\n${lines.join("\n")}\n`;
-writeFileSync(at("contracts/tests/data/mainnet.txt"), out);
+const file = at("contracts/tests/data/mainnet.txt");
+let [head, kept] = [`${ledger} ${time}`, [] as string[]];
+if (process.argv.includes("--add")) {
+  [head, ...kept] = readFileSync(file, "utf8").trim().split("\n");
+  const bytes = (l: string) => Buffer.from(l.split(" ")[1], "base64").toString("hex");
+  const have = kept.map(bytes);
+  // An entry's bytes are its key with an empty extension after the type, then its value.
+  const known = [...keys.values()].map((k) => k.toXdr("hex")).flatMap((k) => [k, `${k.slice(0, 8)}00000000${k.slice(8)}`]).filter((k) => have.some((h) => h.startsWith(k)));
+  const hashes = new Set(have);
+  lines.splice(0, lines.length, ...lines.filter((l) => !hashes.has(bytes(l)) && !known.some((k) => bytes(l).startsWith(k))));
+}
+const out = `${[head, ...kept, ...lines].join("\n")}\n`;
+writeFileSync(file, out);
 console.log(`${lines.length} of ${all.length} entries at ledger ${ledger}, ${(out.length / 1024).toFixed(0)} KB`);
