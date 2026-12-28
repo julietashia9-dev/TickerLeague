@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { copy } from "@/copy";
 import { ASSETS } from "@/game/assets";
 import { useApp } from "@/lib/app";
@@ -55,6 +56,24 @@ export function PlayersForm({ compact = false }: { compact?: boolean }) {
   const move = (id: number) => (s?.live && s.open ? s.live.prices[id] / (s.open.prices[id] || Infinity) : 0);
   const order = ASSETS.map((a) => a.id).sort((a, b) => move(b) - move(a));
   const c = copy.playersForm;
+  const row = useRef<HTMLUListElement>(null);
+  // The first time the cards come into view they lean over and back, to show there are more to slide to.
+  useEffect(() => {
+    const el = row.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      if (el.scrollWidth <= el.clientWidth + 8 || el.scrollLeft > 0) return;
+      const lean = [...el.children].map((card) => card.animate(
+        [{ transform: "none" }, { transform: "translateX(-5.5rem)", offset: 0.42, easing: "cubic-bezier(0.5, 0, 0.3, 1)" }, { transform: "translateX(-5.5rem)", offset: 0.55, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }, { transform: "none" }],
+        { duration: 1500, delay: 350, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+      ));
+      el.addEventListener("pointerdown", () => lean.forEach((a) => a.cancel()), { once: true });
+    }, { threshold: 0.6 });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   return (
     <section aria-label={c.title} className={`relative isolate flex overflow-hidden rounded-[28px] bg-[#0f1d17] text-chalk ${compact ? "" : "sm:rounded-[36px]"}`}>
       <svg className="absolute inset-0 -z-10 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none" stroke="#44cf6c" strokeOpacity=".22" aria-hidden>
@@ -68,9 +87,10 @@ export function PlayersForm({ compact = false }: { compact?: boolean }) {
         )}
         <h2 className={`rotate-180 whitespace-nowrap font-head leading-[0.95] tracking-normal [writing-mode:vertical-rl] text-[3.25rem] ${compact ? "" : "lg:text-[6.250rem]"}`}>{c.title}</h2>
       </div>
-      <ul className={`grid snap-x snap-mandatory scroll-pl-3 auto-cols-[8.750rem] grid-flow-col grid-rows-2 gap-x-3 gap-y-9 overflow-x-auto px-3 pb-5 pt-9 [scrollbar-width:none] sm:auto-cols-[12.500rem] ${compact ? "" : "sm:gap-x-4 sm:gap-y-12 sm:px-9 sm:pb-9 sm:pt-14 lg:flex-1 lg:grid-flow-row lg:grid-cols-4"}`}>
-        {order.map((id) => (
-          <li key={id} className="snap-start">
+      <ul ref={row} className={`grid snap-x snap-mandatory scroll-pl-3 auto-cols-[8.750rem] grid-flow-col grid-rows-2 gap-x-3 gap-y-9 overflow-x-auto px-3 pb-5 pt-9 [scrollbar-width:none] sm:auto-cols-[12.500rem] ${compact ? "" : "sm:gap-x-4 sm:gap-y-12 sm:px-9 sm:pb-9 sm:pt-14 lg:flex-1 lg:grid-flow-row lg:grid-cols-4"}`}>
+        {/* Keyed by place, not by asset: if the cards themselves moved, the row would scroll along with the first one. */}
+        {order.map((id, i) => (
+          <li key={i} className="snap-start">
             <Link href={`/asset/${ASSETS[id].code.toLowerCase()}`} className="block rounded-[14px]"><PlayerCard id={id} /></Link>
           </li>
         ))}
