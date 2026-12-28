@@ -1,7 +1,8 @@
 /**
  * Plays gameweek 0 on real prices for a league that went up after that gameweek, so its tables, results
  * and stats have a finished week before the chain scores one. Each manager's first squad plays it. Every
- * row is marked `simulated`, and the service deletes them all once the chain records gameweek `UNTIL`.
+ * row is marked `simulated`. The service adds the gameweeks in `SCORE` on the chain's own prices when their
+ * closing snapshot lands, and deletes it all once the chain scores a real league.
  *   node scripts/simulate-gameweek.ts            prints the table
  *   node scripts/simulate-gameweek.ts --write    writes it to the live database
  */
@@ -13,8 +14,8 @@ import { lineUp, score, type Squad } from "../../web/src/game/squad.ts";
 
 const DB = "league-2";
 const GAMEWEEK = 0;
-/** The chain's gameweek 2 snapshot (3 January) ends it. */
-const UNTIL = 2;
+/** Pre-season gameweeks the service scores on real prices into the same table. */
+const SCORE = [1];
 const LEAGUE: [number, number, number] = [0, 4, 0];
 /**
  * Opening prices at the 20 December 18:00 UTC deadline: the previous league's on-chain snapshot
@@ -67,7 +68,7 @@ if (process.argv.includes("--write")) {
       `INSERT OR REPLACE INTO scores VALUES (${q(r.player)}, ${GAMEWEEK}, ${r.points}, 'simulated');`,
       `INSERT OR REPLACE INTO entries VALUES (${season}, ${division}, ${number}, ${q(r.player)}, ${r.points}, ${r.ret}, 1, 0, ${r.joined}, ${r.house ? 1 : 0}, ${i + 1}, ${GAMEWEEK});`,
     ]),
-    `INSERT OR REPLACE INTO cursors VALUES ('simulated', ${q(JSON.stringify({ until: UNTIL, gameweeks: [GAMEWEEK], leagues: [LEAGUE] }))});`,
+    `INSERT OR REPLACE INTO cursors VALUES ('simulated', ${q(JSON.stringify({ gameweeks: [GAMEWEEK], leagues: [LEAGUE], score: SCORE }))});`,
   ];
   const file = new URL("../../.local/simulate-gameweek.sql", import.meta.url).pathname;
   writeFileSync(file, sql.join("\n") + "\n");
