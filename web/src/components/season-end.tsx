@@ -8,7 +8,7 @@ import { v } from "@/lib/chain";
 import type { Entry, Player, State } from "@/lib/service";
 import { ordinal, percent } from "@/lib/words";
 import { share } from "./matchday";
-import { Icon } from "./icons";
+import { Glyph, Icon } from "./icons";
 import { badges } from "./me";
 import { Offer } from "./offer";
 import { Empty, Sheet, Title, Wait } from "./ui";
@@ -64,7 +64,7 @@ export function SeasonEnd() {
         </p>
       </div>
       <ul className="mt-5 flex flex-wrap justify-center gap-2">
-        {won.map((b) => <li key={b} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-lift"><Icon name="trophy" size={17} className="text-gain" />{b}</li>)}
+        {won.map((b) => <li key={b} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-lift"><Glyph name="trophy" size={26} />{b}</li>)}
       </ul>
       <div className="mt-6 grid gap-3">
         {offer && <button type="button" className="btn btn-gold min-h-14" onClick={() => setOpen(true)}>{copy.offer.title}</button>}

@@ -10,7 +10,7 @@ import { v } from "@/lib/chain";
 import { ask, useService } from "@/lib/service";
 import { share } from "./matchday";
 import { Crest } from "./club-picker";
-import { Icon } from "./icons";
+import { Glyph, Icon } from "./icons";
 import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
 import { SelectMenu } from "./select-menu";
 import { Versus } from "./versus";
@@ -215,7 +215,7 @@ export function Leagues() {
             {mine.data.map((m) => (
               <li key={m.code}>
                 <button type="button" onClick={() => open(m.code)} className="flex min-h-15 w-full items-center gap-3 px-4 text-left">
-                  <Icon name="trophy" className="text-gain" />
+                  <Glyph name="trophy" />
                   <span className="flex-1 font-semibold">{m.name}</span>
                   <span className="num text-lg font-bold tracking-widest text-quiet">{m.code}</span>
                 </button>

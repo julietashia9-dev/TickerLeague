@@ -12,7 +12,7 @@ import { liveScore } from "@/lib/live";
 import { useService, type Manager, type Player, type PotRow } from "@/lib/service";
 import { day, dollars, percent, short, toUnits, tone, units } from "@/lib/words";
 import { Crest } from "./club-picker";
-import { Icon } from "./icons";
+import { Glyph, Icon } from "./icons";
 import { AmountField, badges, History, useVault, type PotNow } from "./me";
 import { Pitch, Points } from "./pitch";
 import { Logo } from "./shirt";
@@ -254,9 +254,9 @@ function Leagues_({ id, division, club }: { id: string; division: number | null;
         {rows.map(([name, href]) => (
           <li key={name}>
             {href ? (
-              <Link href={href} className="flex min-h-13 items-center gap-3 px-4 font-medium"><Icon name="trophy" size={18} className="text-gain" /><span className="flex-1">{name}</span><Icon name="go" size={14} className="text-quiet" /></Link>
+              <Link href={href} className="flex min-h-13 items-center gap-3 px-4 font-medium"><Glyph name="trophy" /><span className="flex-1">{name}</span><Icon name="go" size={14} className="text-quiet" /></Link>
             ) : (
-              <span className="flex min-h-13 items-center gap-3 px-4 font-medium"><Icon name="trophy" size={18} className="text-quiet" />{name}</span>
+              <span className="flex min-h-13 items-center gap-3 px-4 font-medium"><Glyph name="trophy" tone="quiet" />{name}</span>
             )}
           </li>
         ))}

@@ -10,7 +10,7 @@ import { useApp } from "@/lib/app";
 import { v } from "@/lib/chain";
 import { ask, useService } from "@/lib/service";
 import { dollars, units } from "@/lib/words";
-import { Icon } from "./icons";
+import { Glyph, Icon } from "./icons";
 import { useVault } from "./me";
 import { SelectMenu } from "./select-menu";
 import { Choice, Empty, Part, Title, Toggle, Working } from "./ui";
@@ -186,7 +186,7 @@ export function AddMoney() {
       ) : (
         <Part title={c.soon}>
           <ul className="card divide-y divide-line px-4">
-            {[c.wallet, c.address, c.chain].map((x) => <li key={x} className="flex min-h-14 items-center gap-3 text-quiet"><Icon name="lock" size={18} />{x}</li>)}
+            {[c.wallet, c.address, c.chain].map((x) => <li key={x} className="flex min-h-14 items-center gap-3 text-quiet"><Glyph name="lock" tone="quiet" />{x}</li>)}
           </ul>
         </Part>
       )}
