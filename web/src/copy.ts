@@ -18,32 +18,32 @@ export const copy = {
   playersForm: { title: "Players’ form", more: "All statistics" },
   footer: { built: "Built on Stellar", call: "Kick off with us!" },
   signIn: {
-    title: "Sign in with a passkey", lead: "There’s no password or email. You sign in with your phone’s fingerprint or face.",
+    title: "Sign in with a passkey",
     create: "Create a passkey", elsewhere: "My passkey is on another device", connect: (wallet: string) => `Connect ${wallet}`,
     walletLead: "Already have a Stellar wallet?",
     network: (wallet: string) => `${wallet} is set to a different network`, networkOther: (wallet: string) => `Open ${wallet}’s settings, switch it to its test network, then try again.`, networkLead: "Open Varial, tap the menu at the top and choose the one marked here. Then try again.",
   },
   install: {
-    title: "Keep it on your home screen", lead: "Open the league with one tap, like any other app.", go: "Add to home screen", later: "Not now", settings: "Add to home screen",
+    title: "Keep it on your home screen", go: "Add to home screen", later: "Not now", settings: "Add to home screen",
     share: "Tap the Share button in Safari’s toolbar", add: "Choose “Add to Home Screen”", done: "Tap “Add”", next: "Continue",
   },
   back: {
-    title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Sign in", lead: "Your phone’s screen lock opens your account.", again: "Start a new account",
+    title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Sign in", again: "Start a new account",
     lost: "Deleted your passkey? Bring it back from your phone’s password manager, or press Sign in and use your backup. Without either, nobody can open the old account, and that includes us.",
   },
   name: {
     title: "What should the table call you?", field: "Manager name", hint: "3 to 16 letters or numbers", taken: "Somebody has that name.",
-    leagueTitle: "Pick your league", leagueLead: "Then your club. Its fans get a league of their own.", clubTitle: "Pick your club", clubLead: "You’ll join its league too.",
+    leagueTitle: "Pick your league", clubTitle: "Pick your club",
     clubs: (n: number) => `${n} clubs`, find: "Find a club", noneFound: "No club by that name.", none: "No club", noClub: "I don’t follow a club", otherLeague: "Other leagues",
-    readyTitle: "Ready to play", readyLead: "Every manager starts in Division 4. Your vault opens next.", division: "Division 4",
+    readyTitle: "Ready to play", division: "Division 4",
     go: "Continue", open: "Open my vault", working: "Opening your vault", step: (i: number, n: number) => `Step ${i} of ${n}`, back: "Back",
   },
   squad: {
     title: "Your squad", formation: "Formation", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
-    locked: "Sealed. Nobody can read it until the deadline.", bought: "Locked. Your five are being bought now.",
+    bought: "Locked. Your five are being bought now.",
     free: "Free transfers", extra: "extra, 4 points each", split: "Share of your money", captain: "Captain", vice: "Vice-captain",
     swap: "Swap", reset: "Undo my changes", chips: "Chips", chipNone: "No chip", total: "of 100%", shared: "Money placed", order: "Swap order", firstFree: "Free this time",
-    kept: "If you change nothing, last gameweek’s squad plays again.", unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
+    unlockChip: "Opens in Division 3", saved: "Your squad is saved on this phone",
     swapWith: (code: string) => `Tap an asset to swap with ${code}`, onPitch: "Choose on the pitch", profile: "Full profile", confirm: "Check your transfers", goingOut: "Going out", comingIn: "Coming in", cost: "Points cost", noCost: "None",
   },
   view: {
@@ -51,7 +51,7 @@ export const copy = {
     labels: { share: "Share", price: "Price", move: "Price move", form: "Form", started: "Started by" } as Record<"share" | "price" | "move" | "form" | "started", string>,
   },
   guide: {
-    title: "Want help with your first squad?", lead: "Start from one of these and change anything you like before you lock it.",
+    title: "Want help with your first squad?",
     auto: "Auto pick", help: "Help me pick", solo: "I’ll pick myself", picked: "Auto pick done. Change anything you like.", chose: (style: string) => `${style} squad picked. Change anything you like.`,
     styles: {
       careful: ["Careful", "Dollars, Treasuries and bills. It moves the least, up and down."],
@@ -69,14 +69,14 @@ export const copy = {
     title: "Matchday", live: "Live points", last: "Last gameweek", next: "Next deadline", place: "Place", open: "Open squad", share: "Share",
     money: "Your squad’s money", empty: "You haven’t picked a squad yet.", emptyGo: "Pick your squad", preseason: "Pre-season",
     waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Sealed and waiting for the deadline", livePrice: "Live price",
-    counts: "Your points start from the next deadline. Until then this is a warm-up.",
+   
   },
   result: { of: (name: string) => `${name}’s points`, later: "Later gameweek", team: "Team of the week", average: "Average", highest: "Highest", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
   table: {
     title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "Bot", switch: "Switch league", league: "League",
     empty: "Your league is drawn when the season starts.", emptyGo: "See the divisions", liveNote: "Live, before this gameweek is settled",
   },
-  divisions: { title: "The five divisions", lead: "The top three of every league go up and the bottom six come down.", seats: "seats", all: "All", welcome: "welcome", leagues: (n: number) => (n === 1 ? "One league of 20" : `${n} leagues of 20`), open: "Open to everyone", filled: "taken", you: "You’re here", moves: "Up and down", noMoves: "Nobody has moved yet. The first season ends on 31 January.", soon: "Opens after the first season" },
+  divisions: { title: "The five divisions", seats: "seats", all: "All", welcome: "welcome", leagues: (n: number) => (n === 1 ? "One league of 20" : `${n} leagues of 20`), open: "Open to everyone", filled: "taken", you: "You’re here", moves: "Up and down", noMoves: "Nobody has moved yet. The first season ends on 31 January.", soon: "Opens after the first season" },
   offer: {
     title: "You’ve earned a Championship seat", finished: (place: string) => `You finished ${place}. The seat is yours if you want it.`, stay: "Stay in Division 2", go: "Play with real money", past: "These are past results. You can lose money.",
     changes: "What changes", c1: "Your squad is bought with your own money.", c2: "You keep 10% of your followers’ new profit. In Division 2 it’s 5%, in the Premier Division 20%.",
@@ -121,11 +121,11 @@ export const copy = {
     mode: "How it’s scored", classic: "Classic", inviteGo: "Invite", invite: (name: string, code: string, link: string) => `Join my mini-league ${name}. Code ${code}: ${link}`, title: "Mini-leagues", create: "Create a mini-league", name: "League name", join: "Join with a code", code: "Six-letter code", leave: "Leave", club: "Your club’s league", noClub: "Pick a club in Settings to join its league.", empty: "You’re not in a mini-league yet. Create one and share its code.", go: "Create", joinGo: "Join", members: "managers", mine: "Your mini-leagues", codeIs: "Code", missing: "We couldn’t find a league with that code." },
   asset: { weeks: "Gameweek by gameweek", weekMove: "Price move", watch: "Watch", watching: "Watching", position: "Position", what: "What it is", account: "Issuer’s account", base: "Everything trades against it", issuer: "Issued by", freeze: "Who can freeze it", pool: "Pool size", put: "Put in squad", price: "Live price", chart: "Last few days", noChart: "The chart fills in as prices arrive." },
   replay: {
-    title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in", lead: "Five real seasons on real past prices. Start in Division 4 and see how far your squad climbs.",
+    title: "Season replay", label: "Replay of past seasons", season1: "Season", of: "of", weekly: "Gameweek", pick: "Your squad", watching: "Watching the best house squad of each season", begin: "Play a season", up: "Up to", down: "Down to", stay: "Staying in",
     assumed: "XLM, Bitcoin, the euro, the peso and the real use weekly closing prices from Binance. US Treasuries are assumed to return 3.7% a year, Mexican bills 7% and Brazilian bonds 13%.",
     next: "Play next gameweek", all: "Play out the season", season: "Next season", again: "Start again", mine: "Replay with my squad", watch: "Watch a house squad climb", done: "You’ve won the replay’s top division.",
     top: "That’s all five divisions, on real past prices.", you: "You", short: ["Prem", "Champ", "Div 2", "Div 3", "Div 4"],
-    cant: "A replay can’t change your real division or your record.",
+   
   },
   mark: { replay: "Replay" },
   stats: {

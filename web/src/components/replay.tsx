@@ -45,9 +45,6 @@ function Body() {
         {c.label}
       </p>
       {watching ? <Watch onStop={() => setWatching(false)} /> : <Play onWatch={() => setWatching(true)} />}
-      <p className="mt-8 text-sm leading-relaxed text-quiet">
-        {c.assumed} {c.cant}
-      </p>
     </>
   );
 }
@@ -185,7 +182,6 @@ function Play({ onWatch }: { onWatch: () => void }) {
       <Ladder run={run} />
       {!run.past.length && !run.week && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-[38ch] text-quiet">{c.lead}</p>
           <button type="button" className="btn" onClick={onWatch}>{c.watch}</button>
         </div>
       )}

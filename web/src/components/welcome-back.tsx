@@ -53,7 +53,6 @@ export function WelcomeBack({ session }: { session: Session }) {
           )}
         </div>
         <h1 id="back-title" className="mt-5 text-[1.875rem] font-extrabold leading-tight">{p ? c.title(p.name) : c.plain}</h1>
-        <p className="mt-2 text-quiet">{c.lead}</p>
         <button type="button" disabled={busy} onClick={() => enter(missed)} className="btn btn-main mt-7 min-h-14 w-full">
           <Working on={busy}>
             <Icon name="key" size={20} />

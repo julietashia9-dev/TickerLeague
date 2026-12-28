@@ -38,7 +38,7 @@ export function InstallStep() {
   }, [router]);
   if (!way) return null;
   return (
-    <Frame title={c.title} lead={c.lead}>
+    <Frame title={c.title}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the icon exactly as the phone will show it */}
       <img src="/icon-192.png" alt="" width={104} height={104} className="mx-auto mb-7 rounded-[24px] shadow-lift" />
       {way === "share" && <div className="mb-7"><Steps /></div>}

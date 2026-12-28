@@ -71,7 +71,7 @@ function Body() {
                 {c.down}
               </li>
             )}
-            {!t.finished && <li>{t.season === 0 ? copy.matchday.counts : c.liveNote}</li>}
+            {!t.finished && t.season !== 0 && <li>{c.liveNote}</li>}
           </ul>
         </>
       )}

@@ -62,7 +62,7 @@ export function SignIn() {
     }
   }
   return (
-    <Frame title={c.title} lead={c.lead}>
+    <Frame title={c.title}>
       <div className="mb-7 flex justify-center -space-x-3" aria-hidden>
         <Shirt id={4} size={74} />
         <span className="z-10 -mt-3">
@@ -157,12 +157,7 @@ export function PickName() {
     const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(club)]);
     if (done) router.push(installWay() ? "/install" : "/squad");
   }
-  const [title, lead] = [
-    [c.title, c.hint],
-    [c.leagueTitle, c.leagueLead],
-    [league === null ? c.clubTitle : LEAGUES[league].name, c.clubLead],
-    [c.readyTitle, c.readyLead],
-  ][step];
+  const title = [c.title, c.leagueTitle, league === null ? c.clubTitle : LEAGUES[league].name, c.readyTitle][step];
   const next: [string, boolean, () => void] | null =
     step === 0 ? [c.go, good && !taken, () => go(1)] : step === 2 ? [c.go, club > 0, () => go(3)] : step === 3 ? [c.open, true, join] : null;
   return (
@@ -183,7 +178,6 @@ export function PickName() {
       </div>
       <div key={step} className="mt-8 flex-1 animate-[rise_.35s_cubic-bezier(.22,1,.36,1)]">
         <h1 className="text-[2.125rem] font-extrabold leading-[1.02]">{title}</h1>
-        {step !== 0 && <p className="mt-2.5 text-quiet">{lead}</p>}
         <div className="mt-7">
           {step === 0 && (
             <form onSubmit={(e) => { e.preventDefault(); if (good && !taken) go(1); }}>

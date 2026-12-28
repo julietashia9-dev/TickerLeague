@@ -138,7 +138,6 @@ export function Matchday() {
           <Icon name="share" size={19} />
         </button>
       </div>
-      {!s.playing || s.season === 0 || (mine && mine.starts > s.gameweek) ? <p className="mt-4 rounded-2xl bg-line px-4 py-3 text-sm">{c.counts}</p> : null}
 
       <Part title={c.livePrice}>
         <ul className="card divide-y divide-line">

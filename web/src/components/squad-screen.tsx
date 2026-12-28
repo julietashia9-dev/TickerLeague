@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { copy, DEMO_LINE } from "@/copy";
+import { copy } from "@/copy";
 import { ASSETS } from "@/game/assets";
 import { autoPick, check, Chip, RULES, STYLES, transfersFrom, type Squad } from "@/game/squad";
 import { useApp } from "@/lib/app";
@@ -127,7 +127,6 @@ function Builder() {
       ]);
       if (done) {
         setStamped(true);
-        say(c.locked);
       } else if (kept) remember(session.address, kept);
     } catch (e) {
       console.error("seal", e);
@@ -141,7 +140,6 @@ function Builder() {
   return (
     <>
       <Title aside={<Countdown to={s.deadline} className="text-xl" />}>{first ? c.first : c.title}</Title>
-      {first && <p className="-mt-2 mb-5 text-quiet">{DEMO_LINE}</p>}
       <Editor
         draft={draft}
         onChange={(d) => {
@@ -190,7 +188,7 @@ function Builder() {
           </button>
         </div>
         <p className="mt-3 text-center text-sm text-quiet">
-          {rule ? `${RULES[rule][0].toUpperCase()}${RULES[rule].slice(1)}.` : mine ? c.locked : first ? null : c.kept}
+          {rule ? `${RULES[rule][0].toUpperCase()}${RULES[rule].slice(1)}.` : null}
           <span className="block">
             {day(s.deadline)}
           </span>
@@ -198,7 +196,6 @@ function Builder() {
       </Editor>
       <Sheet open={helping} onClose={doneHelping} title={g.title}>
         <div className="grid gap-3">
-          <p className="text-quiet">{g.lead}</p>
           {(Object.keys(STYLES) as (keyof typeof STYLES)[]).map((k) => (
             <button key={k} type="button" className="card flex items-center gap-3 p-4 text-left active:scale-[0.99]" onClick={() => { pick(STYLES[k], g.chose(g.styles[k][0])); doneHelping(); }}>
               <span className="flex -space-x-2">

@@ -15,7 +15,6 @@ export function Divisions() {
   return (
     <>
       <Title back="/matchday">{c.title}</Title>
-      <p className="-mt-2 mb-6 text-quiet">{c.lead}</p>
       <ol className="space-y-8 pt-3 sm:space-y-11">
         {DIVISIONS.map((name, d) => {
           const leagues = seats.data?.leagues.filter((l) => l.division === d) ?? [];

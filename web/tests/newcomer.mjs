@@ -92,7 +92,7 @@ await step("seal the next one", async () => {
   await still();
   await page.screenshot({ path: `${out}/confirm.png` });
   await page.getByRole("dialog").getByRole("button", { name: "Lock squad" }).click();
-  await page.getByText("Sealed. Nobody can read it").first().waitFor({ timeout: 40_000 });
+  await page.getByText("Locked").first().waitFor({ timeout: 40_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/sealed.png`, fullPage: true });
 });
