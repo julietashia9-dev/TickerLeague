@@ -29,10 +29,14 @@ export const ASSETS: Asset[] = [
 ];
 
 export const POSITIONS: Position[] = ["Forward", "Midfielder", "Defender", "Keeper"];
-/** The euro barely moves, but it does move. It drops in behind the forwards and passes for a dollar. */
-const EURO = 4;
-export const positionOf = (id: number) => (id === EURO ? "False 9" : ASSETS[id].position);
-export const tagOf = (id: number) => (id === EURO ? "F9" : SHORT[ASSETS[id].position]);
+/** The euro barely moves, but it does move. It plays in midfield or up front, wherever it's put. */
+export const EURO = 4;
+/** Where an asset plays. `up` puts the euro up front. */
+export const playsAs = (id: number, up = false): Position => (id === EURO && up ? "Forward" : ASSETS[id].position);
+export const positionOf = (id: number, up?: boolean) => (id === EURO && up === undefined ? "Midfielder or Forward" : playsAs(id, up));
+export const tagOf = (id: number, up = false) => SHORT[playsAs(id, up)];
+/** Whether an asset can stand in a slot for that position. */
+export const canPlay = (id: number, slot: Position) => ASSETS[id].position === slot || (id === EURO && (slot === "Forward" || slot === "Midfielder"));
 
 /** How a position is written on the pitch. */
 const SHORT: Record<Position, string> = { Forward: "FWD", Midfielder: "MID", Defender: "DEF", Keeper: "GK" };
