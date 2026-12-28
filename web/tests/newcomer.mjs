@@ -112,7 +112,7 @@ await step("make a mini-league", async () => {
   await page.goto(`${base}/leagues`);
   await page.getByRole("button", { name: "Create a mini-league" }).click();
   await page.getByRole("dialog").getByRole("textbox").fill(`${name} and friends`);
-  await page.getByRole("dialog").locator("form button").click();
+  await page.getByRole("dialog").locator("form button.btn-main").click();
   await page.locator("main").getByRole("button", { name: `${name} and friends` }).waitFor({ timeout: 40_000 });
   await page.screenshot({ path: `${out}/mini.png` });
 });
@@ -186,7 +186,7 @@ await step("sign back in with only the backup", async () => {
   await page.goto(`${base}/leagues`);
   await page.getByRole("button", { name: "Create a mini-league" }).click();
   await page.getByRole("dialog").getByRole("textbox").fill(`${name} backup`);
-  await page.getByRole("dialog").locator("form button").click();
+  await page.getByRole("dialog").locator("form button.btn-main").click();
   await page.locator("main").getByRole("button", { name: `${name} backup` }).waitFor({ timeout: 40_000 });
 });
 console.log(name);
