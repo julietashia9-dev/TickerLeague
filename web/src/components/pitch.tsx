@@ -1,7 +1,8 @@
 "use client";
 import { copy } from "@/copy";
-import { ASSETS, positionOf, POSITIONS, tagOf, type Position } from "@/game/assets";
+import { ASSETS, playsAs, positionOf, POSITIONS, tagOf, type Position } from "@/game/assets";
 import { signed, type Squad } from "@/game/squad";
+import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 
 /** A pitch seen from behind the near goal. The far end is this much narrower. */
@@ -44,21 +45,21 @@ export function Ground({ faint = false }: { faint?: boolean }) {
   );
 }
 
-/**
- * Five on three lines: forwards, everybody between, and the keeper. The rules allow at most two of
- * each position, so a squad always stands 2-2-1 or 1-3-1.
- */
-export function formation(starters: number[]): number[][] {
-  const of = (p: Position) => starters.filter((a) => ASSETS[a]?.position === p);
-  const [front, middle, back, goal] = POSITIONS.map(of);
-  if (!front.length) return [middle, back, goal].filter((r) => r.length);
-  // With three in the middle, the one who plays alone stands in the centre.
-  const between = middle.length === 2 && back.length === 1 ? [middle[0], back[0], middle[1]]
-    : back.length === 2 && middle.length === 1 ? [back[0], middle[0], back[1]] : [...middle, ...back];
-  return [front, between, goal].filter((r) => r.length);
+/** The starting five by line, front to back: forwards, midfield, defence, keeper. Empty lines are left out. */
+export function formation(starters: number[], up = false): number[][] {
+  return POSITIONS.map((p) => starters.filter((a) => playsAs(a, up) === p)).filter((r) => r.length);
 }
-/** Nearer rows look bigger, and stand wider apart. */
-const DEPTH = [[0.92, "8%"], [0.96, "1%"], [1.04, "0%"]] as const;
+/** A formation as players say it: defenders, midfielders, forwards. */
+export function shapeOf(starters: number[], up = false): string {
+  const n = (p: Position) => starters.filter((a) => playsAs(a, up) === p).length;
+  return `${n("Defender")}-${n("Midfielder")}-${n("Forward")}`;
+}
+/** Nearer rows look bigger, and stand wider apart. Four rows need smaller shirts to fit. */
+const DEPTH: Record<number, (readonly [number, string])[]> = {
+  2: [[0.96, "6%"], [1.04, "0%"]],
+  3: [[0.92, "8%"], [0.96, "1%"], [1.04, "0%"]],
+  4: [[0.7, "10%"], [0.74, "5%"], [0.78, "1%"], [0.84, "0%"]],
+};
 
 interface Props {
   squad: Squad;
@@ -70,27 +71,42 @@ interface Props {
   dim?: (asset: number) => boolean;
   /** News that might stop an asset playing, shown as a mark on its shirt. */
   flag?: (asset: number) => "out" | "doubt" | null;
+  /** The euro plays up front. */
+  up?: boolean;
+  /** Makes the formation a button. */
+  onFormation?: () => void;
+  /** The shirt being dragged, and the one it would land on. */
+  dragging?: number | null;
+  over?: number | null;
   className?: string;
   children?: React.ReactNode;
 }
 
 /** The starting five, in formation. */
-export function Pitch({ squad, under, onPick, picked, dim, flag, className = "", children }: Props) {
-  const rows = formation(squad.starters);
+export function Pitch({ squad, under, onPick, picked, dim, flag, up = false, onFormation, dragging, over, className = "", children }: Props) {
+  const rows = formation(squad.starters, up);
+  const depth = DEPTH[rows.length] ?? DEPTH[3];
+  const shape = shapeOf(squad.starters, up);
+  const label = "absolute left-3 top-2.5 z-20 font-head text-xl leading-none text-chalk";
   return (
-    <div className={`pitch [container-type:inline-size] flex flex-col justify-evenly gap-1 px-2 pb-5 pt-7 ${className}`}>
+    <div className={`pitch [container-type:inline-size] flex flex-col justify-evenly gap-1 px-2 pb-5 pt-9 ${className}`}>
       <Ground />
-      <p className="absolute left-4 top-3.5 font-head text-xl leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
-        {rows.map((r) => r.length).join("-")}
-      </p>
+      {onFormation ? (
+        <button type="button" onClick={onFormation} aria-label={`${copy.squad.formation} ${shape}`} className={`${label} inline-flex min-h-11 items-center gap-1 rounded-full bg-ink/55 px-3 backdrop-blur-sm`}>
+          {shape}
+          <Icon name="down" size={16} />
+        </button>
+      ) : (
+        <p className={`${label} left-4 top-3.5`} aria-label={`${copy.squad.formation} ${shape}`}>{shape}</p>
+      )}
       {rows.map((row, r) => (
-        <div key={row.join()} className="flex justify-evenly" style={{ paddingInline: DEPTH[r]?.[1] }}>
+        <div key={row.join()} className="flex justify-evenly" style={{ paddingInline: depth[r]?.[1] }}>
           {row.map((a, n) => {
             const i = squad.starters.indexOf(a);
             const band = squad.captain === a ? "C" : squad.vice === a ? "V" : null;
             const inside = (
               <>
-                <span className="standing" style={{ "--deep": DEPTH[r]?.[0] ?? 1 } as React.CSSProperties}>
+                <span className="standing" style={{ "--deep": depth[r]?.[0] ?? 1 } as React.CSSProperties}>
                   <Shirt id={a} size="var(--shirt)" band={band} />
                   {flag?.(a) && (
                     <span
@@ -102,23 +118,23 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, className = "",
                     </span>
                   )}
                 </span>
-                <span className="plate">
+                <span className="plate" style={rows.length > 3 ? { fontSize: "clamp(0.5625rem, 2.9cqw, 0.75rem)" } : undefined}>
                   <span className="block font-head text-[1.55em] leading-none">{ASSETS[a].code}</span>
                   <span className="mt-[0.36em] block whitespace-nowrap font-medium leading-none text-chalk/85">
-                    <abbr title={positionOf(a)} className="font-extrabold tracking-[0.05em] text-chalk no-underline">{tagOf(a)}</abbr>
+                    <abbr title={positionOf(a, up)} className="font-extrabold tracking-[0.05em] text-chalk no-underline">{tagOf(a, up)}</abbr>
                     {under && <> {under(a, i)}</>}
                   </span>
                 </span>
               </>
             );
             const style = { animationDelay: `${(r * 2 + n) * 60}ms` };
-            const cls = `drop flex flex-col items-center rounded-2xl p-[1.200cqw] transition-[background,transform,opacity] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""}`;
+            const cls = `drop flex flex-col items-center rounded-2xl p-[1.200cqw] transition-[background,transform,opacity,box-shadow] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""} ${dragging === a ? "opacity-30" : ""} ${over === a ? "bg-chalk/25 ring-2 ring-chalk" : ""}`;
             return onPick ? (
-              <button key={a} type="button" onClick={() => onPick(a)} aria-pressed={picked === a} className={`${cls} active:scale-95`} style={style}>
+              <button key={a} type="button" data-asset={a} onClick={() => onPick(a)} aria-pressed={picked === a} className={`${cls} active:scale-95`} style={style}>
                 {inside}
               </button>
             ) : (
-              <div key={a} className={cls} style={style}>
+              <div key={a} data-asset={a} className={cls} style={style}>
                 {inside}
               </div>
             );
