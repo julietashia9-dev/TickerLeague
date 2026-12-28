@@ -72,7 +72,7 @@ await step("seal the next one", async () => {
   await page.getByRole("radio", { name: "30%" }).click();
   await page.screenshot({ path: `${out}/sheet.png` });
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: /USTRY/ }).first().click();
+  await page.getByRole("button", { name: /TESOURO/ }).first().click();
   await page.getByRole("radio", { name: "10%" }).click();
   await page.getByRole("button", { name: "Close" }).click();
   // A swap shows who goes, who comes and what it costs before anything is locked.

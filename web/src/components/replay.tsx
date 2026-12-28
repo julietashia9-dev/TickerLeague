@@ -1,6 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import league from "@/config/testnet.json";
 import { copy, DIVISIONS } from "@/copy";
 import { climb, fresh, HOUSE, HOUSE_SQUADS, nextSeason, outcome, playWeek, scoreWeek, standings, WEEKS, YOU, type Run } from "@/game/replay";
 import { check, Chip, lineUp, RULES, signed, transfersFrom, type Squad } from "@/game/squad";
@@ -14,7 +15,8 @@ import { Pitch, Points } from "./pitch";
 import { HouseTag } from "./table";
 import { Bones, Sheet, Title, Working } from "./ui";
 
-const KEEP = "replay";
+/** A saved run belongs to the prices and rules it was played with. */
+const KEEP = `replay:${league.contracts.replay.slice(-8)}`;
 interface OnChain {
   division: number; week: number; points: bigint; index: bigint; free: number; chips: number; squad: Squad[]; weekly: bigint[]; past: [number, number][];
 }

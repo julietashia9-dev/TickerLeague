@@ -1,4 +1,5 @@
 /** Seals a squad so that nobody, us included, can read it before the deadline. */
+import league from "@/config/testnet.json";
 import type { Squad } from "@/game/squad";
 
 export interface Sealed {
@@ -6,7 +7,8 @@ export interface Sealed {
   squad: Squad;
   salt: string;
 }
-const KEEP = "sealed-squad";
+/** A seal is only good for the contract it was made for. */
+const KEEP = `sealed-squad:${league.contracts.squads.slice(-8)}`;
 
 export async function lock(squad: Squad, salt: Uint8Array, deadline: number): Promise<Uint8Array> {
   const { Buffer } = await import("buffer");
