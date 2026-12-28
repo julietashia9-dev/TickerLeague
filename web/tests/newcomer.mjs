@@ -98,7 +98,7 @@ await step("daily funds are refused on joining day", async () => {
 });
 await step("money sent to my squad's tagged address", async () => {
   const { vault } = await page.evaluate(async () => {
-    const s = "http://localhost:8787";
+    const s = process.env.SERVICE ?? "http://localhost:8787";
     const who = Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean);
     return (await fetch(`${s}/player/${who}`)).json();
   });
