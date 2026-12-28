@@ -16,7 +16,7 @@ export const copy = {
     climb: ["Five divisions,", "one way in"], climbLead: "Everyone starts in Division 4. Finish in the top three of your league to go up.",
   },
   playersForm: { title: "Players’ form", more: "All statistics" },
-  footer: { label: "More of the league", built: "Built on Stellar", call: "Kick off with us!", lead: "Pick five, name a captain and climb from Division 4." },
+  footer: { built: "Built on Stellar", call: "Kick off with us!", lead: "Pick five, name a captain and climb from Division 4." },
   signIn: {
     title: "Sign in with a passkey", lead: "There’s no password or email. You sign in with your phone’s fingerprint or face.",
     create: "Create a passkey", elsewhere: "My passkey is on another device", varial: "Connect Varial",
