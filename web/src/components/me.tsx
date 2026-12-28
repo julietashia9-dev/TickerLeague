@@ -1,4 +1,5 @@
 "use client";
+import { SlideToConfirm } from "./slide-to-confirm";
 import Link from "next/link";
 import { useVersion } from "@/lib/version";
 import { useCallback, useEffect, useState } from "react";
@@ -172,18 +173,18 @@ export function Me() {
           </form>
         )}
         {sheet === "withdraw" && (
-          <form className="grid gap-5" onSubmit={async (e) => { e.preventDefault(); await shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))])); }}>
+          <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
             <label className="block"><span className="mb-2 block font-semibold">{c.to}</span><input className="field text-sm" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" /></label>
-            <button className="btn btn-main min-h-14" disabled={!goodTo || !(n > 0) || !!busy}><Working on={busy === "withdraw"}>{c.withdraw}</Working></button>
+            <SlideToConfirm disabled={!goodTo || !(n > 0) || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
             {own && own.value > 0 && <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>}
           </form>
         )}
         {sheet === "take" && (
-          <form className="grid gap-5" onSubmit={async (e) => { e.preventDefault(); await shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)])); }}>
+          <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <p className="text-quiet">{c.takeLead}</p>
             <label className="block"><span className="mb-2 block font-semibold">{c.to}</span><input className="field text-sm" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" /></label>
-            <button className="btn btn-main min-h-14" disabled={!goodTo || !!busy}><Working on={busy === "take"}>{c.take}</Working></button>
+            <SlideToConfirm disabled={!goodTo || (!!busy && busy !== "take")} busy={busy === "take"} onConfirm={async () => shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)]))}>{c.take}</SlideToConfirm>
           </form>
         )}
       </Sheet>
