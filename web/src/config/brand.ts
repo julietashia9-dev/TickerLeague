@@ -1,4 +1,4 @@
-/** The only place the product name is written. Rename the product here. */
+/** The product name. Rename it here, and redraw the letters in components/logotype.tsx. */
 export const brand = {
   name: "TickerLeague",
   description: "A fantasy league where the players are real assets on Stellar.",

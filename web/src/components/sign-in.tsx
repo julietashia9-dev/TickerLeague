@@ -10,14 +10,14 @@ import { v } from "@/lib/chain";
 import type { Session } from "@/lib/wallet";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
-import { Mark } from "./shell";
+import { Logotype } from "./logotype";
 import { Sheet, Working } from "./ui";
 
 function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
       <Link href="/">
-        <Mark />
+        <Logotype />
       </Link>
       <div className="my-auto rounded-[32px] bg-sheet p-6 shadow-lift sm:p-8">
         <h1 className="text-[2.375rem] font-extrabold leading-[0.98]">{title}</h1>

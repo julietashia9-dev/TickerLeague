@@ -9,6 +9,7 @@ import { day } from "@/lib/words";
 import { Help } from "./help";
 import { WhatsNew } from "./whats-new";
 import { Icon, type IconName } from "./icons";
+import { Logotype } from "./logotype";
 import { SeasonGate } from "./season-end";
 import { MiniTable } from "./table";
 import { Countdown, Sheet } from "./ui";
@@ -45,14 +46,6 @@ export function Badge({ division }: { division: number }) {
     </>
   );
 }
-
-export const Mark = () => (
-  <span className="num inline-flex min-h-11 items-center gap-2 text-[1.375rem] font-extrabold leading-none">
-    {/* eslint-disable-next-line @next/next/no-img-element -- a small vector, nothing to optimise */}
-    <img src="/logo.svg" width={32} height={32} alt="" />
-    {brand.name}
-  </span>
-);
 
 function Notices() {
   const { state, note, now, trouble } = useApp();
@@ -107,7 +100,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto lg:grid lg:max-w-[88rem] lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:gap-5 lg:px-5">
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh flex-col py-7 lg:flex">
         <Link href="/" className="mb-8 px-3">
-          <Mark />
+          <Logotype size={44} />
         </Link>
         <div className="space-y-1">
           {TABS.map(([href, k]) => (
