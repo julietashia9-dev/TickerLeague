@@ -1,4 +1,5 @@
 "use client";
+import { useEuroUp } from "@/lib/euro-up";
 import { copy } from "@/copy";
 import { ASSETS } from "@/game/assets";
 import { CHIPS, lineUp, score, signed } from "@/game/squad";
@@ -22,6 +23,7 @@ export function Result() {
 }
 function Points_() {
   const { me: mine, state, session } = useApp();
+  const euroUp = useEuroUp();
   const id = useSearchParams().get("id");
   const theirs = id && id !== mine.data?.player ? id : null;
   const found = useService<Player>(theirs ? `player/${theirs}` : null, 60);
@@ -95,7 +97,7 @@ function Points_() {
             </div>
           </dl>
         )}
-        <Pitch squad={played} onPick={setShown} className="min-h-[25rem]" under={(_, i) => <Points n={got.each[i]} />} />
+        <Pitch up={euroUp} squad={played} onPick={setShown} className="min-h-[25rem]" under={(_, i) => <Points n={got.each[i]} />} />
       </div>
       {early && <p className="mt-4 rounded-2xl bg-line px-4 py-3 text-sm">{c.early}</p>}
       {line.asset.some((a, i) => a !== squad.starters[i]) && (

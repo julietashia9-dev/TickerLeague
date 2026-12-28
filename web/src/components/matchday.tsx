@@ -1,4 +1,5 @@
 "use client";
+import { useEuroUp } from "@/lib/euro-up";
 import Link from "next/link";
 import { copy } from "@/copy";
 import { ASSETS } from "@/game/assets";
@@ -50,6 +51,7 @@ export async function share(text: string, say: (t: string) => void) {
 
 export function Matchday() {
   const { state, me, session, say } = useApp();
+  const euroUp = useEuroUp();
   const { league, mine } = useMyLeague();
   const c = copy.matchday;
   const s = state.data;
@@ -100,7 +102,7 @@ export function Matchday() {
             )}
           </dl>
         </div>
-        <Pitch squad={squad} className="min-h-[25rem]" under={(_, i) => (now ? <Points n={now.each[i]} /> : null)} />
+        <Pitch up={euroUp} squad={squad} className="min-h-[25rem]" under={(_, i) => (now ? <Points n={now.each[i]} /> : null)} />
         <div className="flex items-center gap-2 bg-[#0f2a1b] px-5 py-3.5 text-chalk">
           <span className="mr-1 text-xs text-chalk/75">{copy.squad.bench}</span>
           {squad.bench.map((a, i) => (
