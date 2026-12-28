@@ -97,11 +97,10 @@ await step("daily funds are refused on joining day", async () => {
   await alert(/too early/).waitFor({ timeout: 40_000 });
 });
 await step("money sent to my squad's tagged address", async () => {
-  const { vault } = await page.evaluate(async () => {
-    const s = process.env.SERVICE ?? "http://localhost:8787";
+  const { vault } = await page.evaluate(async (s) => {
     const who = Object.values(localStorage).map((x) => { try { return JSON.parse(x).address; } catch { return null; } }).find(Boolean);
     return (await fetch(`${s}/player/${who}`)).json();
-  });
+  }, process.env.SERVICE ?? "http://localhost:8787");
   execFileSync("node", ["--no-warnings", "scripts/try-deposit.ts", vault, "0"], { cwd: new URL("../../worker", import.meta.url) });
   await page.goto(`${base}/add-money`);
   await page.getByText("arrived for My squad").waitFor({ timeout: 20_000 });
