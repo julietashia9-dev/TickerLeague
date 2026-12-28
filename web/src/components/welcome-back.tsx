@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { copy, explain } from "@/copy";
 import { useApp } from "@/lib/app";
 import { askPasskey, isOpen, setOpen } from "@/lib/passkey";
@@ -38,6 +38,10 @@ export function WelcomeBack({ session }: { session: Session }) {
     setSession(null);
     router.push("/signin");
   }
+  // Already let in during this visit: nothing to ask, go straight to the game.
+  useEffect(() => {
+    if (isOpen()) router.replace("/matchday");
+  }, [router]);
   if (isOpen() && !missed) return null;
   const p = me.data;
   return (
