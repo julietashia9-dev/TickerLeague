@@ -19,9 +19,9 @@ export const copy = {
   footer: { built: "Built on Stellar", call: "Kick off with us!", lead: "Pick five, name a captain and climb from Division 4." },
   signIn: {
     title: "Sign in with a passkey", lead: "There’s no password or email. You sign in with your phone’s fingerprint or face.",
-    create: "Create a passkey", elsewhere: "My passkey is on another device", varial: "Connect Varial",
-    varialLead: "Already have a Stellar wallet?",
-    network: "Varial is set to a different network", networkLead: "Open Varial, tap the menu at the top and choose the one marked here. Then try again.",
+    create: "Create a passkey", elsewhere: "My passkey is on another device", connect: (wallet: string) => `Connect ${wallet}`,
+    walletLead: "Already have a Stellar wallet?",
+    network: (wallet: string) => `${wallet} is set to a different network`, networkOther: (wallet: string) => `Open ${wallet}’s settings, switch it to its test network, then try again.`, networkLead: "Open Varial, tap the menu at the top and choose the one marked here. Then try again.",
   },
   back: {
     title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Continue", again: "Start a new account",

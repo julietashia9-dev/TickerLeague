@@ -9,6 +9,7 @@ import { ask, type Player } from "@/lib/service";
 import { v } from "@/lib/chain";
 import { askPasskey, lookForPasskey, setOpen } from "@/lib/passkey";
 import type { Session } from "@/lib/wallet";
+import { WALLETS, walletsHere, type WalletId } from "@/lib/wallets";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 import { Logotype } from "./logotype";
@@ -29,13 +30,19 @@ export function Frame({ title, lead, children }: { title: string; lead?: string;
   );
 }
 
-type Way = "create" | "elsewhere" | "varial";
+type Way = "create" | "elsewhere" | WalletId;
 
 export function SignIn() {
   const { setSession, say } = useApp();
   const router = useRouter();
   const [busy, setBusy] = useState<Way | null>(null);
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState<WalletId | null>(null);
+  const [here, setHere] = useState<WalletId[]>(["varial"]);
+  // Extensions add themselves to the page a moment after it loads.
+  useEffect(() => {
+    const looks = [0, 600, 2_000].map((ms) => setTimeout(() => setHere(walletsHere()), ms));
+    return () => looks.forEach(clearTimeout);
+  }, []);
   const c = copy.signIn;
   async function go(how: Way) {
     setBusy(how);
@@ -43,11 +50,11 @@ export function SignIn() {
       // A passkey this phone already holds always comes before making another account.
       const held = how === "create" ? await lookForPasskey() : how === "elsewhere" ? await askPasskey() : null;
       const w = await import("@/lib/wallet");
-      const session: Session = held ? await w.openWith(held) : how === "varial" ? await w.connectVarial() : await w.createPasskey();
+      const session: Session = held ? await w.openWith(held) : how === "create" || how === "elsewhere" ? await w.createPasskey() : await w.connectWallet(how);
       setSession(session);
       router.push(await firstStop(session));
     } catch (e) {
-      if (e instanceof (await import("@/lib/wallet")).WrongNetwork) setWrong(true);
+      if (e instanceof (await import("@/lib/wallet")).WrongNetwork) setWrong(how as WalletId);
       else say(explain(e), true);
       setBusy(null);
     }
@@ -67,20 +74,24 @@ export function SignIn() {
           {c.create}
         </Working>
       </button>
-      <p className="mt-7 text-center text-xs text-quiet">{c.varialLead}</p>
-      <button type="button" disabled={!!busy} onClick={() => go("varial")} className="btn btn-quiet mt-2 w-full">
-        <Working on={busy === "varial"}>
-          <Icon name="wallet" size={20} />
-          {c.varial}
-        </Working>
-      </button>
+      <p className="mt-7 text-center text-xs text-quiet">{c.walletLead}</p>
+      <div className="mt-2 grid gap-2">
+        {here.map((id) => (
+          <button key={id} type="button" disabled={!!busy} onClick={() => go(id)} className="btn btn-quiet w-full">
+            <Working on={busy === id}>
+              <Icon name="wallet" size={20} />
+              {c.connect(WALLETS[id])}
+            </Working>
+          </button>
+        ))}
+      </div>
       <button type="button" disabled={!!busy} onClick={() => go("elsewhere")} className="mx-auto mt-2 block min-h-11 px-3 text-xs text-quiet underline underline-offset-4">
         <Working on={busy === "elsewhere"}>{c.elsewhere}</Working>
       </button>
-      <Sheet open={wrong} onClose={() => setWrong(false)} title={c.network}>
-        <VarialMenu />
-        <p className="mt-4 text-quiet">{c.networkLead}</p>
-        <button type="button" className="btn btn-main mt-5 w-full" onClick={() => { setWrong(false); go("varial"); }}>
+      <Sheet open={!!wrong} onClose={() => setWrong(null)} title={wrong ? c.network(WALLETS[wrong]) : ""}>
+        {wrong === "varial" && <VarialMenu />}
+        <p className="mt-4 text-quiet">{wrong && wrong !== "varial" ? c.networkOther(WALLETS[wrong]) : c.networkLead}</p>
+        <button type="button" className="btn btn-main mt-5 w-full" onClick={() => { const again = wrong; setWrong(null); if (again) go(again); }}>
           {copy.states.retry}
         </button>
       </Sheet>

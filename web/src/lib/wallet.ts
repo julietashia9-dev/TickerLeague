@@ -1,14 +1,18 @@
-/** Two ways to sign: a passkey that opens a smart account, or a Stellar address in Varial. */
+/** Two ways to sign: a passkey that opens a smart account, or an address in a Stellar wallet. */
 import { Address, authorizeEntry, hash, StrKey, xdr } from "@stellar/stellar-sdk";
+import type { ModuleInterface } from "@creit.tech/stellar-wallets-kit/types";
 import type { SmartAccountKit } from "smart-account-kit";
 import { brand } from "@/config/brand";
 import { site } from "@/config/site";
 import { ask } from "./service";
+import { WALLETS, type WalletId } from "./wallets";
 import { call, league, Refused, server, simulate, v, type Val } from "./chain";
 
 export interface Session {
-  kind: "passkey" | "varial";
+  kind: "passkey" | "wallet";
   address: string;
+  /** Which wallet holds the address. Varial if it isn't said. */
+  wallet?: WalletId;
   /** Which of the account's rules this passkey belongs to. A backup has its own. */
   rule?: number;
   /** The passkey's public id, so a reload doesn't have to ask which one to use. */
@@ -34,15 +38,14 @@ function passkeys(): Promise<SmartAccountKit> {
   );
   return kit;
 }
-async function varial() {
-  const [{ StellarWalletsKit }, { VarialModule, VARIAL_ID }, { Networks }] = await Promise.all([
-    import("@creit.tech/stellar-wallets-kit/sdk"),
-    import("@creit.tech/stellar-wallets-kit/modules/varial"),
-    import("@creit.tech/stellar-wallets-kit/types"),
-  ]);
-  StellarWalletsKit.init({ modules: [new VarialModule()], selectedWalletId: VARIAL_ID, network: Networks.TESTNET });
-  return StellarWalletsKit;
-}
+const modules = {
+  varial: async () => new (await import("@creit.tech/stellar-wallets-kit/modules/varial")).VarialModule(),
+  hana: async () => new (await import("@creit.tech/stellar-wallets-kit/modules/hana")).HanaModule(),
+  klever: async () => new (await import("@creit.tech/stellar-wallets-kit/modules/klever")).KleverModule(),
+  onekey: async () => new (await import("@creit.tech/stellar-wallets-kit/modules/onekey")).OneKeyModule(),
+  scopuly: async () => new (await import("@creit.tech/stellar-wallets-kit/modules/scopuly")).ScopulyModule(),
+};
+const wallet = (id: WalletId = "varial"): Promise<ModuleInterface> => modules[id]();
 
 const keep = (s: Session) => {
   localStorage.setItem(KEEP, JSON.stringify(s));
@@ -122,17 +125,18 @@ async function ruleOf(credentialId: string): Promise<number | null> {
   }));
   return mine?.id ?? null;
 }
-/** Varial is set to a different network from the league. */
+/** The wallet is set to a different network from the league. */
 export class WrongNetwork extends Error {}
 
-export async function connectVarial(): Promise<Session> {
-  const w = await varial();
-  const { address } = await w.fetchAddress();
-  const { networkPassphrase } = await w.getNetwork();
-  if (networkPassphrase !== league.passphrase) throw new WrongNetwork();
+export async function connectWallet(id: WalletId): Promise<Session> {
+  const w = await wallet(id);
+  const { address } = await w.getAddress();
+  // Hana and OneKey can't say which network they're on. A signature for the wrong one is refused below.
+  const on = await w.getNetwork().catch(() => null);
+  if (on && on.networkPassphrase !== league.passphrase) throw new WrongNetwork();
   // An address that has never been used here has to be opened before it can approve anything.
   await ask("open", { address });
-  return keep({ kind: "varial", address });
+  return keep({ kind: "wallet", address, wallet: id });
 }
 /** Adds a second passkey as a rule of its own, so either one alone opens the account. */
 export async function addBackup(s: Session, name?: string): Promise<void> {
@@ -158,7 +162,7 @@ async function sign(s: Session, entry: xdr.SorobanAuthorizationEntry): Promise<s
     await attach(k, s.address, s.passkey!);
     return k.signAuthEntry(entry.toXdr("base64"), { contextRuleIds: Array(callsIn(entry.rootInvocation)).fill(s.rule ?? 0) });
   }
-  const w = await varial();
+  const w = await wallet(s.wallet);
   const until = (await server.getLatestLedger()).sequence + HOUR_OF_LEDGERS;
   const signed = await authorizeEntry(
     entry,
@@ -166,7 +170,9 @@ async function sign(s: Session, entry: xdr.SorobanAuthorizationEntry): Promise<s
       const { signedAuthEntry } = await w.signAuthEntry(preimage.toXdr("base64"), {
         address: s.address, networkPassphrase: league.passphrase,
       });
-      return { signature: Uint8Array.from(atob(signedAuthEntry), (c) => c.charCodeAt(0)) as never, publicKey: s.address };
+      const signature = Uint8Array.from(atob(signedAuthEntry), (c) => c.charCodeAt(0));
+      if (signature.length !== 64) throw new Error(`${WALLETS[s.wallet ?? "varial"]} didn’t send back an approval we can use.`);
+      return { signature: signature as never, publicKey: s.address };
     },
     until,
     league.passphrase,
@@ -182,7 +188,7 @@ export interface Done {
 /** One action: work out what needs approving, have the player approve it, send it. */
 /** Lets the connected wallet hold assets it never has, so a withdrawal has somewhere to land. */
 export async function makeRoom(s: Session, to: string, assets: number[]): Promise<void> {
-  if (s.kind !== "varial" || to !== s.address) return;
+  if (s.kind === "passkey" || to !== s.address) return;
   for (const i of assets) {
     // Nothing to sign means the wallet can hold it already.
     const sim = await simulate(call(league.tokens[i], "trust", [v.addr(to)]));
