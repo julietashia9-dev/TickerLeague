@@ -116,7 +116,7 @@ function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft:
   const [mode, setMode] = useState<"classic" | "h2h" | "cup">("classic");
   const [removing, setRemoving] = useState(false);
   const c = copy.leagues;
-  if (!mini.data) return <Wait on={mini} rows={3} />;
+  if (!mini.data || !me.data) return <Wait on={mini.data ? me : mini} rows={3} />;
   const owner = mini.data.owner === me.data?.player;
   const remove = async (player: string) => {
     const name = mini.data!.rows.find((r) => r.player === player)?.name ?? "";
@@ -155,7 +155,8 @@ function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft:
 
 export function Leagues() {
   const { me, session, act, busy, say, state } = useApp();
-  const id = me.data?.player;
+  // Known from sign-in, before the rest of the player has loaded.
+  const id = session?.address;
   const [starts, setStarts] = useState<number | null>(null);
   const mine = useService<{ code: string; name: string }[]>(id ? `minis/${id}` : null);
   const club = useService<Member[]>(me.data?.club ? `club/${me.data.club}` : null, 120);
@@ -178,7 +179,7 @@ export function Leagues() {
   async function go(e: React.FormEvent) {
     e.preventDefault();
     if (sheet === "create") {
-      const from = starts ?? state.data?.next ?? 0;
+      const from = starts ?? state.data!.next;
       const done = await act("mini", "minis", "create", [v.addr(id!), v.str(text.trim()), v.u32(from)]);
       if (!done) return;
       setSheet(String(done.value));
@@ -241,7 +242,7 @@ export function Leagues() {
                 </select>
               </label>
             )}
-            <button className="btn btn-main min-h-14" disabled={text.trim().length < (sheet === "create" ? 3 : 6) || !!busy}>
+            <button className="btn btn-main min-h-14" disabled={!id || !state.data || text.trim().length < (sheet === "create" ? 3 : 6) || !!busy}>
               <Working on={busy === "mini"}>{sheet === "create" ? c.go : c.joinGo}</Working>
             </button>
           </form>

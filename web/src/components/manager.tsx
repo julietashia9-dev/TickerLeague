@@ -27,7 +27,7 @@ export function ManagerPage() {
 }
 function Profile() {
   const id = useSearchParams().get("id") ?? "";
-  const { state, me, act, busy, say } = useApp();
+  const { state, me, session, act, busy, say } = useApp();
   const router = useRouter();
   const found = useService<Player>(id ? `player/${id}` : null, 60);
   const list = useService<Manager[]>("managers");
@@ -57,7 +57,7 @@ function Profile() {
         <Pitch squad={last.squad} className="min-h-[25rem] rounded-[28px] shadow-lift" under={(_, i) => (now ? <Points n={now.each[i]} /> : `${last.squad!.shares[i] * 10}%`)} />
       )}
       {row && !mine && (
-        <button type="button" disabled={!p.accepting || following || !!state.staleSince} onClick={() => (me.data ? setOpen(true) : router.push("/signin"))} className="btn btn-main mt-4 min-h-14 w-full">
+        <button type="button" disabled={!p.accepting || following || !!state.staleSince || (!!session && me.data === undefined)} onClick={() => (me.data ? setOpen(true) : router.push(session ? "/name" : "/signin"))} className="btn btn-main mt-4 min-h-14 w-full">
           {following ? copy.following.title : p.accepting ? c.follow : c.closed}
         </button>
       )}
@@ -198,7 +198,7 @@ export function Following() {
 }
 
 export function Followers() {
-  const { me, act, busy } = useApp();
+  const { me, session, act, busy } = useApp();
   const id = me.data?.player;
   const rows = useService<PotRow[]>(id ? `followers/${id}` : null, 60);
   const [behind, setBehind] = useState<number | null>(null);
@@ -211,6 +211,7 @@ export function Followers() {
       live = false;
     };
   }, [id]);
+  if (session && me.data === undefined) return <Wait on={me} tall rows={3} />;
   if (!me.data) return <><Title back="/me">{c.title}</Title><Empty text={c.empty} go={copy.me.signIn} href="/signin" icon="following" /></>;
   const earned = me.data.earned.reduce((n, f) => n + units(f.amount), 0);
   return (
