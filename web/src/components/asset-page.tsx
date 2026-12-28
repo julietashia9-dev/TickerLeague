@@ -8,8 +8,7 @@ import { useApp } from "@/lib/app";
 import { poolSize } from "@/lib/chain";
 import { useService } from "@/lib/service";
 import { day, dollars, percent, price, short } from "@/lib/words";
-import { Shirt } from "./shirt";
-import { Ground } from "./pitch";
+import { PlayerCard } from "./player-card";
 import { AssetFacts } from "./asset-facts";
 import { Icon } from "./icons";
 import { Part, Title } from "./ui";
@@ -93,15 +92,10 @@ export function AssetPage({ code }: { code: string }) {
   return (
     <>
       <Title back="/matchday">{a.name}</Title>
-      <div className="pitch flex items-center gap-5 rounded-[28px] p-6 text-chalk shadow-lift">
-        <Ground faint />
-        <Shirt id={a.id} size={118} />
-        <div>
-          <p className="num text-xl font-bold text-chalk/85">{a.code}</p>
-          <p className="num text-[2.750rem] font-extrabold leading-none">{live ? price(live) : "…"}</p>
-          <p className={`num mt-1 text-lg font-bold ${move < 0 ? "text-[#ff9b84]" : "text-[#7be79b]"}`}>{percent(move)}</p>
-        </div>
+      <div className="pt-5 sm:pt-7">
+        <PlayerCard id={a.id} wide value={live ? price(live) : "…"} />
       </div>
+      <p className={`mt-3 text-center font-semibold ${tone(move)}`}>{percent(move)} <span className="font-normal text-quiet">{copy.statsTable.move.toLowerCase()}</span></p>
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <Link href={`/squad?put=${a.id}`} className="btn btn-main min-h-14">{c.put}</Link>
         <button type="button" aria-pressed={watch.watching(a.id)} onClick={() => watch.toggle(a.id)} className={`btn min-h-14 ${watch.watching(a.id) ? "text-gold" : ""}`}>

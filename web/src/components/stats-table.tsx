@@ -11,6 +11,7 @@ import { useService } from "@/lib/service";
 import { useWatchlist } from "@/lib/watch";
 import { percent, price, tone } from "@/lib/words";
 import { Icon } from "./icons";
+import { PlayersForm } from "./player-card";
 import { Logo } from "./shirt";
 import { Title, Wait } from "./ui";
 
@@ -69,6 +70,7 @@ export function StatsTable() {
   return (
     <>
       <Title>{c.title}</Title>
+      <div className="mb-6"><PlayersForm compact /></div>
       <div role="radiogroup" aria-label={c.filter} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {filters.map(([k, label]) => (
           <button key={k} type="button" role="radio" aria-checked={only === k} onClick={() => setOnly(k)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${only === k ? "bg-ink text-chalk" : "bg-line text-quiet"}`}>

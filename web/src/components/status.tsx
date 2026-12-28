@@ -8,6 +8,7 @@ import { CHIPS, signed } from "@/game/squad";
 import { assetOfTheWeek, dreamTeam, useStats, type Pulse } from "@/lib/stats";
 import { tone } from "@/lib/words";
 import { Icon } from "./icons";
+import { PlayerCard } from "./player-card";
 import { Pitch, Points } from "./pitch";
 import { Logo } from "./shirt";
 import { Empty, Part, Title, Wait } from "./ui";
@@ -79,13 +80,8 @@ export function Status() {
 
       {star !== null && done && (
         <Part title={c.star}>
-          <Link href={`/asset/${ASSETS[star].code.toLowerCase()}`} className="pitch flex items-center gap-4 rounded-[24px] p-4 text-chalk shadow-lift">
-            <Logo id={star} size={52} />
-            <span className="flex-1">
-              <span className="num block text-2xl font-bold">{ASSETS[star].code}</span>
-              <span className="text-sm text-chalk/85">{ASSETS[star].name}</span>
-            </span>
-            <span className="num text-3xl font-extrabold">{signed(done.points[star]!)}</span>
+          <Link href={`/asset/${ASSETS[star].code.toLowerCase()}`} className="mt-9 block rounded-[14px]">
+            <PlayerCard id={star} wide value={signed(done.points[star]!)} tone={done.points[star]!} />
           </Link>
         </Part>
       )}
