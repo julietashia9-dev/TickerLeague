@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useVersion } from "@/lib/version";
 import { useCallback, useEffect, useState } from "react";
 import { copy, DIVISIONS, REAL } from "@/copy";
-import { ASSETS } from "@/game/assets";
 import { clubName } from "@/config/clubs";
 import { signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
@@ -12,8 +11,8 @@ import type { Entry } from "@/lib/service";
 import { day, dollars, ordinal, percent, short, toUnits, tone, units } from "@/lib/words";
 import { Crest } from "./club-picker";
 import { Icon } from "./icons";
-import { Logo } from "./shirt";
-import { Empty, Part, Sheet, Title, Wait, Working } from "./ui";
+import { Actions, Balance, HIDDEN, Holdings, Shelves, useHidden } from "./me-money";
+import { Empty, Sheet, Title, Wait, Working } from "./ui";
 
 export interface OnChainPot {
   manager: string; holdings: bigint[]; put_in: bigint; best: bigint; mode: number; floor: bigint; rate: bigint; approved: number | null; leaving: boolean;
@@ -85,6 +84,7 @@ export function Me() {
   const [sheet, setSheet] = useState<"put" | "withdraw" | "take" | null>(null);
   const [amount, setAmount] = useState("");
   const [to, setTo] = useState("");
+  const [hidden] = useHidden();
   const c = copy.me;
   if (session === null) return <><Title>{c.title}</Title><Empty text={c.signedOut} go={c.signIn} href="/signin" icon="me" /></>;
   if (me.data === null) return <><Title>{c.title}</Title><Empty text={copy.matchday.empty} go={copy.name.go} href="/name" icon="me" /></>;
@@ -123,25 +123,8 @@ export function Me() {
           </button>
         </div>
       )}
-      <div className="overflow-hidden rounded-[28px] bg-ink text-chalk shadow-lift">
-        <div className="grid grid-cols-2 divide-x divide-chalk/10">
-          <div className="p-5">
-            <p className="text-sm text-chalk/75">{c.own}</p>
-            <p className="num mt-1 text-[2.125rem] font-extrabold leading-none">{own ? dollars(own.value) : "…"}</p>
-            {own && Number(own.put_in) > 0 && <p className={`num mt-1.5 font-semibold ${own.value < units(own.put_in) - 0.01 ? "text-[#ff9b84]" : "text-brand"}`}>{percent(own.value / units(own.put_in) - 1)}</p>}
-          </div>
-          <div className="p-5">
-            <p className="text-sm text-chalk/75">{c.cash}</p>
-            <p className="num mt-1 text-[2.125rem] font-extrabold leading-none">{vault.data ? dollars(vault.data.cash) : "…"}</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-px bg-chalk/10 text-[0.9375rem] font-semibold">
-          <Link href="/add-money" className="grid min-h-13 place-items-center bg-ink hover:bg-chalk/5">{c.add}</Link>
-          <button type="button" onClick={() => setSheet("put")} className="min-h-13 bg-ink hover:bg-chalk/5">{c.put}</button>
-          <button type="button" onClick={() => setSheet("withdraw")} className="min-h-13 bg-ink hover:bg-chalk/5">{c.withdraw}</button>
-          <button type="button" onClick={() => setSheet("take")} className="min-h-13 bg-ink hover:bg-chalk/5">{c.take}</button>
-        </div>
-      </div>
+      <Balance value={own ? own.value : vault.data ? 0 : null} putIn={own ? units(own.put_in) : 0} cash={vault.data ? vault.data.cash : null} />
+      <Actions onFund={() => setSheet("put")} onWithdraw={() => setSheet("withdraw")} onSend={() => setSheet("take")} />
       {p.vault && (
         <a href={explorer("contract", p.vault)} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-between text-sm text-quiet">
           <span>{c.vault} <span className="num font-semibold text-text">{short(p.vault)}</span>. {c.onlyYou}</span>
@@ -149,50 +132,37 @@ export function Me() {
         </a>
       )}
 
-      {own && own.holdings.some((h) => h > 0n) && (
-        <ul className="card mt-4 divide-y divide-line px-4">
-          {own.holdings.map((h, i) => h > 0n && (
-            <li key={i} className="flex min-h-13 items-center gap-3">
-              <Logo id={i} size={28} />
-              <span className="flex-1 font-medium">{ASSETS[i].code}</span>
-              <span className="num font-bold">{(Number(h) / (i === 7 ? 1e8 : 1e7)).toLocaleString("en-US", { maximumFractionDigits: i === 7 ? 6 : 2 })}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {own && <Holdings holdings={own.holdings} prices={state.data?.live?.prices ?? state.data?.open?.prices} />}
 
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Link href="/following" className="btn">{copy.following.title}</Link>
         <Link href="/followers" className="btn">{copy.followers.title}</Link>
       </div>
 
-      <Part title={c.badges}>
-        {won.length ? (
+      <Shelves
+        badges={won.length ? (
           <ul className="flex flex-wrap gap-2">
             {won.map((b) => <li key={b} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-lift"><Icon name="trophy" size={17} className="text-gain" />{b}</li>)}
           </ul>
         ) : <p className="text-quiet">{c.noBadges}</p>}
-      </Part>
-
-      <Part title={c.history} action={<Link href="/history" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold">{copy.gwHistory.open}<Icon name="go" size={14} className="text-gain" /></Link>}>
-        <History entries={p.entries} />
-      </Part>
-
-      {p.trades.length > 0 && (
-        <Part title={c.trades}>
+        history={<>
+          <History entries={p.entries} />
+          <Link href="/history" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold">{copy.gwHistory.open}<Icon name="go" size={14} className="text-gain" /></Link>
+        </>}
+        trades={p.trades.length ? (
           <ul className="card divide-y divide-line px-4">
             {p.trades.slice(0, 8).map((t) => (
               <li key={t.id}>
                 <a href={explorer("tx", t.tx)} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-3">
                   <span className="flex-1 text-sm text-quiet">{day(t.at)}</span>
-                  <span className="num font-bold">{dollars(units(t.after))}</span>
+                  <span className="num font-bold">{hidden ? HIDDEN : dollars(units(t.after))}</span>
                   <Icon name="out" size={16} className="text-quiet" />
                 </a>
               </li>
             ))}
           </ul>
-        </Part>
-      )}
+        ) : <p className="text-quiet">{c.noTrades}</p>}
+      />
 
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet === "put" ? c.put : sheet === "take" ? c.take : c.withdraw}>
         {sheet === "put" && (
