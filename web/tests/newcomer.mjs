@@ -48,10 +48,15 @@ await step("passkey account", async () => {
 });
 await step("name and vault", async () => {
   await page.getByLabel("Manager name").fill(name);
-  await page.getByRole("button", { name: /Your football club/ }).click();
-  await page.getByRole("combobox").fill("arsen");
-  await page.getByRole("option", { name: "Arsenal" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.screenshot({ path: `${out}/name-league.png` });
+  await page.getByRole("button", { name: /Premier League/ }).click();
+  await page.getByPlaceholder("Find a club").fill("arsen");
+  await page.getByRole("button", { name: "Arsenal" }).click();
+  await page.screenshot({ path: `${out}/name-club.png` });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.screenshot({ path: `${out}/name-ready.png` });
+  await page.getByRole("button", { name: "Open my vault" }).click();
   await page.waitForURL("**/squad", { timeout: 40_000 });
 });
 await step("first squad", async () => {
