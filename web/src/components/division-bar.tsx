@@ -6,13 +6,13 @@ import { Jersey } from "./shirt";
 /** Places in each division. Division 4 grows to fit everybody. */
 export const SEATS = [20, 40, 80, 160, 0];
 
-interface Colours { ground: string; kit: [body: string, trim: string]; wedge: string; crest: [fill: string, mark: string] }
+interface Colours { ground: [from: string, to: string]; kit: [body: string, trim: string]; wedge: string; crest: [fill: string, mark: string] }
 const COLOURS: Colours[] = [
-  { ground: "linear-gradient(100deg, #5b3d08, #a87616)", kit: ["#e9b949", "#17342a"], wedge: "#f3cf6b", crest: ["#17342a", "#f3cf6b"] },
-  { ground: "linear-gradient(100deg, #0c1b15, #2c4d40)", kit: ["#f5f8f6", "#e9b949"], wedge: "#f5f8f6", crest: ["#17342a", "#e9b949"] },
-  { ground: "linear-gradient(100deg, #0f5a2c, #1f9a4c)", kit: ["#44cf6c", "#0b2a17"], wedge: "#44cf6c", crest: ["#0b2a17", "#44cf6c"] },
-  { ground: "linear-gradient(100deg, #10402a, #1d6b45)", kit: ["#17342a", "#44cf6c"], wedge: "#f5f8f6", crest: ["#178040", "#f5f8f6"] },
-  { ground: "linear-gradient(100deg, #34473f, #5d766b)", kit: ["#dfe7e2", "#4a6358"], wedge: "#f5f8f6", crest: ["#4a6358", "#f5f8f6"] },
+  { ground: ["#5b3d08", "#8f6310"], kit: ["#e9b949", "#17342a"], wedge: "#f3cf6b", crest: ["#17342a", "#f3cf6b"] },
+  { ground: ["#0c1b15", "#2c4d40"], kit: ["#f5f8f6", "#e9b949"], wedge: "#f5f8f6", crest: ["#17342a", "#e9b949"] },
+  { ground: ["#0f5a2c", "#17803f"], kit: ["#44cf6c", "#0b2a17"], wedge: "#44cf6c", crest: ["#0b2a17", "#44cf6c"] },
+  { ground: ["#10402a", "#1d6b45"], kit: ["#17342a", "#44cf6c"], wedge: "#f5f8f6", crest: ["#178040", "#f5f8f6"] },
+  { ground: ["#34473f", "#5d766b"], kit: ["#dfe7e2", "#4a6358"], wedge: "#f5f8f6", crest: ["#4a6358", "#f5f8f6"] },
 ];
 const STAR = Array.from({ length: 10 }, (_, i) => {
   const [r, turn] = [i % 2 ? 6 : 14, (i * Math.PI) / 5 - Math.PI / 2];
@@ -43,7 +43,7 @@ export function DivisionBar({ division, href, note, as: Name = "span" }: { divis
   const seats = SEATS[division];
   const inside = (
     <>
-      <span className="absolute inset-0 overflow-hidden" style={{ background: t.ground }}>
+      <span className="absolute inset-0 overflow-hidden">
         <Crest division={division} className="absolute -bottom-[45%] left-[38%] h-[190%] opacity-[0.09]" />
         <span className="absolute inset-y-0 right-0 w-[24%] transition-[width] duration-300 ease-settle [clip-path:polygon(32%_0,100%_0,100%_100%,0_100%)] group-hover:w-[27%] sm:w-[17%] sm:group-hover:w-[19%]" style={{ background: t.wedge }} />
         {division === 0 && <span className="absolute inset-y-0 left-0 w-1.5 bg-gold sm:w-2.5" />}
@@ -62,9 +62,10 @@ export function DivisionBar({ division, href, note, as: Name = "span" }: { divis
         <span className="mt-1 text-[0.6875rem] font-semibold leading-tight sm:mt-1.5 sm:text-sm">{note ?? (division < 2 ? REAL : seats ? c.leagues(seats / 20) : c.open)}</span>
       </span>
       <Crest division={division} className="absolute right-[7%] top-1/2 h-[58%] -translate-y-1/2 sm:right-[5%] sm:h-[68%]" />
-      <span className="absolute bottom-1.5 right-1.5 font-head text-xs text-ink sm:bottom-2.5 sm:right-3 sm:text-lg">{ordinal(division + 1)}</span>
+      <span className="absolute bottom-1.5 right-1.5 font-head text-xs text-ink sm:bottom-2.5 sm:right-3 sm:text-lg" style={{ background: t.wedge }}>{ordinal(division + 1)}</span>
     </>
   );
   const shape = "group relative block h-20 sm:h-[6.500rem]";
-  return href ? <Link href={href} className={shape}>{inside}</Link> : <div className={shape}>{inside}</div>;
+  const style = { background: `linear-gradient(100deg, ${t.ground[0]}, ${t.ground[1]}) ${t.ground[1]}` };
+  return href ? <Link href={href} className={shape} style={style}>{inside}</Link> : <div className={shape} style={style}>{inside}</div>;
 }
