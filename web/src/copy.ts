@@ -11,10 +11,11 @@ export const copy = {
   welcome: {
     kicker: "Fantasy football where the players are real assets",
     title: ["Pick five.", "Pick a captain.", "Climb the league."],
-    lead: "Your players are real assets on Stellar: dollars in goal, Treasuries at the back, Bitcoin up front. When their prices rise you gain points, and when they fall you lose them.",
-    start: "Start playing", divisions: "See the divisions", watch: "Watch a season", movers: "Since the last deadline",
+    lead: "Do you have what it takes to win?",
+    play: "Play now", divisions: "See the divisions", watch: "Watch a season", movers: "Since the last deadline",
     climb: "Five divisions, one way in", climbLead: "Everyone starts in Division 4. Finish in the top three of your league to go up.",
   },
+  footer: { label: "More of the league", built: "Built on Stellar" },
   signIn: {
     title: "Sign in with a passkey", lead: "There’s no password or email. You sign in with your phone’s fingerprint or face.",
     create: "Create a passkey", again: "Use my passkey", varial: "Connect Varial",
@@ -26,7 +27,7 @@ export const copy = {
     club: "Your football club", clubHint: "You’ll join its league too", none: "No club", go: "Continue", working: "Opening your vault",
   },
   squad: {
-    title: "Your squad", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
+    title: "Your squad", formation: "Formation", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
     locked: "Sealed. Nobody can read it until the deadline.", bought: "Locked. Your five are being bought now.",
     free: "Free transfers", extra: "extra, 4 points each", split: "Share of your money", captain: "Captain", vice: "Vice-captain",
     swap: "Swap", reset: "Undo my changes", chips: "Chips", chipNone: "No chip", total: "of 100%", shared: "Money placed", order: "Swap order", firstFree: "Free this time",

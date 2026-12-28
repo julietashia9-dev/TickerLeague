@@ -7,9 +7,10 @@ import type { Squad } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { liveScore } from "@/lib/live";
 import { percent, price, tone } from "@/lib/words";
+import { Footer } from "./footer";
 import { Icon } from "./icons";
+import { Logotype } from "./logotype";
 import { Pitch, Points } from "./pitch";
-import { Mark } from "./shell";
 import { Logo } from "./shirt";
 import { Countdown } from "./ui";
 
@@ -21,30 +22,30 @@ export function Welcome() {
   const now = liveScore(s, SHOWN);
   const w = copy.welcome;
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pb-20 sm:px-6">
+    <div className="mx-auto max-w-[76rem] px-4 pb-6 sm:px-6">
       <header className="flex h-20 items-center justify-between">
-        <Mark />
+        <Logotype />
         <Link href={session ? "/matchday" : "/signin"} className="btn min-h-11 px-5">
-          {session ? copy.tabs.matchday : copy.me.signIn}
+          {w.play}
         </Link>
       </header>
 
       <section className="grid items-center gap-8 rounded-[36px] bg-sheet p-3 shadow-lift lg:grid-cols-[1fr_1.05fr] lg:gap-4">
-        <div className="px-4 pb-2 pt-8 sm:px-8 lg:py-12 lg:pl-12">
-          <h1 className="text-[clamp(2.500rem,6vw,4.250rem)] font-semibold leading-[1.04]">
+        <div className="min-w-0 px-3 pb-2 pt-6 sm:px-8 lg:py-12 lg:pl-12">
+          <h1 className="text-[clamp(1.875rem,9vw,3.500rem)] font-semibold leading-[1.04]">
             {w.title.map((line, i) => (
               <span key={line} className={`rise block ${i === 1 ? "text-soft" : ""}`} style={{ animationDelay: `${i * 90}ms` }}>
                 {i === w.title.length - 1 ? <span className="mark">{line}</span> : line}
               </span>
             ))}
           </h1>
-          <p className="mt-6 max-w-[42ch] text-[1.0625rem] leading-relaxed text-quiet">{w.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={session ? "/squad" : "/signin"} className="btn btn-main min-h-14 px-8 text-[1.0625rem]">
-              {w.start}
+          <p className="mt-4 text-lg text-quiet sm:mt-6 sm:text-xl">{w.lead}</p>
+          <div className="mt-6 flex gap-2 sm:mt-8 sm:gap-3">
+            <Link href={session ? "/squad" : "/signin"} className="btn btn-main min-h-14 max-sm:flex-1 max-sm:!pl-3 max-sm:!pr-12 max-sm:text-[0.9375rem] sm:text-[1.0625rem]">
+              {w.play}
             </Link>
-            <Link href="/replay?watch=1" className="btn min-h-14">
-              <Icon name="replay" size={19} />
+            <Link href="/replay?watch=1" className="btn min-h-14 max-sm:flex-1 max-sm:px-2 max-sm:text-[0.9375rem]">
+              <Icon name="replay" size={19} className="max-sm:hidden" />
               {w.watch}
             </Link>
           </div>
@@ -52,8 +53,8 @@ export function Welcome() {
         <div className="overflow-hidden rounded-[28px]">
           <Pitch
             squad={SHOWN}
-            size={88}
-            className="min-h-[34rem] sm:min-h-[36rem]"
+            size={66}
+            className="min-h-[22rem] sm:min-h-[32rem]"
             under={(_, i) => (now ? <Points n={now.each[i]} /> : copy.matchday.livePrice)}
           />
           <div className="flex items-center justify-between bg-ink px-5 py-4 text-chalk">
@@ -98,8 +99,8 @@ export function Welcome() {
           {DIVISIONS.map((name, i) => (
             <li
               key={name}
-              className={`num flex min-h-14 items-center justify-between rounded-2xl border-2 px-5 text-xl font-bold ${i < 2 ? "border-gold bg-gold/12" : "border-dashed border-quiet/35"}`}
-              style={{ marginInline: `${(4 - i) * 3.5}%` }}
+              className={`num flex min-h-14 whitespace-nowrap items-center justify-between rounded-2xl border-2 px-5 text-xl font-bold ${i < 2 ? "border-gold bg-gold/12" : "border-dashed border-quiet/35"}`}
+              style={{ marginInline: `${(4 - i) * 2.5}%` }}
             >
               {name}
               {i < 2 && <span className="font-sans text-xs font-semibold text-goldtext">{REAL}</span>}
@@ -107,6 +108,8 @@ export function Welcome() {
           ))}
         </ol>
       </section>
+
+      <Footer />
     </div>
   );
 }

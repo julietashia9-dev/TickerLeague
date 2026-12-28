@@ -8,7 +8,7 @@ TickerLeague is a fantasy league where the players are real assets on Stellar: d
 
 Open **[tickerleague.vercel.app](https://tickerleague.vercel.app)** on your phone or computer.
 
-- To pick a squad, press *Start playing*, make a passkey, choose a name, tap five shirts and lock. It takes under two minutes. You don't need a wallet or any XLM.
+- To pick a squad, press *Play now*, make a passkey, choose a name, tap five shirts and lock. It takes under two minutes. You don't need a wallet or any XLM.
 - To play a whole career in ten minutes, open *Season replay* and play five past seasons, one in each division, on real past prices.
 
 ## Run it
