@@ -21,7 +21,19 @@ export async function askPasskey(only?: string, quiet = false): Promise<string> 
     ...(quiet && { uiMode: "immediate" }),
   } as CredentialRequestOptions)) as PublicKeyCredential | null;
   if (!got) throw new Error("No account was found for that passkey.");
+  clearLabel(got);
   return toBase64Url(got.rawId);
+}
+
+/**
+ * Passkeys made before 28 December carry a "TickerLeague — date, time" label that the phone repeats on every
+ * sign-in. Where the browser can (Chrome with Google Password Manager), tell it the label is now blank.
+ */
+function clearLabel(got: PublicKeyCredential) {
+  const handle = (got.response as AuthenticatorAssertionResponse).userHandle;
+  const signal = (PublicKeyCredential as unknown as { signalCurrentUserDetails?: (o: object) => Promise<void> }).signalCurrentUserDetails;
+  if (!handle || !signal) return;
+  signal.call(PublicKeyCredential, { rpId: location.hostname, userId: toBase64Url(handle), name: "", displayName: "" }).catch(() => {});
 }
 
 /** Asks only if this phone holds a passkey for the league. Null if it doesn't, can't tell, or the player said no. */
