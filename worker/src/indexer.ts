@@ -12,6 +12,11 @@ interface Table {
 }
 export const json = (x: unknown) => JSON.stringify(x, (_, y) => (typeof y === "bigint" ? String(y) : y));
 
+/** Pages of events in one go. Each event writes to the database, and a run may do that 1,000 times. */
+const PAGES = 2;
+/** Ledgers to read at a time when catching up after a stop: about three hours. */
+const STRETCH = 2_000;
+
 /** Table order, as the league contract has it. */
 const order = (a: Table["rows"][number], b: Table["rows"][number]) =>
   Number(b.points - a.points) || Number(b.index - a.index) || a.transfers - b.transfers || a.joined - b.joined;
@@ -42,17 +47,24 @@ export class Indexer {
       { type: "contract", topics: vaultEvents.map((n) => [v.sym(n).toXdr("base64"), "**"]) },
     ];
     let read = 0;
-    for (let page = 0; page < 20; page++) {
+    for (let page = 0; page < PAGES; page++) {
       const at = await this.cursor("events");
-      const got = await this.chain.server.getEvents(
-        at ? { filters, cursor: at, limit: 200 } : { filters, startLedger: this.league.since, limit: 200 },
-      );
+      const from = at ? Number(BigInt(at.split("-")[0]) >> 32n) : this.league.since;
+      let end = 0;
+      const got = await this.chain.server
+        .getEvents(at ? { filters, cursor: at, limit: 200 } : { filters, startLedger: from, limit: 200 })
+        .catch((e: Error) => {
+          // After a long stop there's too much to search at once. Reading a ledger again changes nothing.
+          if (!/processing limit/i.test(String(e?.message))) throw e;
+          end = from + STRETCH;
+          return this.chain.server.getEvents({ filters, startLedger: from, endLedger: end, limit: 200 });
+        });
       const tables = new Map<string, number[]>();
       for (const e of got.events) await this.take(e, tables);
       for (const id of tables.values()) await this.refreshTable(id[0], id[1], id[2]);
       await this.setCursor("events", got.cursor);
       read += got.events.length;
-      if (got.events.length < 200) break;
+      if (got.events.length < 200 && !end) break;
     }
     return read;
   }
