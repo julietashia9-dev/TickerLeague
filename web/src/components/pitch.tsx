@@ -2,6 +2,8 @@
 import { copy } from "@/copy";
 import { ASSETS, playsAs, positionOf, POSITIONS, tagOf, type Position } from "@/game/assets";
 import { signed, type Squad } from "@/game/squad";
+import { useState } from "react";
+import { AssetSheet } from "./asset-sheet";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 
@@ -84,6 +86,9 @@ interface Props {
 
 /** The starting five, in formation. */
 export function Pitch({ squad, under, onPick, picked, dim, flag, up = false, onFormation, dragging, over, className = "", children }: Props) {
+  // With nothing else to do on a tap, a shirt opens its asset's stats card.
+  const [card, setCard] = useState<number | null>(null);
+  const pick = onPick ?? setCard;
   const rows = formation(squad.starters, up);
   const depth = DEPTH[rows.length] ?? DEPTH[3];
   const shape = shapeOf(squad.starters, up);
@@ -129,19 +134,16 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, up = false, onF
             );
             const style = { animationDelay: `${(r * 2 + n) * 60}ms` };
             const cls = `drop flex flex-col items-center rounded-2xl p-[1.200cqw] transition-[background,transform,opacity,box-shadow] duration-200 ${picked === a ? "bg-chalk/20 ring-2 ring-brand" : ""} ${dim?.(a) ? "opacity-35" : ""} ${dragging === a ? "opacity-30" : ""} ${over === a ? "bg-chalk/25 ring-2 ring-chalk" : ""}`;
-            return onPick ? (
-              <button key={a} type="button" data-asset={a} onClick={() => onPick(a)} aria-pressed={picked === a} className={`${cls} active:scale-95`} style={style}>
+            return (
+              <button key={a} type="button" data-asset={a} onClick={() => pick(a)} aria-pressed={onPick ? picked === a : undefined} className={`${cls} active:scale-95`} style={style}>
                 {inside}
               </button>
-            ) : (
-              <div key={a} data-asset={a} className={cls} style={style}>
-                {inside}
-              </div>
             );
           })}
         </div>
       ))}
       {children}
+      {!onPick && <AssetSheet id={card} up={up} onClose={() => setCard(null)} />}
     </div>
   );
 }
