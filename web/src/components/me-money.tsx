@@ -9,13 +9,9 @@ import { Sheet } from "./ui";
 
 /** Phosphor fill paths, drawn on a 256 box. */
 const GLYPHS = {
-  add: "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z",
-  fund: "M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72A8,8,0,0,1,56,136h64V40a8,8,0,0,1,16,0v96h64a8,8,0,0,1,5.66,13.66Z",
-  withdraw: "M207.39,115.06A8,8,0,0,1,200,120H136v96a8,8,0,0,1-16,0V120H56a8,8,0,0,1-5.66-13.66l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,207.39,115.06Z",
-  send: "M231.4,44.34s0,.1,0,.15l-58.2,191.94a15.88,15.88,0,0,1-14,11.51q-.69.06-1.38.06a15.86,15.86,0,0,1-14.42-9.15L107,164.15a4,4,0,0,1,.77-4.58l57.92-57.92a8,8,0,0,0-11.31-11.31L96.43,148.26a4,4,0,0,1-4.58.77L17.08,112.64a16,16,0,0,1,2.49-29.8l191.94-58.2.15,0A16,16,0,0,1,231.4,44.34Z",
   badges: "M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Zm16,0a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z",
-  history: "M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z",
-  trades: "M42.34,85.66a8,8,0,0,1,0-11.32l32-32A8,8,0,0,1,88,48V72H208a8,8,0,0,1,0,16H88v24a8,8,0,0,1-13.66,5.66Zm171.32,84.68-32-32A8,8,0,0,0,168,144v24H48a8,8,0,0,0,0,16H168v24a8,8,0,0,0,13.66,5.66l32-32A8,8,0,0,0,213.66,170.34Z",
+  history: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z",
+  trades: "M224,48V152a16,16,0,0,1-16,16H112v16a8,8,0,0,1-13.66,5.66l-24-24a8,8,0,0,1,0-11.32l24-24A8,8,0,0,1,112,136v16h96V48H96v8a8,8,0,0,1-16,0V48A16,16,0,0,1,96,32H208A16,16,0,0,1,224,48ZM168,192a8,8,0,0,0-8,8v8H48V104h96v16a8,8,0,0,0,13.66,5.66l24-24a8,8,0,0,0,0-11.32l-24-24A8,8,0,0,0,144,72V88H48a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16H160a16,16,0,0,0,16-16v-8A8,8,0,0,0,168,192Z",
 } as const;
 type Glyph = keyof typeof GLYPHS;
 
@@ -89,21 +85,26 @@ export function Balance({ value, putIn, cash }: { value: number | null; putIn: n
   );
 }
 
-function Round({ icon, label, onClick, href }: { icon: Glyph; label: string; onClick?: () => void; href?: string }) {
+/** Thin arrows on a 24 box, as on a bank card's action row. */
+const ARROWS = { add: "M12 5v14M5 12h14", fund: "M12 19V5M6 11l6-6 6 6", withdraw: "M12 5v14M6 13l6 6 6-6", send: "M7 17 17 7M9 7h8v8" } as const;
+
+function Round({ icon, label, onClick, href }: { icon: keyof typeof ARROWS; label: string; onClick?: () => void; href?: string }) {
   const inner = (
     <>
-      <span className="grid size-11 place-items-center rounded-full bg-card text-gain shadow-lift"><Mark name={icon} /></span>
-      <span className="text-xs font-semibold leading-tight">{label}</span>
+      <span className="grid size-12 place-items-center rounded-full bg-chalk/10 transition-colors group-active:bg-chalk/20">
+        <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ARROWS[icon]} /></svg>
+      </span>
+      <span className="text-xs font-medium leading-tight text-chalk/85">{label}</span>
     </>
   );
-  const cls = "flex min-h-11 flex-col items-center gap-1.5 text-center";
+  const cls = "group flex min-h-11 flex-col items-center gap-2 text-center text-chalk";
   return href ? <Link href={href} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>;
 }
 
 export function Actions({ onFund, onWithdraw, onSend }: { onFund: () => void; onWithdraw: () => void; onSend: () => void }) {
   const c = copy.me;
   return (
-    <div className="mt-5 grid grid-cols-4 gap-2">
+    <div className="mt-3 grid grid-cols-4 gap-2 rounded-[24px] bg-ink px-3 py-4 shadow-lift">
       <Round icon="add" label={c.add} href="/add-money" />
       <Round icon="fund" label={c.put} onClick={onFund} />
       <Round icon="withdraw" label={c.withdraw} onClick={onWithdraw} />
@@ -117,7 +118,8 @@ export function Holdings({ holdings, prices }: { holdings: bigint[]; prices: num
   const [hidden] = useHidden();
   const rows = holdings
     .map((h, i) => {
-      const qty = Number(h) / (i === 7 ? 1e8 : 1e7);
+      // Every token in the vault, SolvBTC included, has 7 decimals.
+      const qty = Number(h) / 1e7;
       const p = prices?.[i];
       return { i, qty, worth: p && p > 0 ? qty * p : null };
     })
@@ -149,7 +151,12 @@ export function Shelves({ badges, history, trades }: Record<Shelf, ReactNode>) {
   return (
     <>
       <div className="mt-6 flex justify-center gap-8">
-        {(["badges", "history", "trades"] as const).map((k) => <Round key={k} icon={k} label={c[k]} onClick={() => setOpen(k)} />)}
+        {(["badges", "history", "trades"] as const).map((k) => (
+          <button key={k} type="button" onClick={() => setOpen(k)} className="flex min-h-11 flex-col items-center gap-1.5 text-center">
+            <span className="grid size-11 place-items-center rounded-full bg-gain/15 text-gain"><Mark name={k} /></span>
+            <span className="text-xs font-semibold leading-tight">{c[k]}</span>
+          </button>
+        ))}
       </div>
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open ? c[open] : ""}>
         {open === "badges" && badges}
