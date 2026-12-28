@@ -55,6 +55,8 @@
   --color-loss: var(--loss);
   --color-goldtext: var(--gold-text);
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Our own letters, for names and big numbers on graphics. Capitals only. */
+  --font-head: var(--font-terrace), "Arial Narrow", sans-serif;
   --shadow-lift: var(--shadow);
   --shadow-float: var(--float);
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,6 +143,26 @@
     .btn-main:not(:disabled):hover { background: #44cf6c; color: #0b2a17; }
     .btn-main:not(:disabled):hover::after { transform: translateY(-50%) rotate(45deg); }
   }
+  .slide-btn {
+    position: relative; display: inline-flex; min-height: 48px; align-items: center; overflow: hidden;
+    padding: 0 2.875rem 0 1.375rem; border-radius: 999px; background: #fff; color: #17342a; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow);
+  }
+  .slide-btn span { transition: transform 0.38s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  .slide-in, .slide-out { position: absolute; top: calc(50% - 9px); }
+  .slide-in { left: 1.125rem; transform: translateX(-2.75rem); }
+  .slide-out { right: 1.125rem; }
+  .slide-btn:active { transform: scale(0.97); }
+  @media (hover: hover) {
+    .slide-btn:hover .slide-in { transform: none; }
+    .slide-btn:hover .slide-text { transform: translateX(1.375rem); }
+    .slide-btn:hover .slide-out { transform: translateX(2.75rem); }
+  }
+  /* The two hero buttons stay side by side down to the narrowest phone. */
+  @media (max-width: 639px) {
+    .hero-btn { flex: 1 1 auto; gap: 0.3rem; padding-inline: 0.625rem; font-size: clamp(0.8125rem, 3.8vw, 1rem); }
+    .hero-btn.btn-main { padding-left: 0.875rem !important; padding-right: 3rem !important; }
+    .hero-btn.btn-main::after { width: 34px; height: 34px; }
+  }
   .card {
     background: var(--card);
     border-radius: 18px;
@@ -199,3 +221,6 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* A returning player is asked for their passkey, so the front page never flashes up first. */
+[data-back] .landing { visibility: hidden; }

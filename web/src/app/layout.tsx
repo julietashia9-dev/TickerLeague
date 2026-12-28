@@ -6,6 +6,7 @@ import { AppProvider } from "@/lib/app";
 import "./globals.css";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "400 700", variable: "--font-inter" });
+const terrace = localFont({ src: "../fonts/terrace.woff2", variable: "--font-terrace" });
 
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
@@ -23,12 +24,12 @@ export const viewport: Viewport = {
   ],
 };
 
-// Sets the theme before anything is drawn, so the page never flashes the wrong one.
-const THEME = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}`;
+// Before anything is drawn: the theme, and whether this player has been here before, so nothing flashes.
+const THEME = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(localStorage.getItem("session"))document.documentElement.dataset.back=""}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`} data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${terrace.variable} antialiased`} data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
       </head>
