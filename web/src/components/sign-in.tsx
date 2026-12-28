@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { copy, explain } from "@/copy";
-import { clubId, CLUBS } from "@/config/clubs";
+import { clubName, LEAGUES } from "@/config/clubs";
 import { useApp } from "@/lib/app";
 import { ask, type Player } from "@/lib/service";
 import { v } from "@/lib/chain";
@@ -11,10 +11,10 @@ import { installWay } from "@/lib/install";
 import { askPasskey, lookForPasskey, setOpen } from "@/lib/passkey";
 import type { Session } from "@/lib/wallet";
 import { WALLETS, walletsHere, type WalletId } from "@/lib/wallets";
+import { ClubGrid, Crest, LeagueList } from "./club-picker";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 import { Logotype } from "./logotype";
-import { SelectMenu } from "./select-menu";
 import { Sheet, Working } from "./ui";
 
 export function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
@@ -127,11 +127,16 @@ function VarialMenu() {
   );
 }
 
+const STEPS = 4;
+
+/** Joining, one question a screen: name, league, club, then a last look before the vault opens. */
 export function PickName() {
   const { act, busy, session } = useApp();
   const router = useRouter();
+  const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  const [club, setClub] = useState("");
+  const [league, setLeague] = useState<number | null>(null);
+  const [club, setClub] = useState(0);
   const [taken, setTaken] = useState(false);
   const c = copy.name;
   const good = /^[A-Za-z0-9]{3,16}$/.test(name);
@@ -143,51 +148,99 @@ export function PickName() {
     const t = setTimeout(async () => setTaken(!!(await ask<{ taken: boolean }>(`name/${name}`).catch(() => null))?.taken), 350);
     return () => clearTimeout(t);
   }, [name, good]);
-  async function join(e: React.FormEvent) {
-    e.preventDefault();
+  const go = (to: number) => {
+    setStep(to);
+    window.scrollTo({ top: 0 });
+  };
+  async function join() {
     if (!session || !good || taken) return;
-    const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(clubId(club))]);
+    const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(club)]);
     if (done) router.push(installWay() ? "/install" : "/squad");
   }
+  const [title, lead] = [
+    [c.title, c.hint],
+    [c.leagueTitle, c.leagueLead],
+    [league === null ? c.clubTitle : LEAGUES[league].name, c.clubLead],
+    [c.readyTitle, c.readyLead],
+  ][step];
+  const next: [string, boolean, () => void] | null =
+    step === 0 ? [c.go, good && !taken, () => go(1)] : step === 2 ? [c.go, club > 0, () => go(3)] : step === 3 ? [c.open, true, join] : null;
   return (
-    <Frame title={c.title}>
-      <form onSubmit={join} className="grid gap-6">
-        <label className="block">
-          <span className="mb-2 block font-semibold">{c.field}</span>
-          <input
-            className="field"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value.trim());
-              setTaken(false);
-            }}
-            maxLength={16}
-            autoComplete="nickname"
-            autoCapitalize="words"
-            spellCheck={false}
-            aria-invalid={taken}
-            aria-describedby="name-hint"
-          />
-          <span id="name-hint" className={`mt-2 block text-sm ${taken ? "font-semibold text-loss" : "text-quiet"}`}>
-            {taken ? c.taken : c.hint}
-          </span>
-        </label>
-        <div>
-          <span className="mb-2 block font-semibold">{c.club}</span>
-          <ClubPicker value={club} onChange={setClub} />
-          <span className="mt-2 block text-sm text-quiet">{c.clubHint}</span>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
+        {step > 0 ? (
+          <button type="button" onClick={() => go(step === 3 && !club ? 1 : step - 1)} disabled={!!busy} aria-label={c.back} className="grid size-11 place-items-center rounded-full">
+            <Icon name="back" />
+          </button>
+        ) : (
+          <span />
+        )}
+        <ol className="flex justify-center gap-1.5" aria-label={c.step(step + 1, STEPS)}>
+          {Array.from({ length: STEPS }, (_, i) => (
+            <li key={i} className={`h-1 rounded-full transition-all duration-300 ${i === step ? "w-6 bg-text" : i < step ? "w-3 bg-text/50" : "w-3 bg-line"}`} />
+          ))}
+        </ol>
+      </div>
+      <div key={step} className="mt-8 flex-1 animate-[rise_.35s_cubic-bezier(.22,1,.36,1)]">
+        <h1 className="text-[2.125rem] font-extrabold leading-[1.02]">{title}</h1>
+        {step !== 0 && <p className="mt-2.5 text-quiet">{lead}</p>}
+        <div className="mt-7">
+          {step === 0 && (
+            <form onSubmit={(e) => { e.preventDefault(); if (good && !taken) go(1); }}>
+              <label className="block">
+                <span className="sr-only">{c.field}</span>
+                <input
+                  className="field !min-h-16 !text-xl"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value.trim());
+                    setTaken(false);
+                  }}
+                  placeholder={c.field}
+                  maxLength={16}
+                  autoFocus
+                  autoComplete="nickname"
+                  autoCapitalize="words"
+                  spellCheck={false}
+                  aria-invalid={taken}
+                  aria-describedby="name-hint"
+                />
+                <span id="name-hint" className={`mt-2 block text-sm ${taken ? "font-semibold text-loss" : "text-quiet"}`}>
+                  {taken ? c.taken : c.hint}
+                </span>
+              </label>
+            </form>
+          )}
+          {step === 1 && (
+            <>
+              <LeagueList value={league} onPick={(l) => { if (l !== league) setClub(0); setLeague(l); go(2); }} />
+              <button type="button" onClick={() => { setClub(0); setLeague(null); go(3); }} className="mx-auto mt-5 flex min-h-11 items-center font-semibold text-quiet underline-offset-4 hover:underline">
+                {c.noClub}
+              </button>
+            </>
+          )}
+          {step === 2 && league !== null && <ClubGrid league={league} value={club} onPick={setClub} />}
+          {step === 3 && (
+            <div className="rounded-[28px] bg-ink p-5 text-chalk shadow-lift">
+              <div className="flex items-start justify-between gap-3">
+                {club ? <Crest id={club} size={64} /> : <span className="grid size-16 place-items-center rounded-[28%] bg-chalk/10"><Icon name="me" size={30} /></span>}
+                <span className="rounded-full bg-chalk/10 px-3 py-1.5 text-sm font-semibold">{c.division}</span>
+              </div>
+              <p className="mt-10 truncate text-[2rem] font-extrabold leading-none">{name}</p>
+              <p className="mt-2 text-chalk/70">{club ? clubName(club) : c.none}</p>
+            </div>
+          )}
         </div>
-        <button type="submit" disabled={!good || taken || !!busy} className="btn btn-main min-h-14">
-          <Working on={busy === "join"} text={c.working}>
-            {c.go}
-          </Working>
-        </button>
-      </form>
-    </Frame>
+      </div>
+      {next && (
+        <div className="sticky bottom-[max(1.25rem,env(safe-area-inset-bottom))] mt-6 bg-gradient-to-t from-ground from-60% pt-3">
+          <button type="button" disabled={!next[1] || !!busy} onClick={next[2]} className="btn btn-main min-h-14 w-full">
+            <Working on={busy === "join"} text={c.working}>
+              {next[0]}
+            </Working>
+          </button>
+        </div>
+      )}
+    </main>
   );
-}
-
-const CLUB_OPTIONS = [{ value: "", label: copy.name.none }, ...CLUBS.flatMap(([group, clubs]) => clubs.map((c) => ({ value: c, label: c, group })))];
-export function ClubPicker({ value, onChange }: { value: string; onChange: (club: string) => void }) {
-  return <SelectMenu label={copy.name.club} value={value} options={CLUB_OPTIONS} onChange={onChange} />;
 }

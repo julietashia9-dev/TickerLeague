@@ -33,7 +33,10 @@ export const copy = {
   },
   name: {
     title: "What should the table call you?", field: "Manager name", hint: "3 to 16 letters or numbers", taken: "Somebody has that name.",
-    club: "Your football club", clubHint: "You’ll join its league too", none: "No club", go: "Continue", working: "Opening your vault",
+    leagueTitle: "Pick your league", leagueLead: "Then your club. Its fans get a league of their own.", clubTitle: "Pick your club", clubLead: "You’ll join its league too.",
+    clubs: (n: number) => `${n} clubs`, find: "Find a club", noneFound: "No club by that name.", none: "No club", noClub: "I don’t follow a club", otherLeague: "Other leagues",
+    readyTitle: "Ready to play", readyLead: "Every manager starts in Division 4. Your vault opens next.", division: "Division 4",
+    go: "Continue", open: "Open my vault", working: "Opening your vault", step: (i: number, n: number) => `Step ${i} of ${n}`, back: "Back",
   },
   squad: {
     title: "Your squad", formation: "Formation", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
