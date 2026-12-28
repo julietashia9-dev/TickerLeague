@@ -47,27 +47,29 @@ const exchange = (d: Squad, a: number, b: number) => (roleOf(d, a) === "out" ? p
 /** Every formation five can stand in: one keeper, at least one defender. Defenders-midfielders-forwards. */
 export const FORMATIONS: [number, number, number][] = [[1, 0, 3], [1, 1, 2], [1, 2, 1], [2, 0, 2], [2, 1, 1], [2, 2, 0]];
 
-/** The squad that stands in a formation using only its own seven, changing as few starters as it can. */
+/** The squad that stands in a formation, from all eight assets, changing as little as it can: starters first, then the bench. */
 function arrange(d: Squad, [def, mid, fwd]: [number, number, number], up: boolean): { squad: Squad; up: boolean } | null {
+  const all = ASSETS.map((a) => a.id);
   const seven = [...d.starters, ...d.bench];
-  let best: { five: number[]; up: boolean; kept: number } | null = null;
-  for (let skip = 0; skip < 21; skip++) {
-    // Each pair of the seven left on the bench.
-    const pairs: [number, number][] = [];
-    for (let x = 0; x < 7; x++) for (let y = x + 1; y < 7; y++) pairs.push([x, y]);
-    const [x, y] = pairs[skip];
-    const five = seven.filter((_, i) => i !== x && i !== y);
+  let best: { five: number[]; bench: number[]; up: boolean; kept: number } | null = null;
+  for (let mask = 0; mask < 256; mask++) {
+    const five = all.filter((a) => mask & (1 << a));
+    if (five.length !== 5 || five.filter(isKeeper).length !== 1) continue;
+    const rest = all.filter((a) => !five.includes(a));
+    // The bench keeps who it had, then whoever was already in the squad.
+    const bench = [...rest].sort((a, b) => Number(!d.bench.includes(a)) - Number(!d.bench.includes(b)) || Number(!seven.includes(a)) - Number(!seven.includes(b))).slice(0, 2);
     for (const u of five.includes(EURO) ? [up, !up] : [up]) {
       const n = (pos: string) => five.filter((a) => playsAs(a, u) === pos).length;
-      if (five.filter(isKeeper).length !== 1 || n("Defender") !== def || n("Midfielder") !== mid || n("Forward") !== fwd) continue;
-      const kept = five.filter((a) => d.starters.includes(a)).length * 2 + (u === up ? 1 : 0);
-      if (!best || kept > best.kept) best = { five, up: u, kept };
+      if (n("Defender") !== def || n("Midfielder") !== mid || n("Forward") !== fwd) continue;
+      const kept = five.filter((a) => d.starters.includes(a)).length * 8 + [...five, ...bench].filter((a) => seven.includes(a)).length * 2 + (u === up ? 1 : 0);
+      if (!best || kept > best.kept) best = { five, bench, up: u, kept };
     }
   }
   if (!best) return null;
+  const { five, bench } = best;
   let squad = d;
-  const out = d.starters.filter((a) => !best.five.includes(a));
-  best.five.filter((a) => !d.starters.includes(a)).forEach((a, i) => (squad = put(squad, a, out[i])));
+  for (const a of five.filter((a) => !squad.starters.includes(a))) squad = put(squad, a, squad.starters.find((s) => !five.includes(s))!);
+  for (const a of bench.filter((a) => !squad.bench.includes(a))) squad = put(squad, a, squad.bench.find((b) => !bench.includes(b))!);
   return { squad, up: best.up };
 }
 
@@ -78,10 +80,11 @@ function drop(d: Squad, a: number, b: number, up: boolean): { squad: Squad; up: 
   if (ra === "out" || rb === "out") return null;
   if (ra === "bench" && rb === "bench") return { squad: { ...d, bench: [d.bench[1], d.bench[0]] }, up };
   if (ra === "on" && rb === "on") return playsAs(a, up) === playsAs(b, up) ? { squad: put(d, a, b), up } : null;
+  // On and off the bench, the formation can change, so long as a keeper only swaps with a keeper and a defender stays on.
   const [on, off] = ra === "on" ? [a, b] : [b, a];
+  if (!targets(d, on).includes(off)) return null;
   const slot = playsAs(on, up);
-  if (!canPlay(off, slot)) return null;
-  return { squad: put(d, off, on), up: off === EURO ? slot === "Forward" : up };
+  return { squad: put(d, off, on), up: off === EURO && canPlay(off, slot) ? slot === "Forward" : up };
 }
 
 const WIGGLE: Keyframe[] = [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}px) rotate(${x / 3}deg)` }));
@@ -174,10 +177,12 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-asset]");
     if (!el || e.button !== 0 || swapping !== null) return;
     const a = Number(el.dataset.asset);
-    const [x, y] = [e.clientX, e.clientY];
+    const [x, y, id] = [e.clientX, e.clientY, e.pointerId];
     press.current = {
       a, x, y,
       timer: window.setTimeout(() => {
+        // From here every move and the release come to the pitch, even off the edge of the screen.
+        area.current?.setPointerCapture(id);
         dragged.current = true;
         setHeld({ a, x, y });
         navigator.vibrate?.(12);
@@ -327,10 +332,11 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         </div>
         <div className="grid grid-cols-2 gap-2">
           {draft.bench.map((a, i) => (
-            <button key={a} type="button" data-asset={a} onClick={() => tapped(a)} aria-pressed={swapping === a} className={`flex min-h-14 items-center gap-3 rounded-2xl bg-line px-3 text-left transition-[opacity,box-shadow] active:scale-[0.98] ${swapping === a ? "ring-2 ring-flare" : ""} ${dim(a) ? "opacity-35" : ""} ${held?.a === a ? "opacity-30" : ""} ${over === a ? "ring-2 ring-brand" : ""}`}>
-              <span className="num w-3 text-quiet">{i + 1}</span>
-              <Logo id={a} size={34} />
-              <span className="num text-lg font-bold">{ASSETS[a].code}</span>
+            <button key={a} type="button" data-asset={a} onClick={() => tapped(a)} aria-pressed={swapping === a} className={`relative flex flex-col items-center gap-1 rounded-2xl bg-line px-3 pb-2.5 pt-3 transition-[opacity,box-shadow] active:scale-[0.98] ${swapping === a ? "ring-2 ring-flare" : ""} ${dim(a) ? "opacity-35" : ""} ${held?.a === a ? "opacity-30" : ""} ${over === a ? "ring-2 ring-brand" : ""}`}>
+              <span className="num absolute left-3 top-2 text-sm text-quiet">{i + 1}</span>
+              <Shirt id={a} size={64} />
+              <span className="num font-head text-lg leading-none">{ASSETS[a].code}</span>
+              <span className="text-xs font-semibold text-quiet">{positionOf(a, up)}</span>
             </button>
           ))}
         </div>
