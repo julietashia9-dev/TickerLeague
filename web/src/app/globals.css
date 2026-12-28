@@ -223,6 +223,44 @@
   animation: mark 0.7s 0.2s ease-out backwards;
 }
 @keyframes mark { from { background-size: 0 0.42em; } }
+/* The phone tab bar: frosted glass, with a bubble that springs between tabs and turns into a lens while dragged. */
+.dock {
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
+  border: 1px solid color-mix(in srgb, #fff 55%, transparent);
+  box-shadow: inset 0 1px 0 #ffffffa6, inset 0 -1px 0 #ffffff26, var(--float);
+}
+[data-theme="dark"] .dock { border-color: #ffffff1f; box-shadow: inset 0 1px 0 #ffffff26, var(--float); }
+.dock-bubble {
+  position: absolute; inset-block: 0; left: 0; border-radius: 9999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  box-shadow: inset 0 1px 0 #ffffff59;
+  transition: translate 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), scale 0.3s cubic-bezier(0.34, 1.45, 0.5, 1), background 0.25s;
+  will-change: translate;
+}
+.dock-pressed { scale: 0.94; }
+.dock-lens {
+  transition: scale 0.3s cubic-bezier(0.34, 1.45, 0.5, 1), background 0.25s;
+  scale: 1.16 1.1;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  backdrop-filter: blur(1.5px) saturate(2) brightness(1.12);
+  -webkit-backdrop-filter: blur(1.5px) saturate(2) brightness(1.12);
+  box-shadow: inset 0 1px 1px #ffffffb3, inset 0 -1px 1px #0000001a, 0 8px 22px -8px #02140a59;
+}
+/* The rainbow edge a glass lens throws. */
+.dock-lens::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from 200deg, #ff5f6d99, #ffc37199, #7cf5a499, #5fc3ff99, #c08bff99, #ff5f6d99);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-bubble, .dock-lens { transition: none; }
+  .dock-lens { scale: 1; }
+  .dock-lens::after { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .dock, .dock-lens { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--card) !important; } }
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none !important; background: var(--card) !important; } }
 
 /* The pitch lies back in a dark stand, under floodlights. */

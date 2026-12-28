@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import { copy, DEMO_LINE, DIVISIONS, REAL } from "@/copy";
 import { useApp } from "@/lib/app";
 import { day } from "@/lib/words";
+import { Dock } from "./dock";
 import { Help } from "./help";
 import { WhatsNew } from "./whats-new";
 import { Icon, type IconName } from "./icons";
@@ -141,19 +142,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <MiniTable />
       </aside>
 
-      <nav aria-label="Main" className="glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full bg-card/85 px-2 shadow-float backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-5">
-          {TABS.map(([href, k]) => {
-            const on = path.startsWith(href);
-            return (
-              <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? "" : "text-quiet"}`}>
-                <Icon name={k} size={24} className={on ? "text-gain" : ""} />
-                {copy.tabs[k]}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <Dock tabs={TABS} path={path} />
 
       <Sheet open={more} onClose={() => setMore(false)} title={brand.name}>
         <div className="grid grid-cols-2 gap-3">
