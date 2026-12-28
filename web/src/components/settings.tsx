@@ -1,14 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { clubId, clubName } from "@/config/clubs";
 import { useVersion } from "@/lib/version";
 import { copy, explain } from "@/copy";
 import { useApp } from "@/lib/app";
 import { v } from "@/lib/chain";
 import { canPush, current, turnOff, turnOn } from "@/lib/push";
 import { InstallRow } from "./install";
-import { ClubPicker } from "./sign-in";
+import { ClubButton } from "./club-picker";
 import { Choice, Empty, Part, Title, Toggle, Working } from "./ui";
 
 type Theme = "auto" | "light" | "dark";
@@ -64,7 +63,7 @@ export function Settings() {
   const { session, setSession, me, act, busy, say } = useApp();
   const router = useRouter();
   const [theme, setTheme] = useState<Theme>("auto");
-  const [club, setClub] = useState<string | null>(null);
+  const [club, setClub] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const p = me.data;
   const c = copy.settings;
@@ -73,7 +72,7 @@ export function Settings() {
     return () => clearTimeout(t);
   }, []);
   const version = useVersion(p?.vault);
-  const picked = club ?? (p ? (clubName(p.club) ?? "") : "");
+  const picked = club ?? p?.club ?? 0;
   return (
     <>
       <Title back="/me">{c.title}</Title>
@@ -86,8 +85,8 @@ export function Settings() {
           <Part title={copy.name.field}><p className="num text-2xl font-bold">{p.name}</p></Part>
           <Part title={c.club}>
             <div className="flex gap-3">
-              <ClubPicker value={picked} onChange={setClub} />
-              <button type="button" className="btn" disabled={club === null || !!busy} onClick={async () => (await act("club", "registry", "set_club", [v.addr(p.player), v.u32(clubId(picked))])) && setClub(null)}>
+              <ClubButton value={picked} onChange={setClub} />
+              <button type="button" className="btn" disabled={club === null || club === p.club || !!busy} onClick={async () => (await act("club", "registry", "set_club", [v.addr(p.player), v.u32(picked)])) && setClub(null)}>
                 <Working on={busy === "club"}>{c.save}</Working>
               </button>
             </div>
