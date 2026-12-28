@@ -73,7 +73,7 @@ export const copy = {
   },
   result: { of: (name: string) => `${name}’s points`, later: "Later gameweek", team: "Team of the week", average: "Average", highest: "Highest", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
   table: {
-    title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "House", switch: "Switch league", league: "League",
+    title: "Table", points: "Pts", ret: "Return", played: "Pld", up: "Going up", down: "Going down", house: "Bot", switch: "Switch league", league: "League",
     empty: "Your league is drawn when the season starts.", emptyGo: "See the divisions", liveNote: "Live, before this gameweek is settled",
   },
   divisions: { title: "The five divisions", lead: "The top three of every league go up and the bottom six come down.", seats: "seats", all: "All", welcome: "welcome", leagues: (n: number) => (n === 1 ? "One league of 20" : `${n} leagues of 20`), open: "Open to everyone", filled: "taken", you: "You’re here", moves: "Up and down", noMoves: "Nobody has moved yet. The first season ends on 31 January.", soon: "Opens after the first season" },

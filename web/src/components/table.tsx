@@ -18,7 +18,11 @@ export function useMyLeague() {
   return { mine, league: useService<League>(path, 60) };
 }
 
-export const HouseTag = () => <span className="rounded-md bg-line px-1.5 py-0.5 text-[0.6875rem] font-semibold text-quiet">{copy.table.house}</span>;
+export const HouseTag = () => (
+  <span role="img" aria-label={copy.table.house} title={copy.table.house} className="grid size-6 shrink-0 place-items-center rounded-full bg-line text-quiet">
+    <Icon name="bot" size={15} />
+  </span>
+);
 
 export function zoneOf(place: number, division: number, size: number): "up" | "down" | null {
   if (division > 0 && place <= 3) return "up";
