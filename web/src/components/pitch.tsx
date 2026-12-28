@@ -5,8 +5,8 @@ import { signed, type Squad } from "@/game/squad";
 import { Shirt } from "./shirt";
 
 /** A pitch seen from behind the near goal. The far end is this much narrower. */
-const FAR = 0.68;
-const [TOP, FLOOR, WIDE] = [10, 96, 95];
+const FAR = 0.8;
+const [TOP, FLOOR, WIDE] = [9, 97.5, 99];
 const K = 1 / FAR - 1;
 /** Where a spot on the ground lands: `u` runs across and `v` runs away from us, both 0 to 1. */
 const spot = (u: number, v: number): string => {
@@ -37,7 +37,7 @@ const MARKS = [
 export function Ground({ faint = false }: { faint?: boolean }) {
   return (
     <svg className="pitch-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-      <path d={`M${spot(0, 0)}L${spot(1, 0)}V98.500H${50 - WIDE / 2}Z`} fill="#123f26" />
+      <path d={`M${spot(0, 0)}L${spot(1, 0)}V100H${50 - WIDE / 2}Z`} fill="#123f26" />
       {STRIPES.map((d, i) => <path key={d} d={d} fill={i % 2 ? "#2b9350" : "#32a65a"} />)}
       <path d={MARKS} fill="none" stroke="#f5f8f6" strokeOpacity={faint ? 0.14 : 0.5} strokeWidth="1.500" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
@@ -58,7 +58,7 @@ export function formation(starters: number[]): number[][] {
   return [front, between, goal].filter((r) => r.length);
 }
 /** Nearer rows look bigger, and stand wider apart. */
-const DEPTH = [[0.88, "8%"], [0.96, "2%"], [1.04, "0%"]] as const;
+const DEPTH = [[0.88, "6%"], [0.96, "1%"], [1.04, "0%"]] as const;
 
 interface Props {
   squad: Squad;
@@ -81,7 +81,7 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, clas
   return (
     <div className={`pitch flex flex-col justify-evenly gap-1 px-2 pb-6 pt-9 ${className}`}>
       <Ground />
-      <p className="absolute left-4 top-3 text-xl font-bold leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
+      <p className="absolute left-4 top-3.5 font-head text-xl leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
         {rows.map((r) => r.length).join("-")}
       </p>
       {rows.map((row, r) => (

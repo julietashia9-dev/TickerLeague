@@ -31,15 +31,23 @@ const drawn = LINES.flatMap(([word, gaps], line) => {
   });
 });
 
-/** The written logo: the name on two lines, with the badge on its right. `size` is its height. */
-export function Logotype({ size = 40, className = "" }: { size?: number; className?: string }) {
+/** The two words alone. */
+export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span role="img" aria-label={brand.name} className={`inline-flex items-center ${className}`} style={{ gap: size * 0.17 }}>
-      <svg viewBox={`0 0 ${WIDTH} ${LEAD + 100}`} height={size} width={(size * WIDTH) / (LEAD + 100)} fill="currentColor" fillRule="evenodd" aria-hidden>
-        {drawn.map((l) => <path key={l.key} d={l.d} transform={l.move} />)}
-      </svg>
+    <svg viewBox={`0 0 ${WIDTH} ${LEAD + 100}`} className={className} fill="currentColor" fillRule="evenodd" aria-hidden>
+      {drawn.map((l) => <path key={l.key} d={l.d} transform={l.move} />)}
+    </svg>
+  );
+}
+
+/** The logo: the badge, then the name on two lines. It's one em tall, so its text size sets how big it is. */
+export function Logotype({ className = "text-[clamp(2.375rem,1.9rem+1.900vw,3.250rem)]" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-[0.2em] leading-none ${className}`}>
+      <span className="sr-only">{brand.name}</span>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small vector, nothing to optimise */}
-      <img src="/logo.svg" width={size} height={size} alt="" />
+      <img src="/logo.svg" alt="" className="size-[1em]" />
+      <Wordmark className="h-[0.94em] w-auto" />
     </span>
   );
 }
