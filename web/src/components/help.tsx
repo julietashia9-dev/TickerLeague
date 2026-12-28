@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { copy } from "@/copy";
+import { Icon } from "./icons";
 import { Sheet } from "./ui";
 
 /** Which parts of Rules each screen needs, by the start of its address. */
@@ -39,8 +40,8 @@ export function Help() {
   const parts = copy.rules.parts.filter(([id]) => ids.includes(id));
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={copy.help.open} className="num grid size-11 place-items-center rounded-full bg-card text-lg font-bold shadow-lift">
-        ?
+      <button type="button" onClick={() => setOpen(true)} aria-label={copy.help.open} className="grid size-11 place-items-center rounded-full bg-card shadow-lift">
+        <Icon name="help" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={copy.help.title}>
         <div className="grid gap-5">

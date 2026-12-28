@@ -77,7 +77,7 @@ export function Settings() {
     <>
       <Title back="/me">{c.title}</Title>
       <Part title={c.theme}>
-        <Choice label={c.theme} value={theme} options={[["auto", c.auto], ["light", c.light], ["dark", c.dark]]} onChange={(t) => { setTheme(t); applyTheme(t); }} />
+        <Choice label={c.theme} value={theme} options={[["auto", c.auto, "device"], ["light", c.light, "sun"], ["dark", c.dark, "moon"]]} onChange={(t) => { setTheme(t); applyTheme(t); }} />
       </Part>
       <div className="mt-6"><InstallRow /></div>
       {!session || !p ? <div className="mt-8"><Empty text={copy.me.signedOut} go={copy.me.signIn} href="/signin" icon="me" /></div> : (

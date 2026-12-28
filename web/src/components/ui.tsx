@@ -136,12 +136,13 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: bo
 }
 
 /** A row of choices where exactly one is on. */
-export function Choice<T extends string | number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+/** Options with an icon show only the icon; their words become its label. */
+export function Choice<T extends string | number>({ value, options, onChange, label }: { value: T; options: [T, string, IconName?][]; onChange: (v: T) => void; label: string }) {
   return (
     <div role="radiogroup" aria-label={label} className="grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 rounded-full bg-line p-1">
-      {options.map(([v, text]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)} className={`min-h-11 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-[background,box-shadow] ${v === value ? "bg-card shadow-lift" : "text-quiet"}`}>
-          {text}
+      {options.map(([v, text, icon]) => (
+        <button key={String(v)} type="button" role="radio" aria-checked={v === value} aria-label={icon ? text : undefined} title={icon ? text : undefined} onClick={() => onChange(v)} className={`grid min-h-11 place-items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-[background,box-shadow] ${v === value ? "bg-card shadow-lift" : "text-quiet"}`}>
+          {icon ? <Icon name={icon} /> : text}
         </button>
       ))}
     </div>
