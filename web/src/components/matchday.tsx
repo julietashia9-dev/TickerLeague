@@ -100,7 +100,7 @@ export function Matchday() {
             )}
           </dl>
         </div>
-        <Pitch squad={squad} className="min-h-[27rem]" size={76} under={(a, i) => (now ? <Points n={now.each[i]} /> : ASSETS[a].position)} />
+        <Pitch squad={squad} className="min-h-[25rem]" size={76} under={(a, i) => (now ? <Points n={now.each[i]} /> : ASSETS[a].position)} />
         <div className="flex items-center gap-2 bg-[#0f2a1b] px-5 py-3.5 text-chalk">
           <span className="mr-1 text-xs text-chalk/75">{copy.squad.bench}</span>
           {squad.bench.map((a, i) => (

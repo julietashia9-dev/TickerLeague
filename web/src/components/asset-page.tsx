@@ -9,7 +9,7 @@ import { poolSize } from "@/lib/chain";
 import { useService } from "@/lib/service";
 import { day, dollars, percent, price, short } from "@/lib/words";
 import { Shirt } from "./shirt";
-import { Lines } from "./pitch";
+import { Ground } from "./pitch";
 import { AssetFacts } from "./asset-facts";
 import { Icon } from "./icons";
 import { Part, Title } from "./ui";
@@ -94,7 +94,7 @@ export function AssetPage({ code }: { code: string }) {
     <>
       <Title back="/matchday">{a.name}</Title>
       <div className="pitch flex items-center gap-5 rounded-[28px] p-6 text-chalk shadow-lift">
-        <Lines />
+        <Ground faint />
         <Shirt id={a.id} size={118} />
         <div>
           <p className="num text-xl font-bold text-chalk/85">{a.code}</p>

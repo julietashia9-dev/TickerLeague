@@ -95,7 +95,7 @@ function Points_() {
             </div>
           </dl>
         )}
-        <Pitch squad={played} onPick={setShown} className="min-h-[26rem]" under={(_, i) => <Points n={got.each[i]} />} />
+        <Pitch squad={played} onPick={setShown} className="min-h-[25rem]" under={(_, i) => <Points n={got.each[i]} />} />
       </div>
       {early && <p className="mt-4 rounded-2xl bg-line px-4 py-3 text-sm">{c.early}</p>}
       {line.asset.some((a, i) => a !== squad.starters[i]) && (

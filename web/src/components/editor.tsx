@@ -7,7 +7,7 @@ import { ASSETS, isKeeper, POSITIONS } from "@/game/assets";
 import { CHIPS, chipOpen, signed, type Squad } from "@/game/squad";
 import { percent, tone } from "@/lib/words";
 import { Icon } from "./icons";
-import { Lines, Pitch } from "./pitch";
+import { Ground, Pitch } from "./pitch";
 import { Logo } from "./shirt";
 import { Choice, Part, Sheet } from "./ui";
 import { lineFor, useStats } from "@/lib/stats";
@@ -166,7 +166,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           onPick={tap}
           dim={dim}
           flag={flag}
-          className="min-h-[29rem]"
+          className="min-h-[25rem]"
           under={(a) => show(a)}
         />
         {stamp && (
@@ -233,7 +233,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         {open !== null && (
           <div className="grid gap-5">
             <div className="pitch flex items-center gap-4 rounded-2xl p-4 text-chalk">
-              <Lines />
+              <Ground faint />
               <Logo id={open} size={52} />
               <p>
                 <span className="num block text-xl font-bold">{ASSETS[open].position}</span>

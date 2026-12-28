@@ -1,19 +1,64 @@
 "use client";
 import { copy } from "@/copy";
-import { ASSETS, POSITIONS } from "@/game/assets";
+import { ASSETS, POSITIONS, type Position } from "@/game/assets";
 import { signed, type Squad } from "@/game/squad";
 import { Shirt } from "./shirt";
 
-export function Lines() {
+/** A pitch seen from behind the near goal. The far end is this much narrower. */
+const FAR = 0.68;
+const [TOP, FLOOR, WIDE] = [10, 96, 95];
+const K = 1 / FAR - 1;
+/** Where a spot on the ground lands: `u` runs across and `v` runs away from us, both 0 to 1. */
+const spot = (u: number, v: number): string => {
+  const x = 50 + ((u - 0.5) * WIDE) / (1 + K * v);
+  const y = FLOOR - ((FLOOR - TOP) * v * (1 + K)) / (1 + K * v);
+  return `${x.toFixed(2)} ${y.toFixed(2)}`;
+};
+const shape = (...at: [number, number][]) => `M${at.map(([u, v]) => spot(u, v)).join("L")}`;
+const arc = (v: number, from: number, to: number) =>
+  shape(...Array.from({ length: 25 }, (_, i): [number, number] => {
+    const turn = ((from + ((to - from) * i) / 24) * Math.PI) / 180;
+    return [0.5 + 0.15 * Math.cos(turn), v + 0.105 * Math.sin(turn)];
+  }));
+/** A penalty or goal area at the near end, or the far one. */
+const box = (half: number, deep: number, far: boolean) => {
+  const [line, edge] = far ? [1, 1 - deep] : [0, deep];
+  return shape([0.5 - half, line], [0.5 - half, edge], [0.5 + half, edge], [0.5 + half, line]);
+};
+const STRIPES = Array.from({ length: 10 }, (_, i) => `${shape([0, i / 10], [1, i / 10], [1, (i + 1) / 10], [0, (i + 1) / 10])}Z`);
+const MARKS = [
+  `${shape([0.025, 0.015], [0.975, 0.015], [0.975, 0.985], [0.025, 0.985])}Z`,
+  shape([0.025, 0.5], [0.975, 0.5]), arc(0.5, 0, 360),
+  box(0.29, 0.16, false), box(0.13, 0.065, false), arc(0.11, 32, 148),
+  box(0.29, 0.16, true), box(0.13, 0.065, true), arc(0.89, 212, 328),
+].join("");
+
+/** `faint` keeps the markings out of the way of words written over them. */
+export function Ground({ faint = false }: { faint?: boolean }) {
   return (
-    <svg className="pitch-lines" viewBox="0 0 100 130" preserveAspectRatio="none" fill="none" stroke="#f5f8f6" strokeOpacity=".22" strokeWidth=".5" aria-hidden>
-      <path d="M4 0v126h92V0" vectorEffect="non-scaling-stroke" strokeWidth="1.600" />
-      <path d="M24 126v-20h52v20M37 126v-8h26v8" vectorEffect="non-scaling-stroke" strokeWidth="1.600" />
-      <path d="M38 106c4-5 20-5 24 0" vectorEffect="non-scaling-stroke" strokeWidth="1.600" />
-      <path d="M34 0c2 15 30 15 32 0" vectorEffect="non-scaling-stroke" strokeWidth="1.600" />
+    <svg className="pitch-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <path d={`M${spot(0, 0)}L${spot(1, 0)}V98.500H${50 - WIDE / 2}Z`} fill="#123f26" />
+      {STRIPES.map((d, i) => <path key={d} d={d} fill={i % 2 ? "#2b9350" : "#32a65a"} />)}
+      <path d={MARKS} fill="none" stroke="#f5f8f6" strokeOpacity={faint ? 0.14 : 0.5} strokeWidth="1.500" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
+
+/**
+ * Five on three lines: forwards, everybody between, and the keeper. The rules allow at most two of
+ * each position, so a squad always stands 2-2-1 or 1-3-1.
+ */
+export function formation(starters: number[]): number[][] {
+  const of = (p: Position) => starters.filter((a) => ASSETS[a]?.position === p);
+  const [front, middle, back, goal] = POSITIONS.map(of);
+  if (!front.length) return [middle, back, goal].filter((r) => r.length);
+  // With three in the middle, the one who plays alone stands in the centre.
+  const between = middle.length === 2 && back.length === 1 ? [middle[0], back[0], middle[1]]
+    : back.length === 2 && middle.length === 1 ? [back[0], middle[0], back[1]] : [...middle, ...back];
+  return [front, between, goal].filter((r) => r.length);
+}
+/** Nearer rows look bigger, and stand wider apart. */
+const DEPTH = [[0.88, "8%"], [0.96, "2%"], [1.04, "0%"]] as const;
 
 interface Props {
   squad: Squad;
@@ -32,18 +77,22 @@ interface Props {
 
 /** The starting five, in formation. */
 export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, className = "", children }: Props) {
-  const rows = POSITIONS.map((p) => squad.starters.map((a, i) => [a, i] as const).filter(([a]) => ASSETS[a]?.position === p)).filter((r) => r.length);
+  const rows = formation(squad.starters);
   return (
-    <div className={`pitch flex flex-col justify-evenly gap-2 px-3 pb-5 pt-6 ${className}`}>
-      <Lines />
+    <div className={`pitch flex flex-col justify-evenly gap-1 px-2 pb-6 pt-9 ${className}`}>
+      <Ground />
+      <p className="absolute left-4 top-3 text-xl font-bold leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
+        {rows.map((r) => r.length).join("-")}
+      </p>
       {rows.map((row, r) => (
-        <div key={row.map(([a]) => a).join()} className="flex justify-evenly">
-          {row.map(([a, i], n) => {
+        <div key={row.join()} className="flex justify-evenly" style={{ paddingInline: DEPTH[r]?.[1] }}>
+          {row.map((a, n) => {
+            const i = squad.starters.indexOf(a);
             const band = squad.captain === a ? "C" : squad.vice === a ? "V" : null;
             const inside = (
               <>
                 <span className="relative">
-                  <Shirt id={a} size={size} band={band} />
+                  <Shirt id={a} size={Math.round(size * (DEPTH[r]?.[0] ?? 1))} band={band} />
                   {flag?.(a) && (
                     <span
                       role="img"

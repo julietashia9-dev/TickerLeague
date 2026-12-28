@@ -174,16 +174,15 @@
 @keyframes mark { from { background-size: 0 0.42em; } }
 @media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none !important; background: var(--card) !important; } }
 
-/* The pitch: mown stripes under floodlights. */
+/* The pitch lies back in a dark stand, under floodlights. */
 .pitch {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(60% 34% at 12% 0%, #d8ffe03d, transparent 70%),
-    radial-gradient(60% 34% at 88% 0%, #d8ffe03d, transparent 70%),
-    linear-gradient(#0b2a1700 60%, #0b2a1766),
-    repeating-linear-gradient(#2f9e55 0 12.5%, #2b9350 12.5% 25%);
+    radial-gradient(70% 40% at 0% 0%, #d8ffe02e, transparent 70%),
+    radial-gradient(70% 40% at 100% 0%, #d8ffe02e, transparent 70%),
+    linear-gradient(#1d5a37, #17342a);
 }
 .pitch-lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 
