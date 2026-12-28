@@ -1,13 +1,15 @@
 "use client";
 /** Editing a squad: the pitch, the bench and the sheets behind them. Used by the live game and the replay. */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy, ERRORS } from "@/copy";
-import { ASSETS, isDefender, isKeeper, positionOf, POSITIONS } from "@/game/assets";
+import { ASSETS, canPlay, EURO, isDefender, isKeeper, playsAs, positionOf, POSITIONS } from "@/game/assets";
 import { CHIPS, chipOpen, signed, type Squad } from "@/game/squad";
 import { percent, tone } from "@/lib/words";
 import { Icon } from "./icons";
-import { Ground, Pitch } from "./pitch";
+import { Ground, Pitch, shapeOf } from "./pitch";
+import { Shirt } from "./shirt";
+import { setEuroUp, useEuroUp } from "@/lib/euro-up";
 import { Logo } from "./shirt";
 import { Choice, Part, Sheet } from "./ui";
 import { SelectMenu } from "./select-menu";
@@ -41,6 +43,49 @@ function targets(d: Squad, open: number): number[] {
 
 /** Swaps two assets, whichever of them is on the pitch. */
 const exchange = (d: Squad, a: number, b: number) => (roleOf(d, a) === "out" ? put(d, a, b) : put(d, b, a));
+
+/** Every formation five can stand in: one keeper, at least one defender. Defenders-midfielders-forwards. */
+export const FORMATIONS: [number, number, number][] = [[1, 0, 3], [1, 1, 2], [1, 2, 1], [2, 0, 2], [2, 1, 1], [2, 2, 0]];
+
+/** The squad that stands in a formation using only its own seven, changing as few starters as it can. */
+function arrange(d: Squad, [def, mid, fwd]: [number, number, number], up: boolean): { squad: Squad; up: boolean } | null {
+  const seven = [...d.starters, ...d.bench];
+  let best: { five: number[]; up: boolean; kept: number } | null = null;
+  for (let skip = 0; skip < 21; skip++) {
+    // Each pair of the seven left on the bench.
+    const pairs: [number, number][] = [];
+    for (let x = 0; x < 7; x++) for (let y = x + 1; y < 7; y++) pairs.push([x, y]);
+    const [x, y] = pairs[skip];
+    const five = seven.filter((_, i) => i !== x && i !== y);
+    for (const u of five.includes(EURO) ? [up, !up] : [up]) {
+      const n = (pos: string) => five.filter((a) => playsAs(a, u) === pos).length;
+      if (five.filter(isKeeper).length !== 1 || n("Defender") !== def || n("Midfielder") !== mid || n("Forward") !== fwd) continue;
+      const kept = five.filter((a) => d.starters.includes(a)).length * 2 + (u === up ? 1 : 0);
+      if (!best || kept > best.kept) best = { five, up: u, kept };
+    }
+  }
+  if (!best) return null;
+  let squad = d;
+  const out = d.starters.filter((a) => !best.five.includes(a));
+  best.five.filter((a) => !d.starters.includes(a)).forEach((a, i) => (squad = put(squad, a, out[i])));
+  return { squad, up: best.up };
+}
+
+/** What happens when one shirt is dropped on another: the new squad, or null if it can't play there. */
+function drop(d: Squad, a: number, b: number, up: boolean): { squad: Squad; up: boolean } | null {
+  if (a === b) return null;
+  const [ra, rb] = [roleOf(d, a), roleOf(d, b)];
+  if (ra === "out" || rb === "out") return null;
+  if (ra === "bench" && rb === "bench") return { squad: { ...d, bench: [d.bench[1], d.bench[0]] }, up };
+  if (ra === "on" && rb === "on") return playsAs(a, up) === playsAs(b, up) ? { squad: put(d, a, b), up } : null;
+  const [on, off] = ra === "on" ? [a, b] : [b, a];
+  const slot = playsAs(on, up);
+  if (!canPlay(off, slot)) return null;
+  return { squad: put(d, off, on), up: off === EURO ? slot === "Forward" : up };
+}
+
+const WIGGLE: Keyframe[] = [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}px) rotate(${x / 3}deg)` }));
+const HOLD = 260;
 
 function Pick({ id, note, onClick }: { id: number; note: string; onClick: () => void }) {
   return (
@@ -109,6 +154,88 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
     if (a !== swapping && valid.includes(a)) onChange(exchange(draft, swapping, a));
     setSwapping(null);
   };
+  // Hold a shirt, then drag it onto another: it snaps in if it can play there, and shakes if it can't.
+  const up = useEuroUp();
+  const [shapes, setShapes] = useState(false);
+  const [held, setHeld] = useState<{ a: number; x: number; y: number } | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const press = useRef<{ a: number; x: number; y: number; timer: number } | null>(null);
+  const dragged = useRef(false);
+  const assetAt = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-asset]");
+    return el && area.current?.contains(el) ? Number(el.dataset.asset) : null;
+  };
+  const shake = (a: number) => {
+    area.current?.querySelector(`[data-asset="${a}"]`)?.animate(WIGGLE, { duration: 420, easing: "ease-out" });
+    navigator.vibrate?.([35, 45, 35]);
+  };
+  function down(e: React.PointerEvent) {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-asset]");
+    if (!el || e.button !== 0 || swapping !== null) return;
+    const a = Number(el.dataset.asset);
+    const [x, y] = [e.clientX, e.clientY];
+    press.current = {
+      a, x, y,
+      timer: window.setTimeout(() => {
+        dragged.current = true;
+        setHeld({ a, x, y });
+        navigator.vibrate?.(12);
+      }, HOLD),
+    };
+  }
+  function move(e: React.PointerEvent) {
+    const p = press.current;
+    if (!p) return;
+    if (!held) {
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) {
+        clearTimeout(p.timer);
+        press.current = null;
+      }
+      return;
+    }
+    setHeld({ a: held.a, x: e.clientX, y: e.clientY });
+    const at = assetAt(e.clientX, e.clientY);
+    setOver(at === held.a ? null : at);
+  }
+  function up_(e: React.PointerEvent) {
+    const p = press.current;
+    press.current = null;
+    if (p) clearTimeout(p.timer);
+    if (!held) return;
+    const at = assetAt(e.clientX, e.clientY);
+    const a = held.a;
+    setHeld(null);
+    setOver(null);
+    if (at === null || at === a) return;
+    const done = drop(draft, a, at, up);
+    if (!done) return shake(a);
+    onChange(done.squad);
+    if (done.up !== up) setEuroUp(done.up);
+    navigator.vibrate?.(10);
+  }
+  function cancel() {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+    setHeld(null);
+    setOver(null);
+  }
+  // While a shirt is held, a finger moving must drag it, not scroll the page.
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const stop = (e: TouchEvent) => dragged.current && held && e.preventDefault();
+    el.addEventListener("touchmove", stop, { passive: false });
+    return () => el.removeEventListener("touchmove", stop);
+  }, [held]);
+  const tapped = (a: number) => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    tap(a);
+  };
+  const shape = shapeOf(draft.starters, up);
   const total = draft.shares.reduce((a, b) => a + b, 0);
   const role = open === null ? null : roleOf(draft, open);
   const options = open === null ? [] : targets(draft, open);
@@ -139,6 +266,15 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           </div>
         </div>
       )}
+      <div
+        ref={area}
+        className="select-none [-webkit-touch-callout:none]"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up_}
+        onPointerCancel={cancel}
+        onContextMenu={(e) => held && e.preventDefault()}
+      >
       {view === "list" ? (
         <ul className="card divide-y divide-line px-2">
           {[...draft.starters, ...draft.bench].map((a, i) => (
@@ -151,7 +287,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
                     {draft.captain === a && <span className="rounded bg-ink px-1.5 text-xs text-chalk">C</span>}
                     {draft.vice === a && <span className="rounded border border-current px-1.5 text-xs">V</span>}
                   </span>
-                  <span className="text-xs text-quiet">{i < 5 ? positionOf(a) : `${c.bench} ${i - 4}`}</span>
+                  <span className="text-xs text-quiet">{i < 5 ? positionOf(a, up) : `${c.bench} ${i - 4}`}</span>
                 </span>
                 <span className="num text-lg font-bold">{show(a)}</span>
               </button>
@@ -163,9 +299,13 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         <Pitch
           squad={draft}
           picked={swapping ?? open}
-          onPick={tap}
+          onPick={tapped}
           dim={dim}
           flag={flag}
+          up={up}
+          onFormation={() => setShapes(true)}
+          dragging={held?.a ?? null}
+          over={over}
           className="min-h-[25rem]"
           under={(a) => show(a)}
         />
@@ -187,7 +327,7 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         </div>
         <div className="grid grid-cols-2 gap-2">
           {draft.bench.map((a, i) => (
-            <button key={a} type="button" onClick={() => tap(a)} aria-pressed={swapping === a} className={`flex min-h-14 items-center gap-3 rounded-2xl bg-line px-3 text-left transition-opacity active:scale-[0.98] ${swapping === a ? "ring-2 ring-flare" : ""} ${dim(a) ? "opacity-35" : ""}`}>
+            <button key={a} type="button" data-asset={a} onClick={() => tapped(a)} aria-pressed={swapping === a} className={`flex min-h-14 items-center gap-3 rounded-2xl bg-line px-3 text-left transition-[opacity,box-shadow] active:scale-[0.98] ${swapping === a ? "ring-2 ring-flare" : ""} ${dim(a) ? "opacity-35" : ""} ${held?.a === a ? "opacity-30" : ""} ${over === a ? "ring-2 ring-brand" : ""}`}>
               <span className="num w-3 text-quiet">{i + 1}</span>
               <Logo id={a} size={34} />
               <span className="num text-lg font-bold">{ASSETS[a].code}</span>
@@ -210,6 +350,37 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
         </dl>
         {note}
       </div>
+      </div>
+      {held && (
+        <span aria-hidden className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[60%] scale-110 drop-shadow-[0_14px_18px_#02140a80]" style={{ left: held.x, top: held.y }}>
+          <Shirt id={held.a} size={84} />
+        </span>
+      )}
+      <Sheet open={shapes} onClose={() => setShapes(false)} title={c.formation}>
+        <div className="grid grid-cols-3 gap-2">
+          {FORMATIONS.map((f) => {
+            const name = f.join("-");
+            const can = arrange(draft, f, up);
+            return (
+              <button
+                key={name}
+                type="button"
+                disabled={!can}
+                aria-pressed={name === shape}
+                onClick={() => {
+                  if (!can) return;
+                  onChange(can.squad);
+                  if (can.up !== up) setEuroUp(can.up);
+                  setShapes(false);
+                }}
+                className={`num min-h-16 rounded-2xl bg-card text-xl font-extrabold shadow-lift transition-transform active:scale-95 disabled:opacity-35 disabled:shadow-none ${name === shape ? "ring-2 ring-brand" : ""}`}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
 
       {children}
 
