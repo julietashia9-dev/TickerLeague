@@ -132,7 +132,49 @@ export const copy = {
     form: "Form", formLead: "Average points over the last three gameweeks", total: "Total points", held: "Held by", started: "Started by", captained: "Captained by",
     last: "Last three gameweeks", gw: "GW", bought: "Bought", sold: "Sold", none: "No finished gameweek yet.",
   },
-  help: { open: "How this screen works", title: "How it works", more: (part: string) => `${part} in full` },
+  help: {
+    open: "How this screen works", title: "How it works", card: "card", of: "of", next: "Next card", back: "Previous card", rules: "Rules in full",
+    mock: {
+      share: "20% of your money", deadline: "Sunday 18:00 UTC", now: "Matchday", playing: "Playing now", next: "Squad", changing: "Next week",
+      you: "You", friend: "Ada", shareCode: "Share",
+    },
+    cards: [
+      ["Pick five", "Your players are real assets.", [
+        "Five starters and two on the bench, from eight real assets.",
+        "One keeper starts, and at least one defender.",
+        "Split your money between the five, 10% to 40% each.",
+      ]],
+      ["Prices make points", "When they rise, you score.", [
+        "With 20% of your money on it, an asset scores 1 point for each 1% it rises and loses 1 for each 1% it falls. More money on it, more points either way.",
+        "Your captain counts twice.",
+        "A clean sheet or a solid defence is worth 4. Losing more than 5% of your money costs 10.",
+      ]],
+      ["Lock by Sunday", "Every week closes at 18:00 UTC.", [
+        "Every gameweek locks on Sunday at 18:00 UTC.",
+        "Until then your squad is sealed. Nobody can read it, not even us.",
+        "Change it and lock again as often as you like. The last lock before the deadline counts.",
+      ]],
+      ["This week and next", "One plays, one waits.", [
+        "Matchday is the squad you locked at the last deadline. It’s playing now and can’t change.",
+        "Squad is next week’s. Change it as much as you like until Sunday’s deadline.",
+      ]],
+      ["Climb the table", "Top three go up.", [
+        "Every league has 20 managers.",
+        "The top three go up and the bottom six come down, except in Division 4.",
+        "A season is four gameweeks, then a week off. There are five divisions.",
+      ]],
+      ["Your money", "It stays yours.", [
+        "Behind my squad is the money your squad is built from, held as real assets in your own vault.",
+        "Only your passkey opens it.",
+        "Fund Squad puts cash in. Withdraw and Send Assets take it out.",
+      ]],
+      ["Play your friends", "Share a code, start a rivalry.", [
+        "Start a mini-league and share its six-letter code. Anyone with the code can join.",
+        "You can be in ten mini-leagues, with up to 100 managers each.",
+        "Follow other managers from their page to keep an eye on them.",
+      ]],
+    ] as [string, string, string[]][],
+  },
   calendar: {
     title: "Calendar", locks: "Locks", next: "Next", last: "Final week",
     week: (season: number, week: number) => `Season ${season}, gameweek ${week}`, rest: (season: number) => `Break week after season ${season}`,
