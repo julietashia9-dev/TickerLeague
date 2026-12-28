@@ -30,6 +30,7 @@ const PATHS = {
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h10",
   cog: "M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400ZM12 3v2.500M12 18.500V21M4.200 7.500l2.200 1.300M17.600 15.200l2.200 1.300M4.200 16.500l2.200-1.300M17.600 8.800l2.200-1.300",
   plus: "M12 5v14M5 12h14",
+  right: "M4 12h15M13 6l6 6-6 6",
 };
 export type IconName = keyof typeof PATHS | keyof typeof FILLS;
 
