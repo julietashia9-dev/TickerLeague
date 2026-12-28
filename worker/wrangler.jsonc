@@ -16,10 +16,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "CLOCK", "class_name": "Clock" },
-      { "name": "RELAY", "class_name": "RelayDesk" }
+      { "name": "RELAY", "class_name": "RelayDesk" },
+      { "name": "WIRE", "class_name": "Wire" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock", "RelayDesk"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Clock", "RelayDesk"] },
+    { "tag": "v2", "new_sqlite_classes": ["Wire"] }
+  ],
   // The jobs run on a timer inside the Clock object. These restart it if it ever stops:
   // at each weekly deadline, Sunday 18:00 UTC, and every ten minutes.
   "triggers": { "crons": ["0 18 * * SUN", "*/10 * * * *"] }

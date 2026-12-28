@@ -113,6 +113,23 @@ export class Chain {
     return scValToNative(sim.result!.retval) as T;
   }
 
+  /** One stored value from each of many contracts, in a single call. Null where there's nothing. */
+  async stored<T = unknown>(wanted: { contract: string; key: Val }[]): Promise<(T | null)[]> {
+    const keys = wanted.map(({ contract, key }) =>
+      xdr.LedgerKey.contractData(
+        new xdr.LedgerKeyContractData({ contract: new Address(contract).toScAddress(), key, durability: xdr.ContractDataDurability.persistent }),
+      ),
+    );
+    const found = new Map<string, T>();
+    for (let i = 0; i < keys.length; i += 200) {
+      const { entries } = await this.steady(() => this.server.getLedgerEntries(...keys.slice(i, i + 200)));
+      for (const { key, val } of entries) {
+        if (val.type === "contractData") found.set(key.toXdr("base64"), scValToNative(val.contractData.val) as T);
+      }
+    }
+    return keys.map((k) => found.get(k.toXdr("base64")) ?? null);
+  }
+
   call(signer: Keypair, contract: string, fn: string, ...args: Val[]): Promise<Sent> {
     return this.send(signer, this.func(contract, fn, args));
   }

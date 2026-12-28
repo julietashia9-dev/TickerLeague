@@ -275,13 +275,22 @@ export class Engine {
     return Number((await this.db.prepare("SELECT value FROM cursors WHERE name = 'championship seats'").first("value")) ?? 0);
   }
 
-  private async pots(): Promise<(Pot & { view: PotView })[]> {
+  /**
+   * Every open pot, and whether it needs anything. A manager's own pot that has traded this gameweek
+   * has nothing left to check, which one read of them all shows. The rest are asked one by one.
+   */
+  private async pots(g: number): Promise<(Pot & { view: PotView })[]> {
     const all = await this.db.prepare("SELECT owner, pot, manager, vault FROM pots WHERE open = 1").all<Pot>();
-    const out: (Pot & { view: PotView })[] = [];
-    for (let i = 0; i < all.results.length; i += 10) {
+    const kept = await this.chain.stored<{ matched?: number | null; leaving: boolean }>(
+      all.results.map((p) => ({ contract: p.vault, key: v.variant("Pot", v.u32(p.pot)) })),
+    );
+    const quiet = (_: Pot, i: number) => all.results[i].pot === 0 && kept[i]?.matched === g && !kept[i].leaving;
+    const out = all.results.filter(quiet).map((p) => ({ ...p, view: { matched: g, approved: true, exit: false } as PotView }));
+    const ask = all.results.filter((p, i) => !quiet(p, i));
+    for (let i = 0; i < ask.length; i += 10) {
       out.push(
         ...(await Promise.all(
-          all.results.slice(i, i + 10).map(async (p) => ({
+          ask.slice(i, i + 10).map(async (p) => ({
             ...p,
             view: await this.chain.read<PotView>(p.vault, "pot_view", v.u32(p.pot)),
           })),
@@ -295,7 +304,7 @@ export class Engine {
 
   private async trade(did: string[], g: number) {
     if (g < 0) return;
-    this.seen = await this.pots();
+    this.seen = await this.pots(g);
     const due = this.seen.filter((p) => !p.view.exit && p.view.approved && p.view.matched !== g);
     const by = Map.groupBy(due, (p) => p.manager);
     const batches = [...by].flatMap(([manager, pots]) =>

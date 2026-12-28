@@ -14,6 +14,8 @@ import { Fleet, leagueOf, type League, type Secrets } from "./league.ts";
 import { Passes } from "./passes.ts";
 import { Relay, type RelayBody } from "./relay.ts";
 
+export { Wire } from "./wire.ts";
+
 interface Bindings extends Secrets {
   DB: D1Database;
   CLOCK: DurableObjectNamespace<Clock>;
@@ -123,6 +125,10 @@ export class RelayDesk extends DurableObject<Bindings> {
     this.relay = new Relay(chain, league, new Fleet(chain, env.SPONSORS), env.ACCOUNT_HASH);
     this.indexer = new Indexer(env.DB, chain, league);
   }
+  /** Answers that need the chain itself. A plain call has too little computing time for them. */
+  async look(path: string): Promise<string> {
+    return json((await route(new Request(`https://league${path}`), this.env)) ?? null);
+  }
   open(address: string, connection: string): Promise<boolean> {
     return this.relay.open(address, connection);
   }
@@ -138,6 +144,9 @@ export class RelayDesk extends DurableObject<Bindings> {
   }
 }
 
+/** Routes that read the chain, so they run in the relay's object. */
+const DEEP = ["mini", "versus", "minis", "deposits"];
+const relayOf = (env: Bindings) => env.RELAY.get(env.RELAY.idFromName("relay"));
 const clockOf = (env: Bindings) => env.CLOCK.get(env.CLOCK.idFromName("clock"));
 
 /** A mini-league by the code that opens it now. */
@@ -156,11 +165,11 @@ async function route(req: Request, env: Bindings): Promise<unknown> {
     const from = req.headers.get("cf-connecting-ip") ?? "local";
     if (name === "relay") {
       const body = (await req.json()) as RelayBody;
-      return JSON.parse(await env.RELAY.get(env.RELAY.idFromName("relay")).send(body, from));
+      return JSON.parse(await relayOf(env).send(body, from));
     }
     if (name === "open") {
       const { address } = (await req.json()) as { address: string };
-      return { ok: /^G[A-Z2-7]{55}$/.test(address) && (await env.RELAY.get(env.RELAY.idFromName("relay")).open(address, from)) };
+      return { ok: /^G[A-Z2-7]{55}$/.test(address) && (await relayOf(env).open(address, from)) };
     }
     if (name === "advance") return { jobs: await clockOf(env).run() };
     if (name === "alerts") {
@@ -289,7 +298,9 @@ export default {
     };
     if (req.method === "OPTIONS") return new Response(null, { headers });
     try {
-      const out = await route(req, env);
+      const { pathname } = new URL(req.url);
+      const deep = req.method === "GET" && DEEP.includes(pathname.split("/")[1]);
+      const out = deep ? JSON.parse(await relayOf(env).look(pathname)) : await route(req, env);
       if (out === null || out === undefined) return new Response('{"error":"not found"}', { status: 404, headers });
       return new Response(json(out), { headers });
     } catch (e) {
