@@ -5,7 +5,7 @@ import { signed, type Squad } from "@/game/squad";
 import { Shirt } from "./shirt";
 
 /** A pitch seen from behind the near goal. The far end is this much narrower. */
-const FAR = 0.8;
+const FAR = 0.72;
 const [TOP, FLOOR, WIDE] = [9, 97.5, 99];
 const K = 1 / FAR - 1;
 /** Where a spot on the ground lands: `u` runs across and `v` runs away from us, both 0 to 1. */
@@ -58,7 +58,7 @@ export function formation(starters: number[]): number[][] {
   return [front, between, goal].filter((r) => r.length);
 }
 /** Nearer rows look bigger, and stand wider apart. */
-const DEPTH = [[0.88, "6%"], [0.96, "1%"], [1.04, "0%"]] as const;
+const DEPTH = [[0.88, "9%"], [0.96, "3%"], [1.04, "0%"]] as const;
 
 interface Props {
   squad: Squad;
@@ -76,10 +76,10 @@ interface Props {
 }
 
 /** The starting five, in formation. */
-export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, className = "", children }: Props) {
+export function Pitch({ squad, under, onPick, picked, dim, flag, size = 92, className = "", children }: Props) {
   const rows = formation(squad.starters);
   return (
-    <div className={`pitch flex flex-col justify-evenly gap-1 px-2 pb-6 pt-9 ${className}`}>
+    <div className={`pitch flex flex-col justify-evenly gap-1 px-2 pb-5 pt-7 ${className}`}>
       <Ground />
       <p className="absolute left-4 top-3.5 font-head text-xl leading-none text-chalk" aria-label={`${copy.squad.formation} ${rows.map((r) => r.length).join("-")}`}>
         {rows.map((r) => r.length).join("-")}
@@ -91,7 +91,7 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, clas
             const band = squad.captain === a ? "C" : squad.vice === a ? "V" : null;
             const inside = (
               <>
-                <span className="relative">
+                <span className="standing relative">
                   <Shirt id={a} size={Math.round(size * (DEPTH[r]?.[0] ?? 1))} band={band} />
                   {flag?.(a) && (
                     <span
@@ -103,10 +103,12 @@ export function Pitch({ squad, under, onPick, picked, dim, flag, size = 78, clas
                     </span>
                   )}
                 </span>
-                <abbr title={positionOf(a)} className="z-10 -mb-2.5 mt-0.5 rounded bg-chalk px-1.5 py-0.5 text-[0.625rem] font-extrabold leading-none tracking-[0.06em] text-ink no-underline">{tagOf(a)}</abbr>
-                <span className="mt-1 block min-w-[5.250rem] rounded-lg bg-ink/75 px-2 pb-1 pt-2 text-center text-chalk backdrop-blur-[2px]">
-                  <span className="num block text-[0.9375rem] font-bold leading-tight">{ASSETS[a].code}</span>
-                  {under && <span className="block text-xs font-medium leading-tight text-chalk/85">{under(a, i)}</span>}
+                <span className="relative -mt-[0.9rem] block min-w-[5.500rem] rounded-[5px] bg-ink px-2 pb-1.5 pt-1.5 text-center text-chalk shadow-[0_6px_10px_-4px_#02140ab3]">
+                  <span className="block font-head text-[1.0625rem] leading-none">{ASSETS[a].code}</span>
+                  <span className="mt-1 block text-[0.6875rem] font-medium leading-none text-chalk/85">
+                    <abbr title={positionOf(a)} className="font-extrabold tracking-[0.05em] text-chalk no-underline">{tagOf(a)}</abbr>
+                    {under && <> {under(a, i)}</>}
+                  </span>
                 </span>
               </>
             );

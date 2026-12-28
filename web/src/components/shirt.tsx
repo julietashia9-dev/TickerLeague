@@ -23,10 +23,15 @@ export function Jersey({ body, trim, className = "", style, children }: { body: 
   return (
     <span className={`relative inline-block aspect-[100/94] ${className}`} style={style}>
       <svg viewBox="0 0 100 94" className="absolute inset-0 h-full w-full drop-shadow-[0_7px_7px_#02140a80]" aria-hidden>
-        <path d="M35 4 8 17 1 45l18 5 4-9v50h54V41l4 9 18-5-7-28L65 4c-3 8-27 8-30 0Z" fill={body} />
+        <path d="M33 5c4-3.500 30-3.500 34 0l-3 9H36l-3-9Z" fill="#050a08" />
+        <path d="M35 4 8 17 1 45l18 5 4-9c1 17 1 33-1 49 18 3 38 3 56 0-2-16-2-32-1-49l4 9 18-5-7-28L65 4c-3 9-27 9-30 0Z" fill={body} />
         <path d="M35 4c3 8 27 8 30 0l5 2.500C66 18 34 18 30 6.500L35 4Z" fill={trim} />
         <path d="m1 45 18 5 1.700-4L2.200 40.500 1 45Zm98 0-18 5-1.700-4 18.500-5.500L99 45Z" fill={trim} />
-        <path d="M23 41v50h7V22c-3 5-5 12-7 19Z" fill="#000" opacity=".1" />
+        {/* Cloth: the sleeves turn away from the light, and it falls in folds from the arms. */}
+        <path d="M8 17 1 45l18 5 4-9c1-9 2-17 5-25L8 17Zm84 0 7 28-18 5-4-9c-1-9-2-17-5-25l20 1Z" fill="#000" opacity=".12" />
+        <path d="M23 41c1 17 1 33-1 49l10 1.300C30 70 28 54 28 18c-3 6-4 14-5 23Zm54 0c-1 17-1 33 1 49l-10 1.300C70 70 72 54 72 18c3 6 4 14 5 23Z" fill="#000" opacity=".13" />
+        <path d="M29 38c5 9 6 26 4 50M71 38c-5 9-6 26-4 50M41 70c2 7 2 13 1 20M59 72c-2 6-2 12-1 18" stroke="#000" strokeOpacity=".12" strokeWidth="1.600" strokeLinecap="round" fill="none" />
+        <path d="M36 17c-2 22-1 44 2 72h9c-3-26-3-48-2-69-3 0-6-1-9-3Z" fill="#fff" opacity=".1" />
       </svg>
       {children}
     </span>
