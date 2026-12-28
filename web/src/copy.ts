@@ -13,7 +13,7 @@ export const copy = {
     title: ["Pick five", "Back them for a week.", "Climb the league."], five: ["assets.", "players."],
     lead: "Do you have what it takes to win?",
     play: "Play now", start: "Start playing", divisions: "See the divisions", watch: "Watch a season",
-    climb: ["Five divisions,", "one way in"], climbLead: "Everyone starts in Division 4. Finish in the top three of your league to go up.",
+    climb: ["Let the game begin.", "Ascend the five divisions."],
   },
   playersForm: { title: "Players’ form", more: "All statistics" },
   footer: { built: "Built on Stellar", call: "Kick off with us!" },

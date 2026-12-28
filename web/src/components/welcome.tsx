@@ -76,7 +76,6 @@ export function Welcome() {
                 <Working on={busy}>{w.start}</Working>
               </button>
               <Link href="/replay?watch=1" className="btn hero-btn min-h-14">
-                <Icon name="replay" size={19} />
                 {w.watch}
               </Link>
             </div>
@@ -104,8 +103,7 @@ export function Welcome() {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2 className="font-head text-[2.75rem] leading-[0.95] tracking-normal sm:text-[4.500rem]">{w.climb[0]}<br />{w.climb[1]}</h2>
           <div className="max-w-[34ch] sm:pb-1.5">
-            <p className="text-quiet">{w.climbLead}</p>
-            <Link href="/divisions" className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold underline-offset-4 hover:underline">{w.divisions}<Icon name="go" size={16} /></Link>
+            <Link href="/divisions" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline-offset-4 hover:underline">{w.divisions}<Icon name="go" size={16} /></Link>
           </div>
         </div>
         <ol className="mt-9 space-y-6 sm:mt-14 sm:space-y-9">
