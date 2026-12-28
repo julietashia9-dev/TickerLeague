@@ -99,6 +99,7 @@ export class Indexer {
         this.run("INSERT OR REPLACE INTO snapshots VALUES (?, ?, ?, ?, ?)", g, json(set.prices.map((p) => Number(p) / 1e14)), set.ok, d.one_source ? 1 : 0, tx),
         this.run("INSERT OR REPLACE INTO gameweeks VALUES (?, ?, ?, ?)", g, w.season, w.week, deadline(this.league.clock, g)),
       ]);
+      await this.dropSimulated(g);
     } else if (from === c.squads) {
       const [player, gameweek] = topic as unknown as [string, number];
       if (name === "sealed") {
@@ -160,6 +161,29 @@ export class Indexer {
     } else if (name === "admitted") {
       await this.run("UPDATE players SET division = ? WHERE player = ?", (d.pass as { division: number }).division, player).run();
     }
+  }
+
+  /**
+   * A gameweek played on real prices before the league could score one (scripts/simulate-gameweek.ts) stays
+   * until the chain's own prices pass `until`, then every row it wrote goes.
+   */
+  private async dropSimulated(g: number) {
+    const got = await this.db.prepare("SELECT value FROM cursors WHERE name = 'simulated'").first<string>("value");
+    if (!got) return;
+    const s = JSON.parse(got) as { until: number; gameweeks: number[]; leagues: [number, number, number][] };
+    if (g < s.until) return;
+    const weeks = s.gameweeks.map(() => "?").join(",");
+    await this.db.batch([
+      this.run("DELETE FROM scores WHERE tx = 'simulated'"),
+      this.run("DELETE FROM squads WHERE tx = 'simulated'"),
+      this.run(`DELETE FROM gameweeks WHERE gameweek IN (${weeks}) AND gameweek IN (SELECT gameweek FROM snapshots WHERE tx = 'simulated')`, ...s.gameweeks),
+      this.run("DELETE FROM snapshots WHERE tx = 'simulated'"),
+      ...s.leagues.flatMap(([season, division, number]) => [
+        this.run("DELETE FROM entries WHERE season = ? AND division = ? AND number = ?", season, division, number),
+        this.run("DELETE FROM leagues WHERE season = ? AND division = ? AND number = ?", season, division, number),
+      ]),
+      this.run("DELETE FROM cursors WHERE name = 'simulated'"),
+    ]);
   }
 
   async refreshTable(season: number, division: number, number: number) {
