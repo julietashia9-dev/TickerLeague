@@ -7,6 +7,7 @@ import { clubId, CLUBS } from "@/config/clubs";
 import { useApp } from "@/lib/app";
 import { ask, type Player } from "@/lib/service";
 import { v } from "@/lib/chain";
+import { installWay } from "@/lib/install";
 import { askPasskey, lookForPasskey, setOpen } from "@/lib/passkey";
 import type { Session } from "@/lib/wallet";
 import { WALLETS, walletsHere, type WalletId } from "@/lib/wallets";
@@ -145,7 +146,7 @@ export function PickName() {
     e.preventDefault();
     if (!session || !good || taken) return;
     const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(clubId(club))]);
-    if (done) router.push("/squad");
+    if (done) router.push(installWay() ? "/install" : "/squad");
   }
   return (
     <Frame title={c.title}>

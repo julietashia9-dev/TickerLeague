@@ -23,6 +23,10 @@ export const copy = {
     walletLead: "Already have a Stellar wallet?",
     network: (wallet: string) => `${wallet} is set to a different network`, networkOther: (wallet: string) => `Open ${wallet}’s settings, switch it to its test network, then try again.`, networkLead: "Open Varial, tap the menu at the top and choose the one marked here. Then try again.",
   },
+  install: {
+    title: "Keep it on your home screen", lead: "Open the league with one tap, like any other app.", go: "Add to home screen", later: "Not now", settings: "Add to home screen",
+    share: "Tap the Share button in Safari’s toolbar", add: "Choose “Add to Home Screen”", done: "Tap “Add”", next: "Continue",
+  },
   back: {
     title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Continue", again: "Start a new account",
     lost: "Deleted your passkey? Bring it back from your phone’s password manager, or press Continue and use your backup. Without either, nobody can open the old account, and that includes us.",

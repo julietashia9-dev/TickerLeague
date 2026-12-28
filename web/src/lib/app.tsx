@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { copy, explain } from "@/copy";
 import { league, read, type Val } from "./chain";
+import { holdInstallPrompt } from "./install";
 import { useService, type Loaded, type Player, type State } from "./service";
 import type { Done, Session } from "./wallet";
 
@@ -38,7 +39,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const read = setTimeout(async () => setSession((await import("./wallet")).lastSession()), 0);
     const timer = setInterval(() => setTick(Math.floor(Date.now() / 1000)), 1_000);
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js");
+    const letGo = holdInstallPrompt();
     return () => {
+      letGo();
       clearTimeout(read);
       clearInterval(timer);
     };

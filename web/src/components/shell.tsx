@@ -22,7 +22,7 @@ const MORE: [string, keyof typeof copy.more, IconName][] = [
   ["/rules", "rules", "book"], ["/proof", "proof", "proof"], ["/settings", "settings", "cog"],
 ];
 /** These stand alone, without the tabs. */
-const BARE = ["/", "/signin", "/name"];
+const BARE = ["/", "/signin", "/name", "/install"];
 
 export function Badge({ division }: { division: number }) {
   const [open, setOpen] = useState(false);

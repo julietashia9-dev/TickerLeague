@@ -7,6 +7,7 @@ import { copy, explain } from "@/copy";
 import { useApp } from "@/lib/app";
 import { v } from "@/lib/chain";
 import { canPush, current, turnOff, turnOn } from "@/lib/push";
+import { InstallRow } from "./install";
 import { ClubPicker } from "./sign-in";
 import { Choice, Empty, Part, Title, Toggle, Working } from "./ui";
 
@@ -79,6 +80,7 @@ export function Settings() {
       <Part title={c.theme}>
         <Choice label={c.theme} value={theme} options={[["auto", c.auto], ["light", c.light], ["dark", c.dark]]} onChange={(t) => { setTheme(t); applyTheme(t); }} />
       </Part>
+      <div className="mt-6"><InstallRow /></div>
       {!session || !p ? <div className="mt-8"><Empty text={copy.me.signedOut} go={copy.me.signIn} href="/signin" icon="me" /></div> : (
         <>
           <Part title={copy.name.field}><p className="num text-2xl font-bold">{p.name}</p></Part>

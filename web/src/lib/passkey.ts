@@ -1,5 +1,7 @@
 /** Asking the browser for a passkey. Kept apart from the wallet code so a tap can ask at once. */
 
+import { installed } from "./install";
+
 const fromBase64Url = (id: string) => Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const toBase64Url = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
@@ -24,7 +26,10 @@ export async function askPasskey(only?: string, quiet = false): Promise<string> 
 
 /** Asks only if this phone holds a passkey for the league. Null if it doesn't, can't tell, or the player said no. */
 export async function lookForPasskey(): Promise<string | null> {
-  if (!(await canLook())) return null;
+  if (!(await canLook())) {
+    // Safari can't look first. But an app opened from the home screen was put there by someone with an account.
+    return installed() ? askPasskey().catch(() => null) : null;
+  }
   return askPasskey(undefined, true).catch(() => null);
 }
 
