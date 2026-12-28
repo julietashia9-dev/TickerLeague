@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Pale and cool by day, deep green by night. Neutrals carry a little of the brand. */
+/* Pale and cool by day, charcoal by night. The green is the brand on top of both. */
 :root {
   --ground: #edf1ee;
   --sheet: #f5f8f6;
@@ -19,28 +19,31 @@
   --pill-text: #ffffff;
   --shadow: 0 1px 2px #17342a0f, 0 8px 24px -12px #17342a2e;
   --float: 0 2px 4px #17342a0f, 0 24px 48px -16px #17342a47;
+  --ink: #17342a;
 }
 [data-theme="dark"] {
-  --ground: #0b120e;
-  --sheet: #121a16;
-  --card: #18231d;
-  --text: #e6efe9;
-  --quiet: #a3b5ab;
-  --soft: #7f9386;
-  --line: #e6efe917;
-  --gain: #5bdb82;
+  /* Charcoal by night, with the brand green on top. */
+  --ground: #111213;
+  --sheet: #18191b;
+  --card: #212225;
+  --ink: #1b1c1f;
+  --text: #f1f3f2;
+  --quiet: #a3a8a6;
+  --soft: #80858a;
+  --line: #ffffff14;
+  --gain: #4fd67a;
   --loss: #ff7b7e;
   --gold-text: #f0c75e;
   --mark: #44cf6c4d;
-  --pill: #e6efe9;
-  --pill-text: #0b2a17;
-  --shadow: 0 1px 2px #0006, 0 8px 24px -12px #0009;
-  --float: 0 2px 4px #0006, 0 24px 48px -16px #000b;
+  --pill: #44cf6c;
+  --pill-text: #07200e;
+  --shadow: 0 1px 2px #0008, 0 8px 24px -12px #000a;
+  --float: 0 2px 4px #0008, 0 24px 48px -16px #000c;
 }
 
 @theme inline {
   --color-brand: #44cf6c;
-  --color-ink: #17342a;
+  --color-ink: var(--ink);
   --color-chalk: #f5f8f6;
   --color-gold: #e9b949;
   --color-flare: #f0565a;
@@ -223,6 +226,20 @@
   animation: mark 0.7s 0.2s ease-out backwards;
 }
 @keyframes mark { from { background-size: 0 0.42em; } }
+/* Dark buttons: raised charcoal for the plain ones, solid green for the main one with a dark chip. */
+[data-theme="dark"] .btn { background: #2b2c30; box-shadow: inset 0 1px 0 #ffffff14, 0 1px 2px #0009; }
+[data-theme="dark"] .btn-main { background: var(--pill); color: var(--pill-text); box-shadow: 0 8px 20px -10px #44cf6c88; }
+[data-theme="dark"] .btn-main::after {
+  background-color: #07200e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2344cf6c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E");
+}
+@media (hover: hover) {
+  [data-theme="dark"] .btn:not(:disabled):hover { background: #333438; }
+  [data-theme="dark"] .btn-main:not(:disabled):hover { background: #5bdb82; color: #07200e; }
+  [data-theme="dark"] .btn-main:not(:disabled):hover::after { background-color: #07200e; }
+}
+[data-theme="dark"] .confirm-knob { background: #07200e; color: #44cf6c; }
+
 /* The phone tab bar: frosted glass, with a bubble that springs between tabs and turns into a lens while dragged. */
 .dock {
   background: color-mix(in srgb, var(--card) 90%, transparent);
@@ -231,7 +248,7 @@
   border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
   box-shadow: inset 0 1px 0 #ffffffa6, inset 0 -1px 0 #ffffff26, var(--float);
 }
-[data-theme="dark"] .dock { border-color: #ffffff1f; box-shadow: inset 0 1px 0 #ffffff26, var(--float); }
+[data-theme="dark"] .dock { background: color-mix(in srgb, var(--card) 97%, transparent); border-color: #ffffff1f; box-shadow: inset 0 1px 0 #ffffff26, var(--float); }
 .dock-bubble {
   position: absolute; inset-block: 0; left: 0; border-radius: 9999px;
   background: color-mix(in srgb, var(--text) 9%, transparent);
