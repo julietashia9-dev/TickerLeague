@@ -28,8 +28,8 @@ export const copy = {
     share: "Tap the Share button in Safari’s toolbar", add: "Choose “Add to Home Screen”", done: "Tap “Add”", next: "Continue",
   },
   back: {
-    title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Continue", again: "Start a new account",
-    lost: "Deleted your passkey? Bring it back from your phone’s password manager, or press Continue and use your backup. Without either, nobody can open the old account, and that includes us.",
+    title: (name: string) => `Welcome back, ${name}`, plain: "Welcome back", go: "Sign in", lead: "Your phone’s screen lock opens your account.", again: "Start a new account",
+    lost: "Deleted your passkey? Bring it back from your phone’s password manager, or press Sign in and use your backup. Without either, nobody can open the old account, and that includes us.",
   },
   name: {
     title: "What should the table call you?", field: "Manager name", hint: "3 to 16 letters or numbers", taken: "Somebody has that name.",

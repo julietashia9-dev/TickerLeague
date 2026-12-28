@@ -168,9 +168,10 @@ await step("sign in on a new phone with the same passkey", async () => {
   await page.getByRole("button", { name: "My passkey is on another device" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
 });
-await step("open the app again and be asked for the passkey", async () => {
+await step("open the app again and sign in from our sheet", async () => {
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(base);
+  await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/matchday", { timeout: 40_000 });
 });
 await step("add a backup passkey", async () => {
