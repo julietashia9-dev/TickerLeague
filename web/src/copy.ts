@@ -96,7 +96,7 @@ export const copy = {
     soon: "Opens with the real-money divisions", claimed: "$1,000 is in your vault.", waiting: "On its way", arrived: "Arrived", failed: "We couldn’t find it",
   },
   me: {
-    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Put behind my squad", withdraw: "Withdraw", take: "Take the assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad",
+    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Sell Asset", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad",
     history: "History", badges: "Badges", noBadges: "No badges yet. Finish a season to earn your first.", trades: "Trades", to: "To address", amount: "Amount", vault: "Your vault",
     onlyYou: "Only you can take anything out of it.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
   },
