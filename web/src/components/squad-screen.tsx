@@ -8,7 +8,7 @@ import { useApp } from "@/lib/app";
 import { fingerprint, read, squadVal, v } from "@/lib/chain";
 import { lock, recall, remember } from "@/lib/seal";
 import type { SquadRow } from "@/lib/service";
-import { day, price, units, zone } from "@/lib/words";
+import { day, price, units } from "@/lib/words";
 import { news } from "@/lib/stats";
 import { AssetFacts } from "./asset-facts";
 import { Editor, START } from "./editor";
@@ -192,7 +192,7 @@ function Builder() {
         <p className="mt-3 text-center text-sm text-quiet">
           {rule ? `${RULES[rule][0].toUpperCase()}${RULES[rule].slice(1)}.` : mine ? c.locked : first ? null : c.kept}
           <span className="block">
-            {day(s.deadline)}, {zone()}
+            {day(s.deadline)}
           </span>
         </p>
       </Editor>

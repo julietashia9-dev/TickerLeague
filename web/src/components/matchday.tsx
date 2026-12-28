@@ -6,7 +6,7 @@ import { CHIPS, signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
 import { liveScore, liveTable } from "@/lib/live";
 import { ask } from "@/lib/service";
-import { day, ordinal, percent, price, tone, zone } from "@/lib/words";
+import { day, ordinal, percent, price, tone } from "@/lib/words";
 import { useState } from "react";
 import { Icon } from "./icons";
 import { Pitch, Points } from "./pitch";
@@ -127,7 +127,7 @@ export function Matchday() {
           <p className="label">{c.next}</p>
           <Countdown tiles to={s.deadline} className="my-1.5 text-[1.500rem] leading-none" />
           <p className="text-sm text-quiet">
-            {day(s.deadline)}, {zone()}
+            {day(s.deadline)}
           </p>
         </div>
         <Link href="/squad" className="btn btn-main min-h-14 flex-1 sm:flex-none sm:px-10">

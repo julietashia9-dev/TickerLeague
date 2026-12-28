@@ -17,9 +17,9 @@ export const ordinal = (n: number) => {
   const t = n % 100;
   return `${n}${t > 10 && t < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 };
+/** Every time in the app is UTC, so players in different places read the same deadline. */
 export const day = (at: number) =>
-  new Date(at * 1000).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-export const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace(/_/g, " ");
+  `${new Date(at * 1000).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })} UTC`;
 export function left(seconds: number): [number, string][] {
   const s = Math.max(0, seconds);
   const parts: [number, string][] = [[Math.floor(s / 86_400), "d"], [Math.floor(s / 3_600) % 24, "h"], [Math.floor(s / 60) % 60, "m"], [s % 60, "s"]];
