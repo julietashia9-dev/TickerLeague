@@ -29,7 +29,7 @@ export function Footer({ onPlay, busy }: { onPlay: () => void; busy: boolean }) 
           <Logotype className="text-[clamp(3.5rem,3rem+2.5vw,5.250rem)]" />
           <p className="mt-8 font-head text-[clamp(2.375rem,1.4rem+4.200vw,4.250rem)] leading-[0.95]">{c.call}</p>
           <p className="mt-4 max-w-[34ch] text-lg text-chalk/85">{c.lead}</p>
-          <button type="button" disabled={busy} onClick={onPlay} className="btn btn-main mt-8 min-h-14 !pl-8 text-[1.0625rem]">
+          <button type="button" disabled={busy} onClick={onPlay} style={{ "--pill": "#fff", "--pill-text": "#17342a" } as React.CSSProperties} className="btn btn-main mt-8 min-h-14 !pl-8 text-[1.0625rem]">
             <Working on={busy}>{copy.welcome.play}</Working>
           </button>
         </div>
