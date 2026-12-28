@@ -10,6 +10,7 @@ import { useApp } from "@/lib/app";
 import { explorer, read, v, type Val } from "@/lib/chain";
 import type { Entry } from "@/lib/service";
 import { day, dollars, ordinal, percent, short, toUnits, tone, units } from "@/lib/words";
+import { Crest } from "./club-picker";
 import { Icon } from "./icons";
 import { Logo } from "./shirt";
 import { Empty, Part, Sheet, Title, Wait, Working } from "./ui";
@@ -112,7 +113,7 @@ export function Me() {
   return (
     <>
       <Title aside={<Link href="/settings" aria-label={copy.settings.title} className="grid size-11 place-items-center rounded-full bg-card shadow-lift"><Icon name="cog" /></Link>}>{p.name}</Title>
-      <p className="-mt-3 mb-5 text-quiet">{[clubName(p.club), p.division !== null && DIVISIONS[p.division]].filter(Boolean).join(" · ")}</p>
+      <p className="-mt-3 mb-5 flex items-center gap-2 text-quiet">{p.club > 0 && <Crest id={p.club} size={26} />}{[clubName(p.club), p.division !== null && DIVISIONS[p.division]].filter(Boolean).join(" · ")}</p>
 
       {version.old && (
         <div className="card mb-4 flex items-center justify-between gap-3 p-4">

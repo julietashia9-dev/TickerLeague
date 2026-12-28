@@ -9,6 +9,7 @@ import { league, useApp } from "@/lib/app";
 import { v } from "@/lib/chain";
 import { ask, useService } from "@/lib/service";
 import { share } from "./matchday";
+import { Crest } from "./club-picker";
 import { Icon } from "./icons";
 import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
 import { SelectMenu } from "./select-menu";
@@ -223,7 +224,7 @@ export function Leagues() {
           </ul>
         ) : <p className="text-quiet">{c.empty}</p>}
       </Part>
-      <Part title={me.data?.club ? `${clubName(me.data.club)}` : c.club}>
+      <Part title={me.data?.club ? `${clubName(me.data.club)}` : c.club} action={me.data?.club ? <Crest id={me.data.club} size={30} /> : undefined}>
         {me.data && !me.data.club ? <p className="text-quiet">{c.noClub}</p> : club.data ? <Members rows={club.data} me={id} /> : <Wait on={club} rows={3} />}
       </Part>
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet === "create" ? c.create : sheet === "join" ? c.join : (mine.data?.find((m) => m.code === sheet)?.name ?? c.title)}>

@@ -11,6 +11,7 @@ import { read, v } from "@/lib/chain";
 import { liveScore } from "@/lib/live";
 import { useService, type Manager, type Player, type PotRow } from "@/lib/service";
 import { day, dollars, percent, short, toUnits, tone, units } from "@/lib/words";
+import { Crest } from "./club-picker";
 import { Icon } from "./icons";
 import { AmountField, badges, History, useVault, type PotNow } from "./me";
 import { Pitch, Points } from "./pitch";
@@ -52,7 +53,7 @@ function Profile() {
   return (
     <>
       <Title back="/table" aside={row?.house ? <HouseTag /> : undefined}>{p.name}</Title>
-      <p className="-mt-3 mb-5 text-quiet">{[clubName(p.club), p.division !== null && DIVISIONS[p.division], `${row?.followers ?? 0} ${c.followers.toLowerCase()}`].filter(Boolean).join(" · ")}</p>
+      <p className="-mt-3 mb-5 flex items-center gap-2 text-quiet">{p.club > 0 && <Crest id={p.club} size={26} />}{[clubName(p.club), p.division !== null && DIVISIONS[p.division], `${row?.followers ?? 0} ${c.followers.toLowerCase()}`].filter(Boolean).join(" · ")}</p>
       {last?.squad && (
         <Pitch squad={last.squad} className="min-h-[25rem] rounded-[28px] shadow-lift" under={(_, i) => (now ? <Points n={now.each[i]} /> : `${last.squad!.shares[i] * 10}%`)} />
       )}
