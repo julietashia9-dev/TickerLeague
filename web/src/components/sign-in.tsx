@@ -7,13 +7,14 @@ import { clubId, CLUBS } from "@/config/clubs";
 import { useApp } from "@/lib/app";
 import { ask, type Player } from "@/lib/service";
 import { v } from "@/lib/chain";
+import { askPasskey, lookForPasskey, setOpen } from "@/lib/passkey";
 import type { Session } from "@/lib/wallet";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 import { Logotype } from "./logotype";
 import { Sheet, Working } from "./ui";
 
-function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
+export function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-6">
       <Link href="/">
@@ -28,20 +29,23 @@ function Frame({ title, lead, children }: { title: string; lead?: string; childr
   );
 }
 
+type Way = "create" | "elsewhere" | "varial";
+
 export function SignIn() {
   const { setSession, say } = useApp();
   const router = useRouter();
-  const [busy, setBusy] = useState<"create" | "again" | "varial" | null>(null);
+  const [busy, setBusy] = useState<Way | null>(null);
   const [wrong, setWrong] = useState(false);
   const c = copy.signIn;
-  async function go(how: "create" | "again" | "varial") {
+  async function go(how: Way) {
     setBusy(how);
     try {
+      // A passkey this phone already holds always comes before making another account.
+      const held = how === "create" ? await lookForPasskey() : how === "elsewhere" ? await askPasskey() : null;
       const w = await import("@/lib/wallet");
-      const session: Session = await { create: w.createPasskey, again: w.usePasskeyAgain, varial: w.connectVarial }[how]();
+      const session: Session = held ? await w.openWith(held) : how === "varial" ? await w.connectVarial() : await w.createPasskey();
       setSession(session);
-      const known = await ask<Player>(`player/${session.address}`);
-      router.push(known ? (known.squads.length ? "/matchday" : "/squad") : "/name");
+      router.push(await firstStop(session));
     } catch (e) {
       if (e instanceof (await import("@/lib/wallet")).WrongNetwork) setWrong(true);
       else say(explain(e), true);
@@ -57,26 +61,22 @@ export function SignIn() {
         </span>
         <Shirt id={6} size={74} />
       </div>
-      <div className="grid gap-3">
-        <button type="button" disabled={!!busy} onClick={() => go("create")} className="btn btn-main min-h-14">
-          <Working on={busy === "create"} text={copy.name.working}>
-            <Icon name="key" size={20} />
-            {c.create}
-          </Working>
-        </button>
-        <button type="button" disabled={!!busy} onClick={() => go("again")} className="btn min-h-14">
-          <Working on={busy === "again"}>{c.again}</Working>
-        </button>
-      </div>
-      <div className="mt-7 border-t border-line pt-5">
-        <p className="text-sm text-quiet">{c.varialLead}</p>
-        <button type="button" disabled={!!busy} onClick={() => go("varial")} className="btn btn-quiet mt-3 w-full">
-          <Working on={busy === "varial"}>
-            <Icon name="wallet" size={20} />
-            {c.varial}
-          </Working>
-        </button>
-      </div>
+      <button type="button" disabled={!!busy} onClick={() => go("create")} className="btn btn-main min-h-14 w-full">
+        <Working on={busy === "create"} text={copy.name.working}>
+          <Icon name="key" size={20} />
+          {c.create}
+        </Working>
+      </button>
+      <p className="mt-7 text-center text-xs text-quiet">{c.varialLead}</p>
+      <button type="button" disabled={!!busy} onClick={() => go("varial")} className="btn btn-quiet mt-2 w-full">
+        <Working on={busy === "varial"}>
+          <Icon name="wallet" size={20} />
+          {c.varial}
+        </Working>
+      </button>
+      <button type="button" disabled={!!busy} onClick={() => go("elsewhere")} className="mx-auto mt-2 block min-h-11 px-3 text-xs text-quiet underline underline-offset-4">
+        <Working on={busy === "elsewhere"}>{c.elsewhere}</Working>
+      </button>
       <Sheet open={wrong} onClose={() => setWrong(false)} title={c.network}>
         <VarialMenu />
         <p className="mt-4 text-quiet">{c.networkLead}</p>
@@ -86,6 +86,13 @@ export function SignIn() {
       </Sheet>
     </Frame>
   );
+}
+
+/** Where a player goes once they're in: to name themselves, to pick a squad, or to the match. */
+export async function firstStop(session: Session): Promise<string> {
+  setOpen();
+  const known = await ask<Player>(`player/${session.address}`);
+  return known ? (known.squads.length ? "/matchday" : "/squad") : "/name";
 }
 
 /** Varial's own menu, with the setting the league needs marked. The names are Varial's. */

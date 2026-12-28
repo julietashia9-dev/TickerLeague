@@ -158,8 +158,13 @@ await step("sign in on a new phone with the same passkey", async () => {
     for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name);
   });
   await page.goto(`${base}/signin`);
-  await page.getByRole("button", { name: "Use my passkey" }).click();
+  await page.getByRole("button", { name: "My passkey is on another device" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
+});
+await step("open the app again and be asked for the passkey", async () => {
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto(base);
+  await page.waitForURL("**/matchday", { timeout: 40_000 });
 });
 await step("add a backup passkey", async () => {
   const before = (await cdp.send("WebAuthn.getCredentials", { authenticatorId: phone })).credentials.map((c) => c.credentialId);
@@ -174,7 +179,7 @@ await step("sign back in with only the backup", async () => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(`${base}/`, { timeout: 20_000 });
   await page.goto(`${base}/signin`);
-  await page.getByRole("button", { name: "Use my passkey" }).click();
+  await page.getByRole("button", { name: "My passkey is on another device" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 40_000 });
   await page.goto(`${base}/leagues`);
   await page.getByRole("button", { name: "Create a mini-league" }).click();

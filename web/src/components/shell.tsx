@@ -85,7 +85,7 @@ function RailLink({ href, icon, text, on }: { href: string; icon: IconName; text
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { me, state } = useApp();
+  const { me, state, session } = useApp();
   const [more, setMore] = useState(false);
   if (BARE.includes(path)) {
     return (
@@ -99,8 +99,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto lg:grid lg:max-w-[88rem] lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:gap-5 lg:px-5">
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh flex-col py-7 lg:flex">
-        <Link href="/" className="mb-8 px-3">
-          <Logotype size={44} />
+        <Link href={session ? "/matchday" : "/"} className="mb-8 px-3">
+          <Logotype className="text-[2.75rem]" />
         </Link>
         <div className="space-y-1">
           {TABS.map(([href, k]) => (

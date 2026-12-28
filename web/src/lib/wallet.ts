@@ -57,7 +57,6 @@ export async function createPasskey(): Promise<Session> {
   return keep({ kind: "passkey", address: made.contractId, passkey: made.credentialId });
 }
 const fromBase64Url = (id: string) => Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const toBase64Url = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 /** The address an account opened with this passkey was given: the kit's deployer, salted with the passkey's id. */
 function firstAddressOf(deployer: string, credentialId: string): string {
@@ -79,8 +78,10 @@ async function isAccount(contractId: string): Promise<boolean> {
     if (entry.val.type !== "contractData" || entry.val.contractData.val.type !== "scvContractInstance") return false;
     const code = entry.val.contractData.val.instance.executable;
     return code.type === "contractExecutableWasm" && code.wasmHash.toXDR("hex") === site.accountHash;
-  } catch {
-    return false;
+  } catch (e) {
+    // Only "there is no such contract" means no. A dropped connection must not read as a lost account.
+    if ((e as { code?: number }).code === 404) return false;
+    throw e;
   }
 }
 
@@ -94,17 +95,11 @@ async function attach(k: SmartAccountKit, contractId: string, credentialId: stri
 }
 
 /**
- * Signs in with whichever passkey the player picks, on this phone or a new one. The account is the one that
- * passkey opened, or, for a backup, the one the indexer says lists it; either way the chain must show it
+ * Signs in with a passkey the player has just approved with, on this phone or a new one. The account is the one it opened, or, for a backup, the one the indexer says lists it; either way the chain must show it
  * runs our account code and holds this passkey in one of its rules.
  */
-export async function usePasskeyAgain(): Promise<Session> {
+export async function openWith(credentialId: string): Promise<Session> {
   const k = await passkeys();
-  const got = (await navigator.credentials.get({
-    publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, userVerification: "required", timeout: 60_000 },
-  })) as PublicKeyCredential | null;
-  if (!got) throw new Error("No account was found for that passkey.");
-  const credentialId = toBase64Url(got.rawId);
   const listed = await k.discoverContractsByCredential(credentialId).catch(() => null);
   const candidates = [...new Set([firstAddressOf(k.deployerPublicKey, credentialId), ...(listed ?? []).map((c) => c.contract_id)])];
   for (const address of candidates) {
