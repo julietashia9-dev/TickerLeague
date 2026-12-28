@@ -11,7 +11,7 @@
     "CIRCLE_TRANSMITTER": "",
     "VAPID_CONTACT": "https://tickerleague.vercel.app"
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "league", "database_id": "a3df2998-5291-47f6-89b3-d025d50484d0" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "league-2", "database_id": "d7493545-5755-4ebf-84f6-eaeb103e0f85" }],
   "durable_objects": {
     "bindings": [
       { "name": "CLOCK", "class_name": "Clock" },
