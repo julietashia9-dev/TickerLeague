@@ -12,6 +12,7 @@ import { ask, useService } from "@/lib/service";
 import { dollars, units } from "@/lib/words";
 import { Icon } from "./icons";
 import { useVault } from "./me";
+import { SelectMenu } from "./select-menu";
 import { Choice, Empty, Part, Title, Toggle, Working } from "./ui";
 
 /** Real money can only be reached once its contracts are up. */
@@ -38,13 +39,10 @@ export function GoReal() {
     <>
       <Title back="/divisions">{c.title}</Title>
       <div className="grid gap-5 rounded-[28px] border-2 border-gold bg-gold/10 p-5 sm:p-7">
-        <label className="block">
+        <div>
           <span className="mb-2 block font-semibold">{c.country}</span>
-          <select className="field" value={country} onChange={(e) => { setCountry(e.target.value); localStorage.setItem(COUNTRY, e.target.value); }}>
-            <option value="">{c.choose}</option>
-            {list.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
-        </label>
+          <SelectMenu label={c.country} value={country} placeholder={c.choose} options={list.map(([code, name]) => ({ value: code, label: name }))} onChange={(code) => { setCountry(code); localStorage.setItem(COUNTRY, code); }} />
+        </div>
         {rule === "closed" && <p role="alert" className="rounded-xl bg-card px-4 py-3 font-medium">{c.closed}</p>}
         {rule === "noUsdy" && <p className="rounded-xl bg-card px-4 py-3">{c.noUsdy}</p>}
         {rule && rule !== "closed" && mismatch && <p role="alert" className="rounded-xl bg-card px-4 py-3 font-medium">{c.mismatch}</p>}
@@ -96,13 +94,10 @@ export function DepositCode({ address: vault, pots }: { address: string; pots: [
   }, [address]);
   return (
     <div className="card flex flex-col items-center gap-4 p-5">
-      <label className="block w-full">
+      <div className="w-full">
         <span className="mb-2 block font-semibold">{copy.addMoney.goesTo}</span>
-        <select className="field" value={pot} onChange={(e) => setPot(+e.target.value)}>
-          <option value={-1}>{copy.addMoney.toCash}</option>
-          {pots.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select>
-      </label>
+        <SelectMenu label={copy.addMoney.goesTo} value={String(pot)} options={[{ value: "-1", label: copy.addMoney.toCash }, ...pots.map(([id, name]) => ({ value: String(id), label: String(name) }))]} onChange={(id) => setPot(+id)} />
+      </div>
       <svg viewBox={`-3 -3 ${path.n + 6} ${path.n + 6}`} className="w-52 rounded-xl bg-white" role="img" aria-label={copy.addMoney.address}><path d={path.d} fill="#17342a" /></svg>
       <p className="break-all text-center text-sm">{address}</p>
       <button type="button" className="btn" onClick={() => navigator.clipboard.writeText(address).then(() => say(copy.addMoney.copied))}><Icon name="copy" size={18} />{copy.addMoney.copy}</button>

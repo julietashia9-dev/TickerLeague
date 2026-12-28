@@ -48,7 +48,9 @@ await step("passkey account", async () => {
 });
 await step("name and vault", async () => {
   await page.getByLabel("Manager name").fill(name);
-  await page.getByRole("combobox").selectOption("Arsenal");
+  await page.getByRole("button", { name: /Your football club/ }).click();
+  await page.getByRole("combobox").fill("arsen");
+  await page.getByRole("option", { name: "Arsenal" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/squad", { timeout: 40_000 });
 });

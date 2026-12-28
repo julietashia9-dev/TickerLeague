@@ -10,6 +10,7 @@ import { Icon } from "./icons";
 import { Ground, Pitch } from "./pitch";
 import { Logo } from "./shirt";
 import { Choice, Part, Sheet } from "./ui";
+import { SelectMenu } from "./select-menu";
 import { lineFor, useStats } from "@/lib/stats";
 
 const c = copy.squad;
@@ -132,12 +133,10 @@ export function Editor({ draft, onChange, used, division, chipsOff, free, note, 
           <div className="w-36 shrink-0">
             <Choice label={v.title} value={view} options={[["pitch", v.pitch], ["list", v.list]]} onChange={setView} />
           </div>
-          <label className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold text-quiet">
+          <div className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold text-quiet">
             {v.show}
-            <select value={label} onChange={(e) => setLabel(e.target.value as Label)} className="min-h-11 min-w-0 rounded-full bg-card px-3 font-semibold text-text shadow-lift">
-              {(Object.keys(v.labels) as Label[]).map((k) => <option key={k} value={k}>{v.labels[k]}</option>)}
-            </select>
-          </label>
+            <SelectMenu compact label={v.show} value={label} options={(Object.keys(v.labels) as Label[]).map((k) => ({ value: k, label: v.labels[k] }))} onChange={(k) => setLabel(k as Label)} />
+          </div>
         </div>
       )}
       {view === "list" ? (

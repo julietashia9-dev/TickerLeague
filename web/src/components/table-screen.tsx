@@ -8,6 +8,7 @@ import { useService, type League } from "@/lib/service";
 import { DivisionBar } from "./division-bar";
 import { LateNotice } from "./matchday";
 import { LeagueTable, useMyLeague } from "./table";
+import { SelectMenu } from "./select-menu";
 import { Bones, Empty, Title, Wait } from "./ui";
 
 export interface Seats {
@@ -40,17 +41,15 @@ function Body() {
       <LateNotice />
       {t && <div className="mb-3 pt-4 sm:pt-6"><DivisionBar division={t.division} href="/divisions" note={`${c.league} ${t.number + 1}`} /></div>}
       {seats.data && seats.data.leagues.length > 0 && t && (
-        <label className="mb-4 block">
-          <span className="sr-only">{c.switch}</span>
-          <select className="field font-semibold" value={key ?? ""} onChange={(e) => router.replace(`/table?l=${e.target.value}`)}>
-            {!seats.data.leagues.some((l) => `${seats.data!.season}/${l.division}/${l.number}` === key) && <option value={key ?? ""}>{DIVISIONS[t.division]}</option>}
-            {seats.data.leagues.map((l) => (
-              <option key={`${l.division}/${l.number}`} value={`${seats.data!.season}/${l.division}/${l.number}`}>
-                {DIVISIONS[l.division]}, {c.league} {l.number + 1}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="mb-4">
+          <SelectMenu
+            label={c.switch}
+            value={key ?? ""}
+            placeholder={DIVISIONS[t.division]}
+            options={seats.data.leagues.map((l) => ({ value: `${seats.data!.season}/${l.division}/${l.number}`, label: `${DIVISIONS[l.division]}, ${c.league} ${l.number + 1}` }))}
+            onChange={(l) => router.replace(`/table?l=${l}`)}
+          />
+        </div>
       )}
       {t === undefined ? (
         <Wait on={shown} rows={12} />

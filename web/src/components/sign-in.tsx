@@ -14,6 +14,7 @@ import { WALLETS, walletsHere, type WalletId } from "@/lib/wallets";
 import { Icon } from "./icons";
 import { Shirt } from "./shirt";
 import { Logotype } from "./logotype";
+import { SelectMenu } from "./select-menu";
 import { Sheet, Working } from "./ui";
 
 export function Frame({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
@@ -171,11 +172,11 @@ export function PickName() {
             {taken ? c.taken : c.hint}
           </span>
         </label>
-        <label className="block">
+        <div>
           <span className="mb-2 block font-semibold">{c.club}</span>
           <ClubPicker value={club} onChange={setClub} />
           <span className="mt-2 block text-sm text-quiet">{c.clubHint}</span>
-        </label>
+        </div>
         <button type="submit" disabled={!good || taken || !!busy} className="btn btn-main min-h-14">
           <Working on={busy === "join"} text={c.working}>
             {c.go}
@@ -186,17 +187,7 @@ export function PickName() {
   );
 }
 
+const CLUB_OPTIONS = [{ value: "", label: copy.name.none }, ...CLUBS.flatMap(([group, clubs]) => clubs.map((c) => ({ value: c, label: c, group })))];
 export function ClubPicker({ value, onChange }: { value: string; onChange: (club: string) => void }) {
-  return (
-    <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">{copy.name.none}</option>
-      {CLUBS.map(([league, clubs]) => (
-        <optgroup key={league} label={league}>
-          {clubs.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  );
+  return <SelectMenu label={copy.name.club} value={value} options={CLUB_OPTIONS} onChange={onChange} />;
 }

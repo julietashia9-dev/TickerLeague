@@ -11,6 +11,7 @@ import { ask, useService } from "@/lib/service";
 import { share } from "./matchday";
 import { Icon } from "./icons";
 import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
+import { SelectMenu } from "./select-menu";
 import { Versus } from "./versus";
 
 interface Member { player: string; name: string; division: number | null; points: number | null; place?: number | null; week?: number | null; last?: number | null }
@@ -88,12 +89,10 @@ function Manage({ mini, onCode, onChanged, removing, setRemoving }: { mini: Mini
             <Working on={busy === "rename"}>{c.rename}</Working>
           </button>
         </form>
-        <label className="block">
+        <div>
           <span className="mb-2 block font-semibold">{c.starts}</span>
-          <select className="field" value={mini.starts} disabled={!!busy} onChange={async (e) => (await act("starts", "minis", "set_start", [id, code, v.u32(+e.target.value)])) && onChanged()}>
-            {options.map(([g, text]) => <option key={g} value={g}>{text}</option>)}
-          </select>
-        </label>
+          <SelectMenu label={c.starts} value={String(mini.starts)} disabled={!!busy} options={options.map(([g, text]) => ({ value: String(g), label: text }))} onChange={async (g) => (await act("starts", "minis", "set_start", [id, code, v.u32(+g)])) && onChanged()} />
+        </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <button type="button" className="btn" disabled={!!busy} onClick={async () => {
             const done = await act("code", "minis", "new_code", [id, code]);
@@ -235,12 +234,10 @@ export function Leagues() {
               <input className={`field ${sheet === "join" ? "num text-center !text-3xl font-bold uppercase tracking-[0.2em]" : ""}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={sheet === "create" ? 24 : 6} autoComplete="off" />
             </label>
             {sheet === "create" && state.data && (
-              <label className="block">
+              <div>
                 <span className="mb-2 block font-semibold">{c.starts}</span>
-                <select className="field" value={starts ?? state.data.next} onChange={(e) => setStarts(+e.target.value)}>
-                  {startsFrom(state.data.gameweek, state.data.next).map(([g, label]) => <option key={g} value={g}>{label}</option>)}
-                </select>
-              </label>
+                <SelectMenu label={c.starts} value={String(starts ?? state.data.next)} options={startsFrom(state.data.gameweek, state.data.next).map(([g, label]) => ({ value: String(g), label }))} onChange={(g) => setStarts(+g)} />
+              </div>
             )}
             <button className="btn btn-main min-h-14" disabled={!id || !state.data || text.trim().length < (sheet === "create" ? 3 : 6) || !!busy}>
               <Working on={busy === "mini"}>{sheet === "create" ? c.go : c.joinGo}</Working>
