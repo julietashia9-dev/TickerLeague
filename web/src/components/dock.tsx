@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { copy } from "@/copy";
-import { Icon } from "./icons";
+import { TabIcon } from "./icons";
 
 type Tab = [string, keyof typeof copy.tabs];
 /** How far a press must travel before it counts as a drag. */
@@ -118,7 +118,7 @@ export function Dock({ tabs, path }: { tabs: Tab[]; path: string }) {
               aria-current={i === here ? "page" : undefined}
               className={`relative z-10 flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold transition-[color,transform] duration-300 ${on ? "text-text" : "text-quiet"} ${on && lens ? "scale-110" : ""}`}
             >
-              <Icon name={k} size={24} className={`transition-colors duration-300 ${on ? "text-gain" : ""}`} />
+              <TabIcon name={k} on={on} />
               {copy.tabs[k]}
             </Link>
           );
