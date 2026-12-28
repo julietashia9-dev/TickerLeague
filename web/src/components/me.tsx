@@ -127,7 +127,7 @@ export function Me() {
       <Actions onFund={() => setSheet("put")} onWithdraw={() => setSheet("withdraw")} onSend={() => setSheet("take")} />
       {p.vault && (
         <a href={explorer("contract", p.vault)} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-between text-sm text-quiet">
-          <span>{c.vault} <span className="num font-semibold text-text">{short(p.vault)}</span>. {c.onlyYou}</span>
+          <span>{c.vault} <span className="num font-semibold text-text">{short(p.vault)}</span></span>
           <Icon name="out" size={16} />
         </a>
       )}
