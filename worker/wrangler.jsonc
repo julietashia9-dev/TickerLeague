@@ -5,14 +5,13 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "APP_ORIGIN": "http://localhost:3000",
+    "APP_ORIGIN": "https://tickerleague.vercel.app,http://localhost:3000",
     "ACCOUNT_HASH": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
     "CIRCLE_URL": "https://iris-api.circle.com",
     "CIRCLE_TRANSMITTER": "",
-    "VAPID_PUBLIC": "",
-    "VAPID_CONTACT": "https://tickerleague.example"
+    "VAPID_CONTACT": "https://tickerleague.vercel.app"
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "league", "database_id": "local" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "league", "database_id": "a3df2998-5291-47f6-89b3-d025d50484d0" }],
   "durable_objects": {
     "bindings": [
       { "name": "CLOCK", "class_name": "Clock" },
