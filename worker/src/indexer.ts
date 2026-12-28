@@ -1,6 +1,7 @@
 /** Reads contract events into the database. Running it from the start gives the same tables. */
 import { rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { deadline, weekOf } from "../../web/src/game/clock.ts";
+import { lineUp, score, type Squad } from "../../web/src/game/squad.ts";
 import { Chain, v } from "./chain.ts";
 import type { League } from "./league.ts";
 
@@ -99,7 +100,7 @@ export class Indexer {
         this.run("INSERT OR REPLACE INTO snapshots VALUES (?, ?, ?, ?, ?)", g, json(set.prices.map((p) => Number(p) / 1e14)), set.ok, d.one_source ? 1 : 0, tx),
         this.run("INSERT OR REPLACE INTO gameweeks VALUES (?, ?, ?, ?)", g, w.season, w.week, deadline(this.league.clock, g)),
       ]);
-      await this.dropSimulated(g);
+      await this.scorePreseason(g);
     } else if (from === c.squads) {
       const [player, gameweek] = topic as unknown as [string, number];
       if (name === "sealed") {
@@ -147,6 +148,7 @@ export class Indexer {
       await this.db.batch(
         (d.points as [string, bigint][]).map(([p, n]) => this.run("INSERT OR REPLACE INTO scores VALUES (?, ?, ?, ?)", p, g, Number(n), tx)),
       );
+      if ((topic[0] as { season: number }).season >= 1) await this.dropSimulated();
     } else if (name === "league_finished") {
       table(topic[0]);
     } else if (name === "offered") {
@@ -164,17 +166,64 @@ export class Indexer {
   }
 
   /**
-   * A gameweek played on real prices before the league could score one (scripts/simulate-gameweek.ts) stays
-   * until the chain's own prices pass `until`, then every row it wrote goes.
+   * The league went up after pre-season began, so the chain has no pre-season table. scripts/simulate-gameweek.ts
+   * plays gameweek 0 on real prices into one, marked `simulated`; the pre-season gameweeks in `score` are added
+   * here from the chain's own snapshots, marked `preseason`. Both go once the chain scores a real league.
    */
-  private async dropSimulated(g: number) {
-    const got = await this.db.prepare("SELECT value FROM cursors WHERE name = 'simulated'").first<string>("value");
-    if (!got) return;
-    const s = JSON.parse(got) as { until: number; gameweeks: number[]; leagues: [number, number, number][] };
-    if (g < s.until) return;
+  private async preseason() {
+    const got = await this.cursor("simulated");
+    return got ? (JSON.parse(got) as { gameweeks: number[]; leagues: [number, number, number][]; score?: number[] }) : null;
+  }
+
+  /** Scores a pre-season gameweek once its closing snapshot is in, with the maths the chain uses. */
+  private async scorePreseason(g: number) {
+    const s = await this.preseason();
+    const week = g - 1;
+    if (!s?.score?.includes(week)) return;
+    const snap = (x: number) => this.db.prepare("SELECT prices, ok FROM snapshots WHERE gameweek = ? AND tx <> 'simulated'").bind(x).first<{ prices: string; ok: number }>();
+    const [open, close] = await Promise.all([snap(week), snap(g)]);
+    if (!open || !close) return;
+    const [openPrices, closePrices] = [JSON.parse(open.prices) as number[], JSON.parse(close.prices) as number[]];
+    const squads = await this.db
+      .prepare("SELECT player, squad, extra FROM squads WHERE gameweek = ? AND state = 'open' AND squad IS NOT NULL")
+      .bind(week)
+      .all<{ player: string; squad: string; extra: number | null }>();
+    const got = new Map(
+      squads.results.map((r) => {
+        const squad = JSON.parse(r.squad) as Squad;
+        const x = score(lineUp(squad, open.ok & close.ok), squad.chip, openPrices, closePrices, r.extra ?? 0);
+        return [r.player, { points: Math.round(x.points * 10), ret: x.ret }];
+      }),
+    );
+    const [season, division, number] = s.leagues[0];
+    const members = await this.db
+      .prepare("SELECT player, points, ret, weeks, transfers, joined, house, starts FROM entries WHERE season = ? AND division = ? AND number = ?")
+      .bind(season, division, number)
+      .all<{ player: string; points: number; ret: number; weeks: number; transfers: number; joined: number; house: number; starts: number }>();
+    const rows = members.results.map((m) => {
+      const x = got.get(m.player);
+      return x ? { ...m, points: m.points + x.points, ret: (1 + m.ret) * (1 + x.ret) - 1, weeks: m.weeks + 1 } : m;
+    });
+    // The league contract's order: points, then return, then fewer transfers, then who joined first.
+    rows.sort((a, b) => b.points - a.points || b.ret - a.ret || a.transfers - b.transfers || a.joined - b.joined);
+    const left = { ...s, score: s.score.filter((x) => x !== week) };
+    await this.db.batch([
+      ...[...got].map(([player, x]) => this.run("INSERT OR REPLACE INTO scores VALUES (?, ?, ?, 'preseason')", player, week, x.points)),
+      ...rows.map((r, i) =>
+        this.run("INSERT OR REPLACE INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", season, division, number, r.player, r.points, r.ret, r.weeks, r.transfers, r.joined, r.house, i + 1, r.starts),
+      ),
+      this.run("UPDATE leagues SET scored = scored + 1 WHERE season = ? AND division = ? AND number = ?", season, division, number),
+      this.run("UPDATE cursors SET value = ? WHERE name = 'simulated'", JSON.stringify(left)),
+    ]);
+  }
+
+  /** Clears every row the pre-season table wrote, once a real league has scores of its own. */
+  private async dropSimulated() {
+    const s = await this.preseason();
+    if (!s) return;
     const weeks = s.gameweeks.map(() => "?").join(",");
     await this.db.batch([
-      this.run("DELETE FROM scores WHERE tx = 'simulated'"),
+      this.run("DELETE FROM scores WHERE tx IN ('simulated', 'preseason')"),
       this.run("DELETE FROM squads WHERE tx = 'simulated'"),
       this.run(`DELETE FROM gameweeks WHERE gameweek IN (${weeks}) AND gameweek IN (SELECT gameweek FROM snapshots WHERE tx = 'simulated')`, ...s.gameweeks),
       this.run("DELETE FROM snapshots WHERE tx = 'simulated'"),
