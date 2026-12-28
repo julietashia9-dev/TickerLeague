@@ -55,8 +55,6 @@
   --color-loss: var(--loss);
   --color-goldtext: var(--gold-text);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-head: var(--font-score), "Arial Narrow", sans-serif;
-  --font-note: var(--font-kalam), cursive;
   --shadow-lift: var(--shadow);
   --shadow-float: var(--float);
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -101,10 +99,9 @@
     color: var(--quiet);
   }
   .num {
-    font-family: var(--font-head);
     font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    letter-spacing: 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .btn {
     display: inline-flex;

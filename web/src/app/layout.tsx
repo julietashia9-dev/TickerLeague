@@ -6,8 +6,6 @@ import { AppProvider } from "@/lib/app";
 import "./globals.css";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", weight: "400 700", variable: "--font-inter" });
-const score = localFont({ src: "../fonts/big-shoulders-display-latin-800-normal.woff2", weight: "800", variable: "--font-score" });
-const kalam = localFont({ src: "../fonts/kalam-latin-400-normal.woff2", weight: "400", variable: "--font-kalam", preload: false });
 
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
@@ -30,7 +28,7 @@ const THEME = `try{var t=localStorage.getItem("theme");document.documentElement.
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${score.variable} ${kalam.variable} antialiased`} data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} antialiased`} data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME }} />
       </head>

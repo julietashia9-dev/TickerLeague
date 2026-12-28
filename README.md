@@ -119,6 +119,6 @@ Following another person's squad with real money is regulated in some countries.
 - Logos belong to their owners and only identify the assets. Sources are in [web/public/assets/CREDITS.md](web/public/assets/CREDITS.md).
 - Prices: RedStone, with Reflector and Aquarius pools as the second check. Past prices: Binance public market data.
 - Built with soroban-sdk, the Stellar SDK, smart-account-kit, stellar-wallets-kit, tlock-js and drand, Next.js, Tailwind CSS, Cloudflare Workers and qrcode-generator.
-- Type: Inter, Big Shoulders Display and Kalam, under the SIL Open Font License. Icons: Phosphor, MIT.
+- Type: Inter, under the SIL Open Font License. Icons: Phosphor, MIT.
 
 MIT licence.
