@@ -304,10 +304,14 @@ impl PricesContract {
             ok: 0,
         };
         let mut one_source = false;
+        let last = Self::last_prices(e.clone());
         for (i, (price, agreed)) in read(&e, if waited { 0 } else { deadline })
             .iter()
             .enumerate()
         {
+            // A source still down half an hour after the deadline: the last price seen stands in,
+            // so the asset plays the week instead of going to the bench for good.
+            let price = if price == 0 && waited { last.get(i as u32).unwrap_or(0) } else { price };
             if !agreed {
                 if !waited {
                     panic_with_error!(
