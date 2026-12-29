@@ -42,7 +42,7 @@ export class Indexer {
   /** Catches up with the network. Returns how many events it read. */
   async catchUp(): Promise<number> {
     const c = this.league.contracts;
-    const vaultEvents = ["assigned", "followed", "traded", "fee_paid", "left"];
+    const vaultEvents = ["assigned", "selling_some", "followed", "traded", "fee_paid", "left"];
     const filters: rpc.Api.EventFilter[] = [
       { type: "contract", contractIds: [c.registry, c.league, c.squads, c.prices] },
       { type: "contract", topics: vaultEvents.map((n) => [v.sym(n).toXdr("base64"), "**"]) },
@@ -118,7 +118,7 @@ export class Indexer {
       if (!known) return;
       if (name === "traded") {
         await this.run("INSERT OR REPLACE INTO trades VALUES (?, ?, ?, ?, ?, ?, ?)", id, from, topic[0], d.before, d.after, at, tx).run();
-      } else if (name === "assigned") {
+      } else if (name === "assigned" || name === "selling_some") {
         await this.run("INSERT INTO pots VALUES (?1, ?2, ?3, ?3, 1) ON CONFLICT DO UPDATE SET open = 1", from, topic[0], known).run();
       } else if (name === "followed") {
         await this.run("INSERT OR REPLACE INTO pots VALUES (?, ?, ?, ?, 1)", from, d.pot, known, topic[0]).run();
