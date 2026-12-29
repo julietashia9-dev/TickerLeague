@@ -55,8 +55,10 @@ export class Clashed extends Refused {}
 class Behind extends Clashed {}
 /** Sent, but no result yet. It may still land, so it must not be sent again. */
 export class Pending extends Error {
-  constructor(public hash: string) {
+  hash: string;
+  constructor(hash: string) {
     super(`no result yet for ${hash}`);
+    this.hash = hash;
   }
 }
 
