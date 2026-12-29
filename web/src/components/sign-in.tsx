@@ -8,7 +8,7 @@ import { useApp } from "@/lib/app";
 import { ask, type Player } from "@/lib/service";
 import { v } from "@/lib/chain";
 import { installWay } from "@/lib/install";
-import { askPasskey, lookForPasskey, setOpen } from "@/lib/passkey";
+import { askPasskey, lookForPasskey, namePasskey, setOpen } from "@/lib/passkey";
 import type { Session } from "@/lib/wallet";
 import { WALLETS, walletsHere, type WalletId } from "@/lib/wallets";
 import { ClubGrid, Crest, LeagueList } from "./club-picker";
@@ -173,7 +173,9 @@ export function PickName() {
   async function join() {
     if (!session || !good || taken) return;
     const done = await act("join", "door", "enter", [v.addr(session.address), v.str(name), v.u32(club)]);
-    if (done) router.push(installWay() ? "/install" : "/squad");
+    if (!done) return;
+    if (session.kind === "passkey") namePasskey(name);
+    router.push(installWay() ? "/install" : "/squad");
   }
   const title = [c.title, c.leagueTitle, league === null ? c.clubTitle : LEAGUES[league].name, c.readyTitle][step];
   const next: [string, boolean, () => void] | null =

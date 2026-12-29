@@ -4,6 +4,7 @@ import type { ModuleInterface } from "@creit.tech/stellar-wallets-kit/types";
 import type { SmartAccountKit } from "smart-account-kit";
 import { brand } from "@/config/brand";
 import { site } from "@/config/site";
+import { rememberHandle, rpId } from "./passkey";
 import { ask } from "./service";
 import { WALLETS, type WalletId } from "./wallets";
 import { call, league, Refused, server, simulate, v, type Val } from "./chain";
@@ -27,10 +28,12 @@ function passkeys(): Promise<SmartAccountKit> {
     ([{ SmartAccountKit, IndexedDBStorage }, { startRegistration, startAuthentication }]) =>
       new SmartAccountKit({
         // The kit labels each passkey with the app name and the time it was made, and the browser repeats
-        // that label on every sign-in. Leave it blank instead.
+        // that label on every sign-in. Call it by the league's name; it takes the manager name once chosen.
         webAuthn: {
-          startRegistration: ({ optionsJSON, ...rest }) =>
-            startRegistration({ ...rest, optionsJSON: { ...optionsJSON, user: { ...optionsJSON.user, name: "", displayName: "" } } }),
+          startRegistration: ({ optionsJSON, ...rest }) => {
+            rememberHandle(optionsJSON.user.id);
+            return startRegistration({ ...rest, optionsJSON: { ...optionsJSON, user: { ...optionsJSON.user, name: brand.name, displayName: brand.name } } });
+          },
           startAuthentication,
         },
         rpcUrl: league.rpc[0],
@@ -39,6 +42,7 @@ function passkeys(): Promise<SmartAccountKit> {
         webauthnVerifierAddress: site.verifier,
         relayerUrl: `${site.service}/relay`,
         rpName: brand.name,
+        rpId: rpId(),
         storage: new IndexedDBStorage(),
         sessionExpiryMs: 90 * 86_400_000,
       }),
