@@ -8,6 +8,7 @@ import { useApp } from "@/lib/app";
 import { day } from "@/lib/words";
 import { Dock } from "./dock";
 import { Help } from "./help";
+import { Progress } from "./progress";
 import { WhatsNew } from "./whats-new";
 import { Icon, type IconName } from "./icons";
 import { Logotype } from "./logotype";
@@ -54,6 +55,7 @@ function Notices() {
   const { state, note, now, trouble } = useApp();
   return (
     <>
+      <Progress />
       {state.staleSince && (
         <p role="status" className="mb-4 rounded-2xl bg-line px-4 py-3 text-sm">
           {copy.states.offline} {day(state.staleSince / 1000)}.

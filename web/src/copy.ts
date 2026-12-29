@@ -96,7 +96,7 @@ export const copy = {
     soon: "Opens with the real-money divisions", claimed: "$1,000 is in your vault.", waiting: "On its way", arrived: "Arrived", failed: "We couldn’t find it",
   },
   me: {
-    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Send Assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad", badTo: "That isn’t a Stellar address. It starts with G or C and is 56 characters long.", noCash: "Your money is in your squad’s assets. Sell them to turn them into cash, then withdraw. It takes about 10 minutes.", selling: "Your squad is being sold. The cash arrives in about 10 minutes.", moving: { put: ["Funding", "Funded"], withdraw: ["Withdrawing", "Withdrawn"], take: ["Sending", "Sent"], sell: ["Selling", "Sold"] } as Record<"put" | "withdraw" | "take" | "sell", [string, string]>,
+    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Send Assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad", badTo: "That isn’t a Stellar address. It starts with G or C and is 56 characters long.", noCash: "Your money is in your squad’s assets. Sell them to turn them into cash, then withdraw. It takes about 10 minutes.", selling: "Your squad is being sold. The cash arrives in about 10 minutes.",
     history: "History", badges: "Badges", noBadges: "No badges yet. Finish a season to earn your first.", trades: "Trades", to: "To address", amount: "Amount", vault: "Your vault",
     privacy: "Privacy mode", hideAll: "Hide all balances", show: "Show balances", noTrades: "No trades yet.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
   },
@@ -244,6 +244,15 @@ export const copy = {
   settings: { title: "Settings", club: "Club", alerts: "Alerts", backup: "Backup sign-in", backupLead: "If you lose this passkey, you lose this account.", addBackup: "Add a backup", backupDone: "Backup added. Either passkey opens your account.", theme: "Light or dark", light: "Light", dark: "Dark", auto: "Match my device", vault: "Vault version", update: "Update my vault", old: "There’s a newer vault. Update yours, or your squad can’t trade.", latest: "You’re on the latest", out: "Sign out", noAlerts: "This browser can’t show alerts.", alertsOn: "Turn on alerts", save: "Save" },
   alerts: { deadline: "One hour before a deadline", result: "Gameweek results", move: "Going up or down", offer: "Championship offers", approve: "New squads to copy", floor: "A followed squad was sold" } as Record<string, string>,
   menu: { choose: "Choose", find: "Search", nothing: "Nothing matches that" },
+  /** What the progress ring says while an action works, and once it's done. */
+  progress: {
+    squad: ["Locking your squad", "Squad locked"], put: ["Funding your squad", "Squad funded"], withdraw: ["Withdrawing", "Withdrawn"], take: ["Sending your assets", "Assets sent"],
+    sell: ["Putting your squad up for sale", "Up for sale"], mini: ["Saving your mini-league", "You’re in"], starts: ["Changing the start", "Start changed"], replay: ["Saving your replay", "Replay saved"],
+    rename: ["Renaming", "Renamed"], remove: ["Removing", "Removed"], offer: ["Sending your answer", "Answer sent"], leave: ["Leaving", "You’ve left"], join: ["Opening your vault", "Vault open"],
+    follow: ["Backing this squad", "You’re behind this squad"], code: ["Making a new code", "New code ready"], club: ["Changing your club", "Club changed"], claim: ["Claiming", "Claimed"],
+    accept: ["Saving", "Saved"], update: ["Updating your vault", "Vault updated"],
+  } as Record<string, [string, string]>,
+  progressFailed: "That didn’t go through", progressDone: "Done",
   states: { working: "Please wait", offline: "You’re offline. This is from", reset: "We’re restoring the league. Your division, points and badges are safe.", paused: "Trading is paused. You can still withdraw.", wrong: "That didn’t load. Try again.", retry: "Try again", close: "Close", cancel: "Cancel", save: "Save", signFirst: "Sign in first", busy: "The league is busy right now. Your squad is saved on this phone." },
 };
 

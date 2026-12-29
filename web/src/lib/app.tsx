@@ -18,6 +18,9 @@ interface App {
   /** Trading stopped for safety, or the network was wiped and we're setting up again. */
   trouble: "paused" | "reset" | null;
   busy: string | null;
+  /** The action the progress ring is showing, and how it went. */
+  progress: { what: string; phase: "work" | "done" | "fail"; error?: string } | null;
+  clearProgress: () => void;
   note: { text: string; bad: boolean } | null;
   say: (text: string, bad?: boolean) => void;
   /** Asks the player to approve one action and sends it. Returns null if it didn't happen. */
@@ -30,6 +33,8 @@ export { league };
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [busy, setBusy] = useState<string | null>(null);
+  const [progress, setProgress] = useState<App["progress"]>(null);
+  const clearProgress = useCallback(() => setProgress(null), []);
   const [note, setNote] = useState<App["note"]>(null);
   const [tick, setTick] = useState(0);
   const state = useService<State>("state", 20);
@@ -80,14 +85,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
       setBusy(what);
+      setProgress({ what, phase: "work" });
       try {
         const { act: run } = await import("./wallet");
         const done = await run(session, to, fn, args);
         await Promise.all([me.reload(), state.reload()]);
+        // Long enough to see the ring close into its tick.
+        setProgress({ what, phase: "done" });
+        await new Promise((r) => setTimeout(r, 1_300));
+        setProgress(null);
         return done;
       } catch (e) {
         console.error(what, e);
-        say(explain(e), true);
+        setProgress({ what, phase: "fail", error: explain(e) });
         return null;
       } finally {
         setBusy(null);
@@ -97,8 +107,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo<App>(
-    () => ({ session, setSession, state, me, now: tick ? tick + skew : (told ?? 0), trouble, busy, note, say, act }),
-    [session, state, me, tick, skew, told, trouble, busy, note, say, act],
+    () => ({ session, setSession, state, me, now: tick ? tick + skew : (told ?? 0), trouble, busy, progress, clearProgress, note, say, act }),
+    [session, state, me, tick, skew, told, trouble, busy, progress, clearProgress, note, say, act],
   );
   return <Context value={value}>{children}</Context>;
 }
