@@ -4,7 +4,7 @@ Roster, settings, names and addresses, and the owner of the shared vault code.
 
 ## Who can do what
 
-Roster and settings change through the admin, after a wait in public. A player registers their own name and vault. The guardian can pause trading or freeze an asset, and can't touch money.
+Roster, settings and new vault code change through the admin, after a wait in public. A player registers their own name and vault. The guardian can pause trading or freeze an asset, and can't touch money.
 
 ## Functions
 
@@ -34,13 +34,15 @@ Roster and settings change through the admin, after a wait in public. A player r
 - `set_address(role: Role, address: Address) -> u32`
 - `pending(id: u32) -> Option<Pending>`
 - `apply(id: u32)`  
-  Anyone can apply a change once it has waited in public.
+  Anyone can apply a change once it has waited in public, for a week after that. A newer proposal for the same thing replaces an older one.
+- `cancel(id: u32)`  
+  The admin withdraws a change that's still waiting.
 - `set_frozen(id: u32, on: bool)`  
   Marks a token its issuer has frozen, so it's left out of trades and the bench comes on.
 - `set_pause(on: bool)`  
   Stops trades and new deposits. Never withdrawals.
-- `publish_version(tag: String, hash: BytesN<32>)`  
-  Puts out a new version of the vault code. A published version can never change: the network itself refuses to remove the entry, and this refuses to overwrite it.
+- `publish_version(tag: String, hash: BytesN<32>) -> u32`  
+  Puts out a new version of the vault code, after the same public wait as any change. The first version goes in at once, since no vault exists yet. A published version can never change: the network itself refuses to remove the entry, and this refuses to overwrite it.
 - `version(tag: String) -> Option<BytesN<32>>`
 - `latest() -> String`
 - `extend(player: Option<Address>)`  

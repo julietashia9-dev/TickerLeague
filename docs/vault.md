@@ -15,6 +15,8 @@ Only the owner can deposit from their wallet, assign, follow, leave, withdraw or
 - `top_up(pot: u32, amount: i128)`
 - `leave(pot: u32)`  
   Asks for a pot to be sold at the next window. Pot 0 sells the owner's own squad.
+- `sell_some(share: i128) -> u32`  
+  Sells part of the owner's squad: `share` basis points of every asset, so the split stays as it was locked. The slice becomes a pot of its own that the next window sells into cash. A real-money manager with followers can't go below the stake those followers rely on.
 - `set_mode(pot: u32, mode: Mode)`
 - `set_floor(pot: u32, floor: i128)`
 - `approve_gameweek(pot: u32, gameweek: u32)`
@@ -26,7 +28,7 @@ Only the owner can deposit from their wallet, assign, follow, leave, withdraw or
 - `withdraw_token(token: Address, to: Address, amount: i128)`  
   Takes any token that isn't in a pot, such as one sent here by mistake.
 - `use_version(tag: String)`  
-  Moves this vault to a newer published version. Nobody else can.
+  Moves this vault to a newer published version, never an older one. Nobody else can.
 - `settle_fee(pot: u32)`  
   Pays the manager's cut once the season it was earned in has ended.
 - `owner() -> Address`
@@ -50,4 +52,4 @@ Only the owner can deposit from their wallet, assign, follow, leave, withdraw or
 
 ## Events
 
-`Deposited`, `Assigned`, `Followed`, `Approved`, `Traded`, `FeePaid`, `Left`, `Withdrawn`
+`Deposited`, `Assigned`, `SellingSome`, `Followed`, `Approved`, `Traded`, `FeePaid`, `Left`, `Withdrawn`

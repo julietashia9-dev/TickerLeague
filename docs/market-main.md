@@ -4,7 +4,7 @@ The market for the Championship and Premier Division: real assets, through Aquar
 
 ## Who can do what
 
-Anyone can swap. It has no admin and holds no money between calls.
+Only the kickoff can swap. It has no admin and holds no money between calls.
 
 ## Functions
 

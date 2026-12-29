@@ -15,7 +15,7 @@ Anyone can take a gameweek's snapshot. Only the keeper copies prices over, and o
 - `last_prices() -> Vec<i128>`  
   The last prices seen. Never fails, so leaving never depends on a price source.
 - `snapshot(gameweek: u32) -> PriceSet`  
-  Records every asset's price for a deadline, once. Anyone can call it.
+  Records every asset's price for a deadline, once. Anyone can call it. A source still down half an hour after the deadline is recorded at its last price seen.
 - `price_at(gameweek: u32) -> Option<PriceSet>`
 - `snapshot_at(gameweek: u32) -> Option<Snapshot>`
 - `mirror() -> Option<Mirror>`
