@@ -83,7 +83,7 @@ export class Engine {
       ["score", (did) => this.score(did, g)],
       ["finish", (did) => this.finish(did, now, g)],
       ["trade", (did) => this.trade(did, g)],
-      ["exits", (did) => this.exits(did)],
+      ["exits", (did) => this.exits(did, g)],
       ["fees", (did) => this.fees(did, g)],
     ];
     const out: Job[] = [];
@@ -300,11 +300,15 @@ export class Engine {
     return out;
   }
   private seen: (Pot & { view: PotView })[] = [];
+  /** The gameweek `seen` was read for. Jobs that use it run only on a fresh read. */
+  private seenFor = -1;
   private potVal = (p: Pot) => v.struct({ owner: v.addr(p.owner), pot: v.u32(p.pot) });
 
   private async trade(did: string[], g: number) {
     if (g < 0) return;
+    this.seenFor = -1;
     this.seen = await this.pots(g);
+    this.seenFor = g;
     const due = this.seen.filter((p) => !p.view.exit && p.view.approved && p.view.matched !== g);
     const by = Map.groupBy(due, (p) => p.manager);
     const batches = [...by].flatMap(([manager, pots]) =>
@@ -321,12 +325,24 @@ export class Engine {
     if (failed.length) throw new Error(failed.join("; "));
   }
 
-  private async exits(did: string[]) {
+  private async exits(did: string[], g: number) {
+    if (this.seenFor !== g) return;
     const due = this.seen.filter((p) => p.view.exit);
-    for (let i = 0; i < due.length; i += POTS) {
-      const pots = due.slice(i, i + POTS);
-      await this.batch(did, "sold", pots, (some) => this.fleet.call(this.c.kickoff, "sell", v.vec(some.map(this.potVal))));
-    }
+    const sell = (pots: (Pot & { view: PotView })[]) => this.fleet.call(this.c.kickoff, "sell", v.vec(pots.map(this.potVal)));
+    const failed: string[] = [];
+    // A pot that keeps failing is found by halving, so it can't hold back the sales after it.
+    const one = async (pots: (Pot & { view: PotView })[]): Promise<void> => {
+      try {
+        await this.attempt(did, `sold, ${pots.length} pots`, () => sell(pots));
+      } catch (e) {
+        if (pots.length === 1) return void failed.push((e as Error).message);
+        const half = Math.ceil(pots.length / 2);
+        await one(pots.slice(0, half));
+        await one(pots.slice(half));
+      }
+    };
+    for (let i = 0; i < due.length; i += POTS) await one(due.slice(i, i + POTS));
+    if (failed.length) throw new Error(failed.join("; "));
   }
 
   /** Pays managers their cut, once a season. */
@@ -334,8 +350,9 @@ export class Engine {
     const { season, playing } = weekOf(this.league.clock, g);
     const ended = playing ? season : season + 1;
     const mark = `fees ${ended}`;
-    if (this.open.has(mark)) return;
-    for (const p of this.seen.filter((x) => x.pot > 0)) {
+    // Only on this tick's own read of the pots: an empty or old list would mark a season paid that wasn't.
+    if (this.open.has(mark) || this.seenFor !== g) return;
+    for (const p of this.seen.filter((x) => x.pot > 0 && x.manager !== x.owner)) {
       await this.attempt(did, `settled ${p.owner.slice(0, 6)} pot ${p.pot}`, () =>
         this.fleet.call(p.vault, "settle_fee", v.u32(p.pot)),
       );
