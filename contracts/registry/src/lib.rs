@@ -22,6 +22,18 @@ enum Key {
     Name(String),
     Change(u32),
     Changes,
+    /// The change waiting for each thing, so a newer proposal replaces it.
+    Waiting(Target),
+}
+
+/// What a change is to. Two changes to the same thing can't wait at once.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum Target {
+    Asset(u32),
+    Setting(Setting),
+    Role(Role),
+    Version(String),
 }
 
 #[contracttype]
@@ -30,6 +42,20 @@ pub enum Change {
     Asset(u32, Asset),
     Setting(Setting, i128),
     Address(Role, Address),
+    /// A new version of the vault code, by tag and hash.
+    Version(String, BytesN<32>),
+}
+
+/// A waiting change that nobody applies in this long after it's ready is dropped.
+const EXPIRES: u64 = 7 * 24 * 3_600;
+
+fn target(change: &Change) -> Target {
+    match change {
+        Change::Asset(id, _) => Target::Asset(*id),
+        Change::Setting(k, _) => Target::Setting(*k),
+        Change::Address(r, _) => Target::Role(*r),
+        Change::Version(t, _) => Target::Version(t.clone()),
+    }
 }
 
 #[contracttype]
@@ -131,6 +157,25 @@ fn put(e: &Env, change: Change) {
         }
         Change::Setting(key, value) => s.set(&Key::Setting(key), &value),
         Change::Address(role, a) => s.set(&Key::Role(role), &a),
+        Change::Version(tag, hash) => {
+            let refs = e.executable_refs();
+            if refs.has(&tag) {
+                panic_with_error!(e, Error::VersionLocked);
+            }
+            refs.set(&tag, &hash);
+            refs.extend_ttl(&tag, TTL_LOW, TTL_HIGH);
+            s.set(&Key::Latest, &tag);
+            VersionPublished { tag, hash }.publish(e);
+        }
+    }
+}
+
+fn drop_change(e: &Env, id: u32, change: &Change) {
+    let s = e.storage().instance();
+    s.remove(&Key::Change(id));
+    let waiting = Key::Waiting(target(change));
+    if s.get::<_, u32>(&waiting) == Some(id) {
+        s.remove(&waiting);
     }
 }
 
@@ -145,6 +190,12 @@ fn propose(e: &Env, change: Change) -> u32 {
     if wait == 0 {
         put(e, change.clone());
     } else {
+        // A newer proposal for the same thing replaces the older one, so they can't land out of order.
+        let waiting = Key::Waiting(target(&change));
+        if let Some(old) = s.get::<_, u32>(&waiting) {
+            s.remove(&Key::Change(old));
+        }
+        s.set(&waiting, &id);
         s.set(
             &Key::Change(id),
             &Pending {
@@ -267,14 +318,15 @@ impl RegistryContract {
             .vault
             .ok_or(Error::NotFound)?
             .require_auth();
+        // Nobody backs, or stops backing, themselves.
+        if owner == manager {
+            return Err(Error::SameOwner);
+        }
         let mut p = load(&e, &manager);
         let league = LeagueClient::new(&e, &get(&e, &Key::Role(Role::League)));
         let division = league.division(&manager).unwrap_or(DIVISION_4);
         let house = league.is_house(&manager);
         if change > 0 {
-            if owner == manager {
-                return Err(Error::SameOwner);
-            }
             if division > DIVISION_2 && !house {
                 return Err(Error::NotFound);
             }
@@ -378,14 +430,24 @@ impl RegistryContract {
     pub fn pending(e: Env, id: u32) -> Option<Pending> {
         e.storage().instance().get(&Key::Change(id))
     }
-    /// Anyone can apply a change once it has waited in public.
+    /// Anyone can apply a change once it has waited in public, for a week after that.
     pub fn apply(e: Env, id: u32) {
         let p: Pending = get(&e, &Key::Change(id));
-        if e.ledger().timestamp() < p.from {
+        let now = e.ledger().timestamp();
+        if now < p.from {
             panic_with_error!(&e, Error::TooEarly);
         }
-        e.storage().instance().remove(&Key::Change(id));
+        drop_change(&e, id, &p.change);
+        if now > p.from + EXPIRES {
+            panic_with_error!(&e, Error::NotFound);
+        }
         put(&e, p.change);
+    }
+    /// The admin can withdraw a change that's still waiting.
+    pub fn cancel(e: Env, id: u32) {
+        get::<Address>(&e, &Key::Admin).require_auth();
+        let p: Pending = get(&e, &Key::Change(id));
+        drop_change(&e, id, &p.change);
     }
 
     /// Marks a token its issuer has frozen, so it's left out of trades and the bench comes on.
@@ -402,18 +464,20 @@ impl RegistryContract {
         PauseSet { on }.publish(&e);
     }
 
-    /// Puts out a new version of the vault code. A published version can never change:
-    /// the network itself refuses to remove the entry, and this refuses to overwrite it.
-    pub fn publish_version(e: Env, tag: String, hash: BytesN<32>) {
-        get::<Address>(&e, &Key::Admin).require_auth();
-        let refs = e.executable_refs();
-        if refs.has(&tag) {
+    /// Puts out a new version of the vault code, after the same public wait as any change.
+    /// A published version can never change: the network itself refuses to remove the entry,
+    /// and this refuses to overwrite it.
+    pub fn publish_version(e: Env, tag: String, hash: BytesN<32>) -> u32 {
+        if e.executable_refs().has(&tag) {
             panic_with_error!(&e, Error::VersionLocked);
         }
-        refs.set(&tag, &hash);
-        refs.extend_ttl(&tag, TTL_LOW, TTL_HIGH);
-        e.storage().instance().set(&Key::Latest, &tag);
-        VersionPublished { tag, hash }.publish(&e);
+        // The first version goes in at once: no vault can be running anything yet.
+        if !e.storage().instance().has(&Key::Latest) {
+            get::<Address>(&e, &Key::Admin).require_auth();
+            put(&e, Change::Version(tag, hash));
+            return 0;
+        }
+        propose(&e, Change::Version(tag, hash))
     }
     pub fn version(e: Env, tag: String) -> Option<BytesN<32>> {
         e.executable_refs().get(&tag)

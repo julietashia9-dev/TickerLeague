@@ -476,3 +476,33 @@ fn a_vault_only_moves_to_a_newer_version() {
     fails!(v.try_use_version(&tag("v1")), Error::BadInput);
     fails!(v.try_use_version(&tag("v2")), Error::BadInput);
 }
+
+#[test]
+fn new_vault_code_waits_in_public_too() {
+    let w = World::new(true);
+    let v2 = String::from_str(&w.e, "v2");
+    let hash = w.e.deployer().upload_contract_wasm(VAULT);
+    let id = w.registry.publish_version(&v2, &hash);
+    assert_eq!(w.registry.latest(), String::from_str(&w.e, "v1"));
+    fails!(w.registry.try_apply(&id), Error::TooEarly);
+    w.set_time(BASE + 60 + 172_800);
+    w.registry.apply(&id);
+    assert_eq!(w.registry.latest(), v2);
+}
+
+#[test]
+fn a_waiting_change_can_be_replaced_cancelled_or_left_to_expire() {
+    let w = World::new(true);
+    // A newer proposal for the same setting replaces the older one, so a mistake can't land after its fix.
+    let mistake = w.registry.set_setting(&Setting::LossGuard, &9_000);
+    let fix = w.registry.set_setting(&Setting::LossGuard, &150);
+    assert!(w.registry.pending(&mistake).is_none());
+    // The admin can withdraw one.
+    let other = w.registry.set_setting(&Setting::MinAmount, &1);
+    w.registry.cancel(&other);
+    assert!(w.registry.pending(&other).is_none());
+    // One nobody applies within a week of being ready is dropped.
+    w.set_time(BASE + 60 + 172_800 + 7 * 86_400 + 1);
+    fails!(w.registry.try_apply(&fix), Error::NotFound);
+    assert_eq!(w.registry.setting(&Setting::LossGuard), 100);
+}
