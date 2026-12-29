@@ -176,6 +176,8 @@ enum Key {
     Used(BytesN<32>),
     Mini(Symbol),
     Minis(Address),
+    /// The seed a season's draw uses, fixed by its first batch.
+    Seed(u32),
 }
 
 #[contractevent]
@@ -849,7 +851,19 @@ impl LeagueContract {
         let r = registry(&e);
         let clock = r.clock();
         let end = clock.first(season - 1) + clock.count(season - 1);
-        let seed = PricesClient::new(&e, &r.address(&Role::Prices)).price_at(&end);
+        // The closing prices alone could be steered by whoever takes the snapshot, so the network's
+        // own randomness at the first batch is mixed in, and kept for every batch after.
+        let key = Key::Seed(season);
+        let seed: BytesN<32> = match e.storage().persistent().get(&key) {
+            Some(s) => s,
+            None => {
+                let prices = PricesClient::new(&e, &r.address(&Role::Prices)).price_at(&end);
+                let mixed: BytesN<32> = e.crypto().sha256(&(prices, e.prng().gen::<u64>()).to_xdr(&e)).into();
+                e.storage().persistent().set(&key, &mixed);
+                e.storage().persistent().extend_ttl(&key, TTL_LOW, TTL_HIGH);
+                mixed
+            }
+        };
         let mut left = BATCH;
         while left > 0 && p.draw_division <= rules.bottom {
             let (d, i) = (p.draw_division, p.draw_at);
