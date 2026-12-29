@@ -45,7 +45,9 @@ export class Indexer {
     const vaultEvents = ["assigned", "selling_some", "followed", "traded", "fee_paid", "left"];
     const filters: rpc.Api.EventFilter[] = [
       { type: "contract", contractIds: [c.registry, c.league, c.squads, c.prices] },
-      { type: "contract", topics: vaultEvents.map((n) => [v.sym(n).toXdr("base64"), "**"]) },
+      // The network takes at most five topics in one filter, so the vault's events are split across two.
+      { type: "contract", topics: vaultEvents.slice(0, 3).map((n) => [v.sym(n).toXdr("base64"), "**"]) },
+      { type: "contract", topics: vaultEvents.slice(3).map((n) => [v.sym(n).toXdr("base64"), "**"]) },
     ];
     let read = 0;
     for (let page = 0; page < PAGES; page++) {
