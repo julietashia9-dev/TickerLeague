@@ -136,7 +136,7 @@ export class RelayDesk extends DurableObject<Bindings> {
     const out = await this.relay.send(body, connection);
     // The next screen should already show what just happened.
     if (out.success) {
-      await this.indexer.catchUp().catch(() => 0);
+      await this.indexer.catchUp().catch((e) => console.error("index after relay", e));
       // A new squad or deposit is bought straight away, not at the next minute.
       this.ctx.waitUntil(clockOf(this.env).run().then(() => undefined));
     }
