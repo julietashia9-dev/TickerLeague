@@ -78,6 +78,16 @@ export function AmountField({ value, onChange, max, label }: { value: string; on
   );
 }
 
+function AddressField({ label, value, onChange, bad }: { label: string; value: string; onChange: (v: string) => void; bad: boolean }) {
+  return (
+    <label className="block">
+      <span className="mb-2 block font-semibold">{label}</span>
+      <input className="field text-sm" value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={bad} aria-describedby={bad ? "to-bad" : undefined} />
+      {bad && <span id="to-bad" className="mt-2 block text-sm font-semibold text-loss">{copy.me.badTo}</span>}
+    </label>
+  );
+}
+
 export function Me() {
   const { me, session, state, act, busy, say } = useApp();
   const vault = useVault(me.data?.vault);
@@ -96,6 +106,8 @@ export function Me() {
   const own = vault.data?.pots.find((x) => x.id === 0);
   const [n, target] = [Number(amount), to.trim()];
   const goodTo = /^[GC][A-Z2-7]{55}$/.test(target);
+  const cash = vault.data?.cash ?? 0;
+  const canSell = !!own && own.value > 0 && !own.leaving;
   const shut = async (ok: unknown, what: keyof typeof c.moving) => {
     if (!ok) return;
     setMoved(what);
@@ -178,16 +190,23 @@ export function Me() {
         )}
         {sheet === "withdraw" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
+            {own?.leaving && <p role="status" className="rounded-2xl bg-brand/18 px-4 py-3 text-[0.9375rem]">{c.selling}</p>}
+            {canSell && !cash && (
+              <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-lift">
+                <p className="text-[0.9375rem]">{c.noCash}</p>
+                <button type="button" className="btn" disabled={!!busy || !!moved} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]), "sell")}><Moving on={busy === "sell"} done={moved === "sell"} words={c.moving.sell}>{c.sell}</Moving></button>
+              </div>
+            )}
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
-            <label className="block"><span className="mb-2 block font-semibold">{c.to}</span><input className="field text-sm" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" /></label>
+            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
             <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} done={moved === "withdraw"} words={c.moving.withdraw} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]), "withdraw")}>{c.withdraw}</SlideToConfirm>
-            {own && own.value > 0 && <button type="button" className="btn" disabled={!!busy || !!moved} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]), "sell")}><Moving on={busy === "sell"} done={moved === "sell"} words={c.moving.sell}>{c.sell}</Moving></button>}
+            {canSell && !!cash && <button type="button" className="btn" disabled={!!busy || !!moved} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]), "sell")}><Moving on={busy === "sell"} done={moved === "sell"} words={c.moving.sell}>{c.sell}</Moving></button>}
           </form>
         )}
         {sheet === "take" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <p className="text-quiet">{c.takeLead}</p>
-            <label className="block"><span className="mb-2 block font-semibold">{c.to}</span><input className="field text-sm" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" /></label>
+            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
             <SlideToConfirm disabled={!goodTo || (!!busy && busy !== "take")} busy={busy === "take"} done={moved === "take"} words={c.moving.take} onConfirm={async () => shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)]), "take")}>{c.take}</SlideToConfirm>
           </form>
         )}
