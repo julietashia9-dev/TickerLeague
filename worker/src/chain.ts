@@ -53,6 +53,12 @@ export class Refused extends Error {
 export class Clashed extends Refused {}
 /** Another transaction from the same account went first, so this one's sequence number is used up. */
 class Behind extends Clashed {}
+/** Sent, but no result yet. It may still land, so it must not be sent again. */
+export class Pending extends Error {
+  constructor(public hash: string) {
+    super(`no result yet for ${hash}`);
+  }
+}
 
 export interface Sent {
   hash: string;
@@ -194,7 +200,7 @@ export class Chain {
       }
       if (got.status === "FAILED") throw new Clashed(`failed ${sent.hash}`);
     }
-    throw new Error(`no result yet for ${sent.hash}`);
+    throw new Pending(sent.hash);
   }
 
   /** The network's own time, which every countdown uses. */

@@ -1,5 +1,5 @@
 /** Two ways to sign: a passkey that opens a smart account, or an address in a Stellar wallet. */
-import { Address, authorizeEntry, hash, StrKey, xdr } from "@stellar/stellar-sdk";
+import { Address, authorizeEntry, hash, scValToNative, StrKey, xdr } from "@stellar/stellar-sdk";
 import type { ModuleInterface } from "@creit.tech/stellar-wallets-kit/types";
 import type { SmartAccountKit } from "smart-account-kit";
 import { brand } from "@/config/brand";
@@ -208,9 +208,21 @@ export async function act(s: Session, to: string, fn: string, args: Val[]): Prom
   const sim = await simulate(func);
   const auth: string[] = [];
   for (const entry of sim.result?.auth ?? []) auth.push(await sign(s, entry));
-  const out = await ask<{ success: boolean; hash: string; value: unknown; error?: string; code?: number | null }>("relay", {
+  const out = await ask<{ success: boolean; hash: string; value: unknown; error?: string; code?: number | null; pending?: boolean }>("relay", {
     func: func.toXdr("base64"), auth,
   });
+  // Sent but slow: watch it land rather than send it again, which could do it twice.
+  if (out?.pending) return landed(out.hash);
   if (!out?.success) throw new Refused(out?.error ?? "", out?.code);
   return { hash: out.hash, value: out.value };
+}
+
+async function landed(hash: string): Promise<Done> {
+  for (let i = 0; i < 120; i++) {
+    await new Promise((r) => setTimeout(r, 2_000));
+    const got = await server.getTransaction(hash).catch(() => null);
+    if (got?.status === "SUCCESS") return { hash, value: got.returnValue ? scValToNative(got.returnValue) : null };
+    if (got?.status === "FAILED") throw new Refused("That didn’t go through.", null);
+  }
+  throw new Refused("It’s taking longer than usual. Check your balance before trying again.", null);
 }

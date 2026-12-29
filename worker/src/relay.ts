@@ -1,6 +1,6 @@
 /** Sends what players sign. They never hold XLM, so our accounts pay the fees. */
 import { Address, Operation, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { Chain, Refused, v } from "./chain.ts";
+import { Chain, Pending, Refused, v } from "./chain.ts";
 import type { Fleet, League } from "./league.ts";
 
 const PER_ACCOUNT = 60;
@@ -21,10 +21,13 @@ export interface RelayAnswer {
   error?: string;
   /** Our contract error number, for the app's own words. */
   code?: number | null;
+  /** Sent, with no result yet: the app watches the hash instead of sending again. */
+  pending?: boolean;
 }
 
 export class Relay {
   private used = new Map<string, number[]>();
+  private accounts = new Map<string, boolean>();
 
   constructor(
     private chain: Chain,
@@ -58,7 +61,8 @@ export class Relay {
     if (to === this.league.tokens[0] && fn === "transfer") return { who: String(first) };
     // Lets a wallet hold an asset it never has, so a withdrawal can land.
     if (this.league.tokens.includes(to) && fn === "trust") return { who: String(first) };
-    if (ACCOUNT_CALLS.includes(fn)) return { who: to };
+    // Only a player's own account, running our account code, gets these paid for.
+    if (ACCOUNT_CALLS.includes(fn)) return (await this.isAccount(to)) ? { who: to } : { no: "only player accounts can be changed here" };
     try {
       const owner = await this.chain.read<string>(to, "owner");
       if ((await this.chain.read<string | null>(c.registry, "vault_of", v.addr(owner))) === to) return { who: owner };
@@ -66,6 +70,23 @@ export class Relay {
       // Not one of our vaults.
     }
     return { no: "not one of our contracts" };
+  }
+
+  private async isAccount(contract: string): Promise<boolean> {
+    if (!this.accounts.has(contract)) {
+      const ok = await this.chain.server
+        .getContractData(contract, xdr.ScVal.scvLedgerKeyContractInstance())
+        .then((entry) => {
+          if (entry.val.type !== "contractData" || entry.val.contractData.val.type !== "scvContractInstance") return false;
+          const code = entry.val.contractData.val.instance.executable;
+          return code.type === "contractExecutableWasm" && hex(bytesOf(code.wasmHash)) === this.accountHash;
+        })
+        .catch(() => false);
+      // Only a yes is kept: a dropped read must not refuse an account for good.
+      if (!ok) return false;
+      this.accounts.set(contract, true);
+    }
+    return true;
   }
 
   /** Opens a wallet's address on this network if it has never been used here. */
@@ -99,6 +120,7 @@ export class Relay {
       const sent = await this.fleet.send(func, auth, true);
       return { success: true, hash: sent.hash, value: sent.value };
     } catch (e) {
+      if (e instanceof Pending) return { success: false, pending: true, hash: e.hash };
       return { success: false, error: (e as Error).message, code: e instanceof Refused ? e.code : null };
     }
   }
