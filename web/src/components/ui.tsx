@@ -149,6 +149,19 @@ export function Choice<T extends string | number>({ value, options, onChange, la
   );
 }
 
+/** A money button's words: arrows stream across while it works, then it says what was done. */
+export const Moving = ({ on, done, words, children }: { on: boolean; done: boolean; words: [string, string]; children: React.ReactNode }) =>
+  done ? (
+    <span data-moved className="inline-flex items-center gap-2" role="status">
+      <Icon name="check" size={20} />
+      {words[1]}
+    </span>
+  ) : on ? (
+    <span data-moving className="contents" role="status">{words[0]}</span>
+  ) : (
+    children
+  );
+
 /** A button's words. They stay put while it works, so nothing jumps. */
 export const Working = ({ on, children, text }: { on: boolean; children: React.ReactNode; text?: string }) =>
   on ? (
