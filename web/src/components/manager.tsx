@@ -124,7 +124,8 @@ export function Following() {
   const [top, setTop] = useState<PotNow | null>(null);
   const [amount, setAmount] = useState("50");
   const c = copy.following;
-  const pots = vault.data?.pots.filter((p) => p.id !== 0) ?? [];
+  // A slice of your own squad on its way to being sold isn't someone you follow.
+  const pots = vault.data?.pots.filter((p) => p.id !== 0 && p.manager !== me.data?.player) ?? [];
   const g = state.data?.gameweek ?? 0;
   const run = async (what: string, fn: string, args: Parameters<typeof act>[3]) => {
     const ok = await act(what, me.data!.vault!, fn, args);

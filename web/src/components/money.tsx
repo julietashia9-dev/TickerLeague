@@ -75,7 +75,7 @@ export const tagged = (vault: string, pot: number) => {
 };
 export const potNames = (p: Player): [number, string][] => [
   [0, copy.addMoney.mySquad],
-  ...p.pots.filter((x) => x.pot > 0 && x.open).map((x): [number, string] => [x.pot, x.manager_name ?? ""]),
+  ...p.pots.filter((x) => x.pot > 0 && x.open && x.manager !== p.player).map((x): [number, string] => [x.pot, x.manager_name ?? ""]),
 ];
 
 /** The vault's address as a picture a phone can read. Real-money vaults only: money sent anywhere else would be lost. */

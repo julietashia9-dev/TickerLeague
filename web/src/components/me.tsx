@@ -13,7 +13,7 @@ import { day, dollars, ordinal, percent, short, toUnits, tone, units } from "@/l
 import { Crest } from "./club-picker";
 import { Icon } from "./icons";
 import { Actions, Balance, HIDDEN, Holdings, Shelves, useHidden } from "./me-money";
-import { Empty, Sheet, Title, Wait, Working } from "./ui";
+import { Choice, Empty, Sheet, Title, Wait, Working } from "./ui";
 
 export interface OnChainPot {
   manager: string; holdings: bigint[]; put_in: bigint; best: bigint; mode: number; floor: bigint; rate: bigint; approved: number | null; leaving: boolean;
@@ -95,6 +95,7 @@ export function Me() {
   const [sheet, setSheet] = useState<"put" | "withdraw" | "take" | null>(null);
   const [amount, setAmount] = useState("");
   const [to, setTo] = useState("");
+  const [share, setShare] = useState(25);
   const [hidden] = useHidden();
   const c = copy.me;
   if (session === null) return <><Title>{c.title}</Title><Empty text={c.signedOut} go={c.signIn} href="/signin" icon="me" /></>;
@@ -112,6 +113,24 @@ export function Me() {
     setAmount("");
     await vault.reload();
   };
+  // A slice of the squad marked for sale sits in a pot of its own until the next pass sells it.
+  const selling = !!own?.leaving || !!vault.data?.pots.some((x) => x.id > 0 && x.manager === p.player);
+  const sellNow = async () => {
+    if (share === 100) return shut(await act("sell", p.vault!, "leave", [v.u32(0)]));
+    // Selling part of a squad came with a newer vault, so an older one moves first.
+    if (version.old && !(await act("update", p.vault!, "use_version", [v.str(version.latest!)]))) return;
+    version.again();
+    shut(await act("sellsome", p.vault!, "sell_some", [v.i128(share * 100)]));
+  };
+  const sellPart = own && (
+    <>
+      <span className="font-semibold">{c.sellFrom}</span>
+      <Choice label={c.sellFrom} value={share} options={[[25, "25%"], [50, "50%"], [75, "75%"], [100, c.sellAll]]} onChange={setShare} />
+      <button type="button" className="btn" disabled={!!busy} onClick={sellNow}>
+        <Working on={busy === "sell" || busy === "sellsome" || busy === "update"}>{c.sellGo(share === 100 ? c.sellAll.toLowerCase() : `${share}%`, ((own.value * share) / 100).toFixed(2))}</Working>
+      </button>
+    </>
+  );
   const out = async (fn: "withdraw" | "withdraw_assets", assets: number[], args: Val[]) => {
     try {
       const { makeRoom } = await import("@/lib/wallet");
@@ -186,17 +205,17 @@ export function Me() {
         )}
         {sheet === "withdraw" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
-            {own?.leaving && <p role="status" className="rounded-2xl bg-brand/18 px-4 py-3 text-[0.9375rem]">{c.selling}</p>}
+            {selling && <p role="status" className="rounded-2xl bg-brand/18 px-4 py-3 text-[0.9375rem]">{c.selling}</p>}
             {canSell && !cash && (
               <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-lift">
                 <p className="text-[0.9375rem]">{c.noCash}</p>
-                <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>
+                {sellPart}
               </div>
             )}
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
             <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
             <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
-            {canSell && !!cash && <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>}
+            {canSell && !!cash && <div className="grid gap-3 border-t border-line pt-5">{sellPart}</div>}
           </form>
         )}
         {sheet === "take" && (

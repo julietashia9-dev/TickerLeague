@@ -96,7 +96,7 @@ export const copy = {
     soon: "Opens with the real-money divisions", claimed: "$1,000 is in your vault.", waiting: "On its way", arrived: "Arrived", failed: "We couldn’t find it",
   },
   me: {
-    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Send Assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad", badTo: "That isn’t a Stellar address. It starts with G or C and is 56 characters long.", noCash: "Your money is in your squad’s assets. Sell them to turn them into cash, then withdraw. It takes about 10 minutes.", selling: "Your squad is being sold. The cash arrives in about 10 minutes.",
+    title: "Me", cash: "Cash", own: "Behind my squad", add: "Add", put: "Fund Squad", withdraw: "Withdraw", take: "Send Assets", takeLead: "Moves the assets themselves to an address you choose, with nothing sold first.", season: "Season", sell: "Sell my squad", sellFrom: "Sell from my squad", sellAll: "All", sellGo: (share: string, dollars: string) => `Sell ${share} · $${dollars}`, badTo: "That isn’t a Stellar address. It starts with G or C and is 56 characters long.", noCash: "Your money is in your squad’s assets. Sell them to turn them into cash, then withdraw. It takes about 10 minutes.", selling: "Being sold now. The cash arrives in about 10 minutes.",
     history: "History", badges: "Badges", noBadges: "No badges yet. Finish a season to earn your first.", trades: "Trades", to: "To address", amount: "Amount", vault: "Your vault",
     privacy: "Privacy mode", hideAll: "Hide all balances", show: "Show balances", noTrades: "No trades yet.", signedOut: "Sign in to see your vault.", signIn: "Sign in",
   },
@@ -247,7 +247,7 @@ export const copy = {
   /** What the progress ring says while an action works, and once it's done. */
   progress: {
     squad: ["Locking your squad", "Squad locked"], put: ["Funding your squad", "Squad funded"], withdraw: ["Withdrawing", "Withdrawn"], take: ["Sending your assets", "Assets sent"],
-    sell: ["Putting your squad up for sale", "Up for sale"], mini: ["Saving your mini-league", "You’re in"], starts: ["Changing the start", "Start changed"], replay: ["Saving your replay", "Replay saved"],
+    sell: ["Putting your squad up for sale", "Up for sale"], sellsome: ["Putting part of your squad up for sale", "Up for sale"], mini: ["Saving your mini-league", "You’re in"], starts: ["Changing the start", "Start changed"], replay: ["Saving your replay", "Replay saved"],
     rename: ["Renaming", "Renamed"], remove: ["Removing", "Removed"], offer: ["Sending your answer", "Answer sent"], leave: ["Leaving", "You’ve left"], join: ["Opening your vault", "Vault open"],
     follow: ["Backing this squad", "You’re behind this squad"], code: ["Making a new code", "New code ready"], club: ["Changing your club", "Club changed"], claim: ["Claiming", "Claimed"],
     accept: ["Saving", "Saved"], update: ["Updating your vault", "Vault updated"],
