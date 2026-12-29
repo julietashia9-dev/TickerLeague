@@ -94,6 +94,13 @@ pub struct FeePaid {
     pub pot: u32,
     pub amount: i128,
 }
+/// Part of the owner's squad moved to a pot of its own, to be sold at the next window.
+#[contractevent]
+pub struct SellingSome {
+    #[topic]
+    pub pot: u32,
+    pub share: i128,
+}
 #[contractevent]
 pub struct Left {
     #[topic]
@@ -278,8 +285,10 @@ fn settle(e: &Env, r: &RegistryClient, id: u32, pot: &mut Pot) {
     }
 }
 fn remove(e: &Env, r: &RegistryClient, id: u32, pot: &Pot, cash: i128) {
-    if id != OWN {
-        r.back(&inst(e, &Key::Owner), &pot.manager, &-pot.put_in, &0);
+    let owner: Address = inst(e, &Key::Owner);
+    // A slice of the owner's own squad being sold isn't following anyone.
+    if id != OWN && pot.manager != owner {
+        r.back(&owner, &pot.manager, &-pot.put_in, &0);
         e.storage()
             .persistent()
             .remove(&Key::Following(pot.manager.clone()));
@@ -397,6 +406,55 @@ impl VaultContract {
             fail(&e, Error::BadInput);
         }
         Self::assign(e, pot, amount)
+    }
+
+    /// Sells part of the owner's squad: `share` basis points of every asset, so the split stays as
+    /// it was locked. The slice becomes a pot of its own that the next window sells into cash.
+    pub fn sell_some(e: Env, share: i128) -> u32 {
+        let me = owner(&e);
+        let _ = open(&e);
+        if share <= 0 || share >= BPS {
+            fail(&e, Error::BadInput);
+        }
+        let mut p = load(&e, OWN);
+        if p.leaving {
+            fail(&e, Error::BadInput);
+        }
+        let mut slice = Vec::new(&e);
+        for (i, h) in p.holdings.iter().enumerate() {
+            let part = h * share / BPS;
+            slice.push_back(part);
+            p.holdings.set(i as u32, h - part);
+        }
+        let cut = |x: &mut i128| {
+            let part = *x * share / BPS;
+            *x -= part;
+            part
+        };
+        let (put_in, best, units) = (cut(&mut p.put_in), cut(&mut p.best), cut(&mut p.units));
+        let id: u32 = inst(&e, &Key::NextPot);
+        save(
+            &e,
+            id,
+            &Pot {
+                manager: me,
+                holdings: slice,
+                put_in,
+                best,
+                units,
+                mode: Mode::Auto,
+                floor: 0,
+                rate: 0,
+                matched: p.matched,
+                approved: None,
+                leaving: true,
+                season: p.season,
+            },
+        );
+        save(&e, OWN, &p);
+        e.storage().instance().set(&Key::NextPot, &(id + 1));
+        SellingSome { pot: id, share }.publish(&e);
+        id
     }
 
     /// Asks for a pot to be sold at the next window. Pot 0 sells the owner's own squad.

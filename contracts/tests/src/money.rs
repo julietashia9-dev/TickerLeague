@@ -437,3 +437,33 @@ fn a_pot_with_no_spare_cash_still_kicks_off() {
     );
     assert!(v.cash() > cash);
 }
+
+#[test]
+fn selling_some_keeps_the_split_and_frees_the_cash() {
+    let (w, m) = with_manager();
+    let v = w.vault(&m);
+    let before = v.pot(&0).unwrap();
+    let (worth, cash) = (v.value(&0), v.cash());
+    let id = v.sell_some(&2_500);
+    // Three quarters of every asset stays, so the locked split doesn't change.
+    let after = v.pot(&0).unwrap();
+    for i in 0..8 {
+        let (was, is) = (before.holdings.get_unchecked(i), after.holdings.get_unchecked(i));
+        assert_eq!(is, was - was * 2_500 / 10_000);
+    }
+    assert_eq!(after.put_in, before.put_in - before.put_in * 2_500 / 10_000);
+    assert!(v.pot(&id).unwrap().leaving);
+    // Selling it twice at once, or all of it this way, is refused.
+    fails!(v.try_sell_some(&10_000), Error::BadInput);
+    fails!(v.try_sell_some(&0), Error::BadInput);
+    assert!(w.kickoff.sell(&vec![&w.e, w.pot(&m, id)]));
+    assert!(v.pot(&id).is_none());
+    let freed = v.cash() - cash;
+    assert!((freed - worth / 4).abs() <= worth / 100, "{freed} of {worth}");
+    assert!((v.value(&0) - worth * 3 / 4).abs() <= D);
+    // Only the owner can do it.
+    let (other, _) = w.funded(1, 10);
+    w.e.set_auths(&[]);
+    let _ = other;
+    assert!(v.try_sell_some(&1_000).is_err());
+}
