@@ -117,18 +117,22 @@ export function Me() {
   const selling = !!own?.leaving || !!vault.data?.pots.some((x) => x.id > 0 && x.manager === p.player);
   const sellNow = async () => {
     if (share === 100) return shut(await act("sell", p.vault!, "leave", [v.u32(0)]));
-    // Selling part of a squad came with a newer vault, so an older one moves first.
-    if (version.old && !(await act("update", p.vault!, "use_version", [v.str(version.latest!)]))) return;
-    version.again();
     shut(await act("sellsome", p.vault!, "sell_some", [v.i128(share * 100)]));
   };
   const sellPart = own && (
     <>
       <span className="font-semibold">{c.sellFrom}</span>
       <Choice label={c.sellFrom} value={share} options={[[25, "25%"], [50, "50%"], [75, "75%"], [100, c.sellAll]]} onChange={setShare} />
+      {share < 100 && version.old ? (
+        // Selling part of a squad came with a newer vault. Moving to it is its own step, never part of a sale.
+        <button type="button" className="btn btn-main" disabled={!!busy} onClick={async () => (await act("update", p.vault!, "use_version", [v.str(version.latest!)])) && version.again()}>
+          <Working on={busy === "update"}>{c.updateFirst(version.latest ?? "")}</Working>
+        </button>
+      ) : (
       <button type="button" className="btn" disabled={!!busy} onClick={sellNow}>
-        <Working on={busy === "sell" || busy === "sellsome" || busy === "update"}>{c.sellGo(share === 100 ? c.sellAll.toLowerCase() : `${share}%`, ((own.value * share) / 100).toFixed(2))}</Working>
+        <Working on={busy === "sell" || busy === "sellsome"}>{c.sellGo(share === 100 ? c.sellAll.toLowerCase() : `${share}%`, ((own.value * share) / 100).toFixed(2))}</Working>
       </button>
+      )}
     </>
   );
   const out = async (fn: "withdraw" | "withdraw_assets", assets: number[], args: Val[]) => {
@@ -155,7 +159,7 @@ export function Me() {
           </button>
         </div>
       )}
-      <Balance value={own ? own.value : vault.data ? 0 : null} putIn={own ? units(own.put_in) : 0} cash={vault.data ? vault.data.cash : null} />
+      <Balance value={own ? own.value : vault.data ? 0 : null} putIn={own ? units(own.put_in) : 0} cash={vault.data ? vault.data.cash : null} selling={(vault.data?.pots ?? []).filter((x) => x.id > 0 && x.manager === p.player).reduce((t, x) => t + x.value, 0)} />
       <Actions onFund={() => setSheet("put")} onWithdraw={() => setSheet("withdraw")} onSend={() => setSheet("take")} />
       {p.vault && (
         <a href={explorer("contract", p.vault)} target="_blank" rel="noreferrer" className="mt-3 flex min-h-11 items-center justify-between text-sm text-quiet">

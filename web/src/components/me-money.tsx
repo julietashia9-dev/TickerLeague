@@ -53,7 +53,7 @@ function Amount({ value }: { value: number }) {
   );
 }
 
-export function Balance({ value, putIn, cash }: { value: number | null; putIn: number; cash: number | null }) {
+export function Balance({ value, putIn, cash, selling = 0 }: { value: number | null; putIn: number; cash: number | null; selling?: number }) {
   const [hidden, setHidden] = useHidden();
   const c = copy.me;
   return (
@@ -81,6 +81,12 @@ export function Balance({ value, putIn, cash }: { value: number | null; putIn: n
         <span className="text-sm text-quiet">{c.cash}</span>
         <span className="num text-lg font-bold">{cash === null ? "…" : hidden ? HIDDEN : dollars(cash)}</span>
       </div>
+      {selling > 0 && (
+        <div className="card mt-3 flex min-h-14 items-center justify-between px-5">
+          <span className="text-sm text-quiet">{c.beingSold}</span>
+          <span className="num text-lg font-bold">{hidden ? HIDDEN : dollars(selling)}</span>
+        </div>
+      )}
     </>
   );
 }
