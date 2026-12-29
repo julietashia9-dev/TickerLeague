@@ -147,9 +147,14 @@ fn fail(e: &Env, error: Error) -> ! {
 }
 fn load(e: &Env, id: u32) -> Pot {
     let key = Key::Pot(id);
-    match e.storage().persistent().get(&key) {
+    match e.storage().persistent().get::<_, Pot>(&key) {
         Some(p) => {
             e.storage().persistent().extend_ttl(&key, TTL_LOW, TTL_HIGH);
+            // The record of who this pot follows lives as long as the pot does.
+            let following = Key::Following(p.manager.clone());
+            if id != OWN && e.storage().persistent().has(&following) {
+                e.storage().persistent().extend_ttl(&following, TTL_LOW, TTL_HIGH);
+            }
             p
         }
         None => fail(e, Error::NotFound),
@@ -188,23 +193,28 @@ fn value(e: &Env, r: &RegistryClient, pot: &Pot) -> i128 {
     worth(&r.assets(), &prices, &pot.holdings)
 }
 /// Tokens of one asset that pots hold.
-fn held(e: &Env, asset: u32) -> i128 {
+/// Where a slice of the owner's squad waits to be sold. One at a time, so pot numbers don't grow with sales.
+const SLICE: u32 = u32::MAX;
+/// Every pot number that may be in use.
+fn ids(e: &Env) -> impl Iterator<Item = u32> {
     let next: u32 = inst(e, &Key::NextPot);
+    (0..next).chain(core::iter::once(SLICE))
+}
+fn held(e: &Env, asset: u32) -> i128 {
     let one = |id| {
         e.storage()
             .persistent()
             .get::<_, Pot>(&Key::Pot(id))
             .map_or(0, |p| p.holdings.get_unchecked(asset))
     };
-    (0..next).map(one).sum()
+    ids(e).map(one).sum()
 }
 fn free_cash(e: &Env, r: &RegistryClient) -> i128 {
     let token = r.assets().get_unchecked(USDC).token;
     TokenClient::new(e, &token).balance(&e.current_contract_address()) - held(e, USDC)
 }
 fn total_put_in(e: &Env) -> i128 {
-    let next: u32 = inst(e, &Key::NextPot);
-    (0..next)
+    ids(e)
         .filter_map(|id| e.storage().persistent().get::<_, Pot>(&Key::Pot(id)))
         .map(|p| p.put_in.max(0))
         .sum()
@@ -256,11 +266,18 @@ fn own_money(e: &Env, r: &RegistryClient, manager: &Address) -> i128 {
 }
 /// Pays the manager's cut of profit above the pot's best, once per season or on leaving.
 fn settle(e: &Env, r: &RegistryClient, id: u32, pot: &mut Pot) {
+    settle_at(e, r, id, pot, None)
+}
+/// `at` prices the pot instead of the price now, so a season's cut is worked out at its close.
+fn settle_at(e: &Env, r: &RegistryClient, id: u32, pot: &mut Pot, at: Option<Vec<i128>>) {
     if id == OWN {
         return;
     }
     let assets = r.assets();
-    let now = value(e, r, pot);
+    let now = match at {
+        Some(prices) => worth(&assets, &prices, &pot.holdings),
+        None => value(e, r, pot),
+    };
     // A manager who has gone down is paid the lower rate.
     let rate = pot.rate.min(r.rate(&pot.manager));
     let fee = (now - pot.best).max(0) * rate / BPS;
@@ -451,7 +468,10 @@ impl VaultContract {
                 fail(&e, Error::ManagerFull);
             }
         }
-        let id: u32 = inst(&e, &Key::NextPot);
+        let id = SLICE;
+        if e.storage().persistent().has(&Key::Pot(id)) {
+            fail(&e, Error::AlreadyDone);
+        }
         save(
             &e,
             id,
@@ -471,7 +491,6 @@ impl VaultContract {
             },
         );
         save(&e, OWN, &p);
-        e.storage().instance().set(&Key::NextPot, &(id + 1));
         SellingSome { pot: id, share }.publish(&e);
         id
     }
@@ -598,7 +617,21 @@ impl VaultContract {
         if p.season >= ended {
             fail(&e, Error::TooEarly);
         }
-        settle(&e, &r, pot, &mut p);
+        // At the closing prices of the season that ended, so nobody picks the moment the cut is taken.
+        // An asset that couldn't be priced then counts at today's price, and so does everything
+        // if the closing snapshot is missing.
+        let clock = r.clock();
+        let close = clock.first(ended - 1) + clock.count(ended - 1);
+        let prices = PricesClient::new(&e, &r.address(&Role::Prices));
+        let today = prices.guard_prices().prices;
+        let at = prices.price_at(&close).map(|set| {
+            let mut at = Vec::new(&e);
+            for i in 0..set.prices.len() {
+                at.push_back(if set.ok & (1 << i) != 0 { set.prices.get_unchecked(i) } else { today.get_unchecked(i) });
+            }
+            at
+        });
+        settle_at(&e, &r, pot, &mut p, at);
         p.season = ended;
         save(&e, pot, &p);
     }
@@ -613,9 +646,8 @@ impl VaultContract {
         e.storage().persistent().get(&Key::Pot(id))
     }
     pub fn pots(e: Env) -> Vec<u32> {
-        let next: u32 = inst(&e, &Key::NextPot);
         let mut out = Vec::new(&e);
-        for id in (0..next).filter(|id| e.storage().persistent().has(&Key::Pot(*id))) {
+        for id in ids(&e).filter(|id| e.storage().persistent().has(&Key::Pot(*id))) {
             out.push_back(id);
         }
         out

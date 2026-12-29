@@ -455,6 +455,8 @@ fn selling_some_keeps_the_split_and_frees_the_cash() {
     }
     assert_eq!(after.put_in, before.put_in - before.put_in * 2_500 / 10_000);
     assert!(v.pot(&id).unwrap().leaving);
+    // One slice at a time.
+    fails!(v.try_sell_some(&1_000), Error::AlreadyDone);
     // All of it goes through selling the squad, and nothing isn't a sale.
     fails!(v.try_sell_some(&10_000), Error::BadInput);
     fails!(v.try_sell_some(&0), Error::BadInput);
