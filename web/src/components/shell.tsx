@@ -118,7 +118,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </nav>
 
       <main className="min-h-dvh px-4 pb-32 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:my-3 lg:rounded-[32px] lg:bg-sheet lg:px-8 lg:pb-12 lg:pt-6 lg:ring-1 lg:ring-line">
-        <div className="mx-auto max-w-[44rem] xl:max-w-[64rem] 2xl:max-w-[76rem]">
+        <div className="mx-auto max-w-[44rem] xl:max-w-[60rem]">
           <div className="mb-5 flex items-center justify-between">
             <Badge division={division} />
             <span className="flex gap-2">
