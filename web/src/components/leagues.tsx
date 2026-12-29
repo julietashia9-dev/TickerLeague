@@ -126,12 +126,12 @@ function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft:
   };
   return (
     <div className="grid gap-4">
-      <div className="flex items-center gap-3 rounded-2xl bg-ink p-4 text-chalk">
-        <p className="flex-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl bg-ink p-4 text-chalk">
+        <p className="min-w-0 flex-1 basis-auto">
           <span className="block text-xs text-chalk/75">{c.codeIs}</span>
-          <span className="num text-4xl font-extrabold tracking-[0.12em]">{code}</span>
+          <span className="num block whitespace-nowrap text-4xl font-extrabold tracking-[0.12em]">{code}</span>
         </p>
-        <button type="button" className="btn btn-main" onClick={() => share(c.invite(mini.data!.name, code, `${location.origin}/leagues?join=${code}`), say)}>
+        <button type="button" className="btn btn-main grow sm:grow-0" onClick={() => share(c.invite(mini.data!.name, code, `${location.origin}/leagues?join=${code}`), say)}>
           <Icon name="share" size={18} />
           {c.inviteGo}
         </button>
