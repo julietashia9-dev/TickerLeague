@@ -7,7 +7,8 @@ import { copy, DIVISIONS, REAL } from "@/copy";
 import { clubName } from "@/config/clubs";
 import { signed } from "@/game/squad";
 import { useApp } from "@/lib/app";
-import { explorer, read, v, type Val } from "@/lib/chain";
+import { StrKey } from "@stellar/stellar-sdk";
+import { explorer, league, read, v, type Val } from "@/lib/chain";
 import type { Entry } from "@/lib/service";
 import { day, dollars, ordinal, percent, short, toUnits, tone, units } from "@/lib/words";
 import { Crest } from "./club-picker";
@@ -36,7 +37,7 @@ export function useVault(vault: string | null | undefined): { data: VaultNow | n
     setData({ cash: units(cash), pots });
   }, [vault]);
   useEffect(() => {
-    const go = () => reload().catch(() => null);
+    const go = () => reload().catch((e) => console.error("vault", e));
     const first = setTimeout(go, 0);
     const timer = setInterval(go, 30_000);
     return () => {
@@ -78,12 +79,12 @@ export function AmountField({ value, onChange, max, label }: { value: string; on
   );
 }
 
-function AddressField({ label, value, onChange, bad }: { label: string; value: string; onChange: (v: string) => void; bad: boolean }) {
+function AddressField({ label, value, onChange, bad, ours }: { label: string; value: string; onChange: (v: string) => void; bad: boolean; ours: boolean }) {
   return (
     <label className="block">
       <span className="mb-2 block font-semibold">{label}</span>
       <input className="field text-sm" value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={bad} aria-describedby={bad ? "to-bad" : undefined} />
-      {bad && <span id="to-bad" className="mt-2 block text-sm font-semibold text-loss">{copy.me.badTo}</span>}
+      {bad && <span id="to-bad" className="mt-2 block text-sm font-semibold text-loss">{ours ? copy.me.oursTo : copy.me.badTo}</span>}
     </label>
   );
 }
@@ -104,7 +105,9 @@ export function Me() {
   const p = me.data;
   const own = vault.data?.pots.find((x) => x.id === 0);
   const [n, target] = [Number(amount), to.trim()];
-  const goodTo = /^[GC][A-Z2-7]{55}$/.test(target);
+  // A real address, checksum and all, that isn't this vault or one of the league's own contracts.
+  const ours = target === p.vault || Object.values(league.contracts).includes(target) || league.tokens.includes(target);
+  const goodTo = (StrKey.isValidEd25519PublicKey(target) || StrKey.isValidContract(target)) && !ours;
   const cash = vault.data?.cash ?? 0;
   const canSell = !!own && own.value > 0 && !own.leaving;
   const shut = async (ok: unknown) => {
@@ -139,7 +142,8 @@ export function Me() {
     try {
       const { makeRoom } = await import("@/lib/wallet");
       await makeRoom(session!, target, assets);
-    } catch {
+    } catch (e) {
+      console.error("make room", e);
       say(copy.states.wrong, true);
       return null;
     }
@@ -217,7 +221,7 @@ export function Me() {
               </div>
             )}
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
-            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
+            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} ours={ours} />
             <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
             {canSell && !!cash && <div className="grid gap-3 border-t border-line pt-5">{sellPart}</div>}
           </form>
@@ -225,7 +229,7 @@ export function Me() {
         {sheet === "take" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <p className="text-quiet">{c.takeLead}</p>
-            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
+            <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} ours={ours} />
             <SlideToConfirm disabled={!goodTo || (!!busy && busy !== "take")} busy={busy === "take"} onConfirm={async () => shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)]))}>{c.take}</SlideToConfirm>
           </form>
         )}
