@@ -13,7 +13,7 @@ import { day, dollars, ordinal, percent, short, toUnits, tone, units } from "@/l
 import { Crest } from "./club-picker";
 import { Icon } from "./icons";
 import { Actions, Balance, HIDDEN, Holdings, Shelves, useHidden } from "./me-money";
-import { Empty, Sheet, Title, Wait, Working, Moving } from "./ui";
+import { Empty, Sheet, Title, Wait, Working } from "./ui";
 
 export interface OnChainPot {
   manager: string; holdings: bigint[]; put_in: bigint; best: bigint; mode: number; floor: bigint; rate: bigint; approved: number | null; leaving: boolean;
@@ -96,8 +96,6 @@ export function Me() {
   const [amount, setAmount] = useState("");
   const [to, setTo] = useState("");
   const [hidden] = useHidden();
-  // A money button says what was done for a moment, then its sheet closes.
-  const [moved, setMoved] = useState<keyof typeof copy.me.moving | null>(null);
   const c = copy.me;
   if (session === null) return <><Title>{c.title}</Title><Empty text={c.signedOut} go={c.signIn} href="/signin" icon="me" /></>;
   if (me.data === null) return <><Title>{c.title}</Title><Empty text={copy.matchday.empty} go={copy.name.go} href="/name" icon="me" /></>;
@@ -108,13 +106,11 @@ export function Me() {
   const goodTo = /^[GC][A-Z2-7]{55}$/.test(target);
   const cash = vault.data?.cash ?? 0;
   const canSell = !!own && own.value > 0 && !own.leaving;
-  const shut = async (ok: unknown, what: keyof typeof c.moving) => {
+  const shut = async (ok: unknown) => {
     if (!ok) return;
-    setMoved(what);
-    await Promise.all([vault.reload(), new Promise((r) => setTimeout(r, 1200))]);
-    setMoved(null);
     setSheet(null);
     setAmount("");
+    await vault.reload();
   };
   const out = async (fn: "withdraw" | "withdraw_assets", assets: number[], args: Val[]) => {
     try {
@@ -183,9 +179,9 @@ export function Me() {
 
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet === "put" ? c.put : sheet === "take" ? c.take : c.withdraw}>
         {sheet === "put" && (
-          <form className="grid gap-5" onSubmit={async (e) => { e.preventDefault(); await shut(await act("put", p.vault!, "assign", [v.u32(0), v.i128(toUnits(n))]), "put"); }}>
+          <form className="grid gap-5" onSubmit={async (e) => { e.preventDefault(); await shut(await act("put", p.vault!, "assign", [v.u32(0), v.i128(toUnits(n))])); }}>
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
-            <button className="btn btn-main min-h-14" disabled={n < 10 || n > (vault.data?.cash ?? 0) + 1e-9 || !!busy || !!moved}><Moving on={busy === "put"} done={moved === "put"} words={c.moving.put}>{c.put}</Moving></button>
+            <button className="btn btn-main min-h-14" disabled={n < 10 || n > (vault.data?.cash ?? 0) + 1e-9 || !!busy}><Working on={busy === "put"}>{c.put}</Working></button>
           </form>
         )}
         {sheet === "withdraw" && (
@@ -194,20 +190,20 @@ export function Me() {
             {canSell && !cash && (
               <div className="grid gap-3 rounded-2xl bg-card p-4 shadow-lift">
                 <p className="text-[0.9375rem]">{c.noCash}</p>
-                <button type="button" className="btn" disabled={!!busy || !!moved} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]), "sell")}><Moving on={busy === "sell"} done={moved === "sell"} words={c.moving.sell}>{c.sell}</Moving></button>
+                <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>
               </div>
             )}
             <AmountField label={c.amount} value={amount} onChange={setAmount} max={vault.data?.cash} />
             <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
-            <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} done={moved === "withdraw"} words={c.moving.withdraw} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]), "withdraw")}>{c.withdraw}</SlideToConfirm>
-            {canSell && !!cash && <button type="button" className="btn" disabled={!!busy || !!moved} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]), "sell")}><Moving on={busy === "sell"} done={moved === "sell"} words={c.moving.sell}>{c.sell}</Moving></button>}
+            <SlideToConfirm disabled={!goodTo || !(n > 0) || n > (vault.data?.cash ?? 0) + 1e-9 || (!!busy && busy !== "withdraw")} busy={busy === "withdraw"} onConfirm={async () => shut(await out("withdraw", [0], [v.addr(target), v.i128(toUnits(n))]))}>{c.withdraw}</SlideToConfirm>
+            {canSell && !!cash && <button type="button" className="btn" disabled={!!busy} onClick={async () => shut(await act("sell", p.vault!, "leave", [v.u32(0)]))}><Working on={busy === "sell"}>{c.sell}</Working></button>}
           </form>
         )}
         {sheet === "take" && (
           <form className="grid gap-5" onSubmit={(e) => e.preventDefault()}>
             <p className="text-quiet">{c.takeLead}</p>
             <AddressField label={c.to} value={to} onChange={setTo} bad={!!target && !goodTo} />
-            <SlideToConfirm disabled={!goodTo || (!!busy && busy !== "take")} busy={busy === "take"} done={moved === "take"} words={c.moving.take} onConfirm={async () => shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)]), "take")}>{c.take}</SlideToConfirm>
+            <SlideToConfirm disabled={!goodTo || (!!busy && busy !== "take")} busy={busy === "take"} onConfirm={async () => shut(await out("withdraw_assets", (own?.holdings ?? []).flatMap((h, i) => (h > 0n ? [i] : [])), [v.u32(0), v.addr(target)]))}>{c.take}</SlideToConfirm>
           </form>
         )}
       </Sheet>
