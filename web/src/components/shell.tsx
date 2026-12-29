@@ -22,6 +22,8 @@ const MORE: [string, keyof typeof copy.more, IconName][] = [
   ["/status", "status", "star"], ["/stats", "stats", "chip"], ["/calendar", "calendar", "bell"], ["/divisions", "divisions", "steps"], ["/leagues", "leagues", "trophy"], ["/replay", "replay", "replay"],
   ["/rules", "rules", "book"], ["/proof", "proof", "proof"], ["/settings", "settings", "cog"],
 ];
+/** The desktop rail keeps these; the rest of More sits behind its "…". */
+const RAIL = ["/status", "/leagues", "/rules", "/settings"];
 /** These stand alone, without the tabs. */
 const BARE = ["/", "/signin", "/name", "/install"];
 
@@ -98,7 +100,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }
   const division = me.data?.division ?? 4;
   return (
-    <div className="mx-auto lg:grid lg:max-w-[88rem] lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:gap-5 lg:px-5">
+    <div className="mx-auto lg:grid lg:max-w-[120rem] lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:gap-5 lg:px-5">
       <nav aria-label="Main" className="sticky top-0 hidden h-dvh flex-col py-7 lg:flex">
         <Link href={session ? "/matchday" : "/"} className="mb-8 px-3">
           <Logotype className="text-[2.75rem]" />
@@ -109,19 +111,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </div>
         <div className="mt-6 space-y-1 border-t border-line pt-6">
-          {MORE.map(([href, k, icon]) => (
+          {MORE.filter(([href]) => RAIL.includes(href)).map(([href, k, icon]) => (
             <RailLink key={href} href={href} icon={icon} text={copy.more[k]} on={path.startsWith(href)} />
           ))}
         </div>
       </nav>
 
       <main className="min-h-dvh px-4 pb-32 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:my-3 lg:rounded-[32px] lg:bg-sheet lg:px-8 lg:pb-12 lg:pt-6 lg:ring-1 lg:ring-line">
-        <div className="mx-auto max-w-[44rem]">
+        <div className="mx-auto max-w-[44rem] xl:max-w-[64rem] 2xl:max-w-[76rem]">
           <div className="mb-5 flex items-center justify-between">
             <Badge division={division} />
             <span className="flex gap-2">
               <Help />
-              <button type="button" onClick={() => setMore(true)} aria-label="More" className="grid size-11 place-items-center rounded-full bg-card shadow-lift lg:hidden">
+              <button type="button" onClick={() => setMore(true)} aria-label="More" className="grid size-11 place-items-center rounded-full bg-card shadow-lift">
                 <Icon name="more" />
               </button>
             </span>
