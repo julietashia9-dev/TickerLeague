@@ -143,11 +143,29 @@ export function PickName() {
   useEffect(() => {
     if (session === null) router.replace("/signin");
   }, [session, router]);
+  // Checked as they type, and again on Continue, so a name that's gone is caught here, not at the end.
+  const [checking, setChecking] = useState(false);
+  const isTaken = async (n: string) => !!(await ask<{ taken: boolean }>(`name/${n}`).catch(() => null))?.taken;
   useEffect(() => {
     if (!good) return;
-    const t = setTimeout(async () => setTaken(!!(await ask<{ taken: boolean }>(`name/${name}`).catch(() => null))?.taken), 350);
-    return () => clearTimeout(t);
+    let live = true;
+    const t = setTimeout(async () => {
+      const got = await isTaken(name);
+      if (live) setTaken(got);
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
   }, [name, good]);
+  async function named() {
+    if (!good || taken || checking) return;
+    setChecking(true);
+    const gone = await isTaken(name);
+    setChecking(false);
+    setTaken(gone);
+    if (!gone) go(1);
+  }
   const go = (to: number) => {
     setStep(to);
     window.scrollTo({ top: 0 });
@@ -159,7 +177,7 @@ export function PickName() {
   }
   const title = [c.title, c.leagueTitle, league === null ? c.clubTitle : LEAGUES[league].name, c.readyTitle][step];
   const next: [string, boolean, () => void] | null =
-    step === 0 ? [c.go, good && !taken, () => go(1)] : step === 2 ? [c.go, club > 0, () => go(3)] : step === 3 ? [c.open, true, join] : null;
+    step === 0 ? [c.go, good && !taken && !checking, named] : step === 2 ? [c.go, club > 0, () => go(3)] : step === 3 ? [c.open, true, join] : null;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
@@ -180,7 +198,7 @@ export function PickName() {
         <h1 className="text-[2.125rem] font-extrabold leading-[1.02]">{title}</h1>
         <div className="mt-7">
           {step === 0 && (
-            <form onSubmit={(e) => { e.preventDefault(); if (good && !taken) go(1); }}>
+            <form onSubmit={(e) => { e.preventDefault(); void named(); }}>
               <label className="block">
                 <span className="sr-only">{c.field}</span>
                 <input
