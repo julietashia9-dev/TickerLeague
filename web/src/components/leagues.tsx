@@ -12,7 +12,6 @@ import { share } from "./matchday";
 import { Crest } from "./club-picker";
 import { Glyph, Icon } from "./icons";
 import { Choice, Empty, Part, Sheet, Title, Wait, Working } from "./ui";
-import { SelectMenu } from "./select-menu";
 import { Versus } from "./versus";
 
 interface Member { player: string; name: string; division: number | null; points: number | null; place?: number | null; week?: number | null; last?: number | null }
@@ -92,7 +91,7 @@ function Manage({ mini, onCode, onChanged, removing, setRemoving }: { mini: Mini
         </form>
         <div>
           <span className="mb-2 block font-semibold">{c.starts}</span>
-          <SelectMenu label={c.starts} value={String(mini.starts)} disabled={!!busy} options={options.map(([g, text]) => ({ value: String(g), label: text }))} onChange={async (g) => (await act("starts", "minis", "set_start", [id, code, v.u32(+g)])) && onChanged()} />
+          <Starts label={c.starts} value={mini.starts} disabled={!!busy} options={options} onChange={async (g) => (await act("starts", "minis", "set_start", [id, code, v.u32(g)])) && onChanged()} />
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <button type="button" className="btn" disabled={!!busy} onClick={async () => {
@@ -149,6 +148,20 @@ function MiniLeague({ code, onLeft, onCode, onChanged }: { code: string; onLeft:
           <Working on={busy === "leave"}>{c.leave}</Working>
         </button>
       )}
+    </div>
+  );
+}
+
+/** The first gameweek a mini-league counts. Listed in the sheet itself, so nothing hangs outside it. */
+function Starts({ label, value, options, onChange, disabled }: { label: string; value: number; options: [number, string][]; onChange: (g: number) => void; disabled?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid gap-1 rounded-2xl bg-card p-1 shadow-lift">
+      {options.map(([g, text]) => (
+        <button key={g} type="button" role="radio" aria-checked={g === value} disabled={disabled} onClick={() => g !== value && onChange(g)} className={`flex min-h-11 items-center justify-between rounded-xl px-4 text-left text-[0.9375rem] transition-colors ${g === value ? "bg-line font-semibold" : "text-quiet hover:text-text"}`}>
+          {text}
+          {g === value && <Icon name="check" size={18} className="text-gain" />}
+        </button>
+      ))}
     </div>
   );
 }
@@ -237,7 +250,7 @@ export function Leagues() {
             {sheet === "create" && state.data && (
               <div>
                 <span className="mb-2 block font-semibold">{c.starts}</span>
-                <SelectMenu label={c.starts} value={String(starts ?? state.data.next)} options={startsFrom(state.data.gameweek, state.data.next).map(([g, label]) => ({ value: String(g), label }))} onChange={(g) => setStarts(+g)} />
+                <Starts label={c.starts} value={starts ?? state.data.next} options={startsFrom(state.data.gameweek, state.data.next)} onChange={setStarts} />
               </div>
             )}
             <button className="btn btn-main min-h-14" disabled={!id || !state.data || text.trim().length < (sheet === "create" ? 3 : 6) || !!busy}>
