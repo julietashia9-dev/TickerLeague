@@ -506,3 +506,14 @@ fn a_waiting_change_can_be_replaced_cancelled_or_left_to_expire() {
     fails!(w.registry.try_apply(&fix), Error::NotFound);
     assert_eq!(w.registry.setting(&Setting::LossGuard), 100);
 }
+
+#[test]
+fn a_sealed_squad_must_open_within_the_hour() {
+    let (mut w, m) = with_manager();
+    let s = w.balanced();
+    w.seal(&m, 1, &s);
+    w.deadline(1, [0; 8]);
+    // The league allows a day, but nobody gets more than an hour of prices to choose with.
+    w.set_time(w.registry.clock().deadline(1) + 3_600);
+    fails!(w.squads.try_reveal(&m, &1, &s, &w.salt()), Error::DeadlinePassed);
+}

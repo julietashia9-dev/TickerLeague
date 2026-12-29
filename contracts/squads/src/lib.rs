@@ -9,6 +9,13 @@ use types::*;
 /// Gameweeks of history kept to answer "what played then".
 const HISTORY: u32 = 8;
 const MAX_LOCKED: u32 = 1_024;
+/// The longest a sealed squad may wait to be opened. The service opens honest ones within minutes,
+/// so a longer wait would only give a player who sealed an unreadable copy time to watch prices.
+const MAX_REVEAL: u64 = 3_600;
+
+fn reveal_wait(r: &RegistryClient) -> u64 {
+    (r.setting(&Setting::RevealWait) as u64).min(MAX_REVEAL)
+}
 
 #[contracttype]
 enum Key {
@@ -176,7 +183,7 @@ impl SquadsContract {
         if now < deadline {
             panic_with_error!(&e, Error::TooEarly);
         }
-        if now >= deadline + r.setting(&Setting::RevealWait) as u64 {
+        if now >= deadline + reveal_wait(&r) {
             panic_with_error!(&e, Error::DeadlinePassed);
         }
         let key = Key::Seal(player.clone(), gameweek);
@@ -294,6 +301,17 @@ impl SquadsContract {
         )
             .to_xdr(&e);
         e.crypto().ed25519_verify(&signer, &message, &signature);
+        // Only for the gameweek playing now, while its squads are still being opened, and with no chip:
+        // a leaked pass key can't write squads for weeks ahead or spend chips.
+        let r = registry(&e);
+        let clock = r.clock();
+        let now = e.ledger().timestamp();
+        if clock.current(now) != Some(gameweek) || now >= clock.deadline(gameweek) + reveal_wait(&r) {
+            panic_with_error!(&e, Error::DeadlinePassed);
+        }
+        if squad.chip != Chip::None {
+            panic_with_error!(&e, Error::BadSquad);
+        }
         let mut b = book(&e, &player);
         if b.history.last().is_some_and(|p| p.gameweek >= gameweek) {
             panic_with_error!(&e, Error::AlreadyDone);
@@ -324,7 +342,7 @@ impl SquadsContract {
             .has(&Key::Seal(player.clone(), gameweek))
         {
             let r = registry(&e);
-            let until = r.clock().deadline(gameweek) + r.setting(&Setting::RevealWait) as u64;
+            let until = r.clock().deadline(gameweek) + reveal_wait(&r);
             if e.ledger().timestamp() < until {
                 return Err(Error::TooEarly);
             }
