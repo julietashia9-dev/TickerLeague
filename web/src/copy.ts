@@ -39,7 +39,7 @@ export const copy = {
     go: "Continue", open: "Open my vault", working: "Opening your vault", step: (i: number, n: number) => `Step ${i} of ${n}`, back: "Back",
   },
   squad: {
-    title: "Your squad", formation: "Formation", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Sealing",
+    title: "Your squad", formation: "Formation", first: "Pick your first squad", bench: "Bench", drawer: "All eight assets", lock: "Lock squad", stamp: "Locked", locking: "Locking",
     bought: "Locked. Your five are being bought now.",
     free: "Free transfers", extra: "extra, 4 points each", split: "Share of your money", captain: "Captain", vice: "Vice-captain",
     swap: "Swap", reset: "Undo my changes", chips: "Chips", chipNone: "No chip", total: "of 100%", shared: "Money placed", order: "Swap order", firstFree: "Free this time",
@@ -68,7 +68,7 @@ export const copy = {
   matchday: {
     title: "Matchday", live: "Live points", last: "Last gameweek", next: "Next deadline", place: "Place", open: "Open squad", share: "Share",
     money: "Your squad’s money", empty: "You haven’t picked a squad yet.", emptyGo: "Pick your squad", preseason: "Pre-season",
-    waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Sealed and waiting for the deadline", livePrice: "Live price",
+    waiting: "This gameweek is waiting to move on", move: "Move the gameweek on", sealed: "Locked and waiting for the deadline", livePrice: "Live price",
    
   },
   result: { of: (name: string) => `${name}’s points`, later: "Later gameweek", team: "Team of the week", average: "Average", highest: "Highest", stat: "Statistic", value: "Value", move: "Price move", share: "Share of money", cameOn: "Came on for", squadWide: "Whole squad", total: "Total", early: "You joined after this gameweek started, so its points don’t count.", title: "Gameweek result", points: "Points", ret: "Money return", bonus: "Bonuses", clean: "Clean sheet", solid: "Solid defence", red: "Red card", extra: "Extra transfers", proof: "See it on the explorer", next: "Next gameweek", before: "Earlier gameweek", none: "No finished gameweek yet. The first result lands after the next deadline." },
@@ -151,7 +151,7 @@ export const copy = {
       ]],
       ["Lock by Sunday", "Every week closes at 18:00 UTC.", [
         "Every gameweek locks on Sunday at 18:00 UTC.",
-        "Until then your squad is sealed. Nobody can read it, not even us.",
+        "Until then your squad is time-locked. Nobody can read it, not even us.",
         "Change it and lock again as often as you like. The last lock before the deadline counts.",
       ]],
       ["This week and next", "One plays, one waits.", [
