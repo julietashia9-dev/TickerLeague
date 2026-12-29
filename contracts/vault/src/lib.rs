@@ -23,6 +23,8 @@ enum Key {
     Following(Address),
     /// A trade between its two halves.
     Trading(u32),
+    /// The number of the version this vault runs. Absent means the first.
+    Version,
 }
 
 #[contracttype]
@@ -132,6 +134,13 @@ fn registry(e: &Env) -> RegistryClient<'_> {
 }
 fn only_kickoff(e: &Env) {
     inst::<Address>(e, &Key::Kickoff).require_auth();
+}
+/// The number in a version tag such as "v3". A tag without one counts as 0, so it can't be moved to.
+fn number(tag: &String) -> u32 {
+    let mut buf = [0u8; 16];
+    let len = (tag.len() as usize).min(buf.len());
+    tag.copy_into_slice(&mut buf[..len]);
+    buf[..len].iter().filter(|b| b.is_ascii_digit()).fold(0u32, |n, b| n.saturating_mul(10).saturating_add((b - b'0') as u32))
 }
 fn fail(e: &Env, error: Error) -> ! {
     panic_with_error!(e, error)
@@ -412,7 +421,8 @@ impl VaultContract {
     /// it was locked. The slice becomes a pot of its own that the next window sells into cash.
     pub fn sell_some(e: Env, share: i128) -> u32 {
         let me = owner(&e);
-        let _ = open(&e);
+        // Like selling everything, this stays open while trading is paused: it only marks a sale.
+        let r = registry(&e);
         if share <= 0 || share >= BPS {
             fail(&e, Error::BadInput);
         }
@@ -432,6 +442,15 @@ impl VaultContract {
             part
         };
         let (put_in, best, units) = (cut(&mut p.put_in), cut(&mut p.best), cut(&mut p.units));
+        // A real-money manager with followers keeps the stake those followers rely on.
+        let own_min = r.setting(&Setting::OwnMoney);
+        if own_min > 0 {
+            let behind = r.player(&me).behind;
+            let left = value(&e, &r, &p);
+            if behind > 0 && (left < own_min || left * BPS < (left + behind) * r.setting(&Setting::OwnShare)) {
+                fail(&e, Error::ManagerFull);
+            }
+        }
         let id: u32 = inst(&e, &Key::NextPot);
         save(
             &e,
@@ -547,6 +566,12 @@ impl VaultContract {
         if r.version(&tag).is_none() {
             fail(&e, Error::NotFound);
         }
+        // Only forward: an older version could undo what a newer one fixed.
+        let (now, to) = (e.storage().instance().get(&Key::Version).unwrap_or(1u32), number(&tag));
+        if to <= now {
+            fail(&e, Error::BadInput);
+        }
+        e.storage().instance().set(&Key::Version, &to);
         e.storage()
             .instance()
             .set(&Key::Kickoff, &r.address(&Role::Kickoff));

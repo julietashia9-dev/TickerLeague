@@ -61,6 +61,7 @@ fn only_the_owner_can_take_money_out() {
             v.try_close(&1).is_ok(),
             v.try_trade(&1, &Vec::from_array(&w.e, [0; 8])).is_ok(),
             v.try_level(&0).is_ok(),
+            v.try_sell_some(&1_000).is_ok(),
         ]
     };
     // Nobody's signature but the one each call is given.
@@ -75,7 +76,7 @@ fn only_the_owner_can_take_money_out() {
                 sub_invokes: &[],
             },
         }]);
-        assert_eq!(calls(&v, who), [false; 8]);
+        assert_eq!(calls(&v, who), [false; 9]);
     }
     w.e.mock_all_auths();
     // The owner can, also while trading is paused.
@@ -272,7 +273,8 @@ fn vault_code_is_locked() {
         w.vault(&m).try_use_version(&String::from_str(&w.e, "v9")),
         Error::NotFound
     );
-    w.vault(&m).use_version(&v1);
+    // The version it already runs isn't a move.
+    fails!(w.vault(&m).try_use_version(&v1), Error::BadInput);
 }
 
 #[test]
@@ -453,7 +455,7 @@ fn selling_some_keeps_the_split_and_frees_the_cash() {
     }
     assert_eq!(after.put_in, before.put_in - before.put_in * 2_500 / 10_000);
     assert!(v.pot(&id).unwrap().leaving);
-    // Selling it twice at once, or all of it this way, is refused.
+    // All of it goes through selling the squad, and nothing isn't a sale.
     fails!(v.try_sell_some(&10_000), Error::BadInput);
     fails!(v.try_sell_some(&0), Error::BadInput);
     assert!(w.kickoff.sell(&vec![&w.e, w.pot(&m, id)]));
@@ -461,9 +463,16 @@ fn selling_some_keeps_the_split_and_frees_the_cash() {
     let freed = v.cash() - cash;
     assert!((freed - worth / 4).abs() <= worth / 100, "{freed} of {worth}");
     assert!((v.value(&0) - worth * 3 / 4).abs() <= D);
-    // Only the owner can do it.
-    let (other, _) = w.funded(1, 10);
-    w.e.set_auths(&[]);
-    let _ = other;
-    assert!(v.try_sell_some(&1_000).is_err());
+}
+
+#[test]
+fn a_vault_only_moves_to_a_newer_version() {
+    let (w, m) = with_manager();
+    let v = w.vault(&m);
+    let tag = |t: &str| String::from_str(&w.e, t);
+    let hash = w.e.deployer().upload_contract_wasm(VAULT);
+    w.registry.publish_version(&tag("v2"), &hash);
+    v.use_version(&tag("v2"));
+    fails!(v.try_use_version(&tag("v1")), Error::BadInput);
+    fails!(v.try_use_version(&tag("v2")), Error::BadInput);
 }
